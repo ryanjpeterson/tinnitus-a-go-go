@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "docs": "docs/explain",
-  "synced": { "commit": "2ca0fde", "date": "2026-12-01" },
+  "synced": { "commit": "c5b2ea0", "date": "2026-12-01" },
   "facts": {
     "name": "tinnitus-a-go-go",
     "tagline": "Personal concert log: shows, festivals, media, setlists, stats, reminders",

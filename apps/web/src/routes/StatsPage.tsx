@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type DeepStatsResponse } from "@/lib/api";
 import { showSubtitle, showTitle } from "@/lib/showTitle";
 import { fmtDate } from "@/lib/format";
+import { HeroTo } from "@/components/jimbo-pending/HeroTo";
 import {
   Chevron, EmptyState, EventRow, LinkCard, List, Loading, PageHeader, RankedList, Section, StatGrid, StatTile, type RankedItem,
 } from "@/components/ui/kit";
@@ -100,24 +101,17 @@ function OnThisDay({ shows }: { shows: DeepStatsResponse["onThisDay"] }) {
     s.daysOff === 0 ? yearsAgo(s.date) : `${yearsAgo(s.date)} · ${fmtDayMonth(s.date)}`;
   return (
     <section className="space-y-3">
-      <h2 className="h-section px-0.5 text-highlight">♪ {exact.length > 0 ? "On this day" : "This week, years ago"}</h2>
-      {/* The lead show as a flyer card; any others as rows beneath it */}
-      <Link to={`/shows/${lead!.slug}`}
-        className="card group flex gap-4 overflow-hidden border-highlight/40 p-3 transition-colors hover:border-highlight active:scale-[0.99]">
-        <div className="h-28 w-20 shrink-0 overflow-hidden rounded-xl bg-surface-2 sm:h-32 sm:w-24">
-          {lead!.flyerUrl
-            ? <img src={lead!.flyerUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-            : <div className="flex h-full items-center justify-center font-display text-3xl text-highlight/60">♪</div>}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <p className="eyebrow text-highlight">{when(lead!)}</p>
-          <p className="mt-1 line-clamp-2 font-display text-xl leading-tight group-hover:text-accent">
-            {showTitle(lead!.info, showName(lead!.headlinerHint, lead!.seriesName))}
-          </p>
-          <p className="mt-1 truncate text-sm text-text-muted">{[lead!.venueName, fmtFull(lead!.date)].filter(Boolean).join(" · ")}</p>
-        </div>
-        <Chevron className="self-center text-text-subtle group-hover:text-accent" />
-      </Link>
+      {/* The lead show as a full-width hero over its flyer; any others as rows beneath it */}
+      <HeroTo
+        to={`/shows/${lead!.slug}`}
+        pullUp={false}
+        accent="highlight"
+        imageUrl={lead!.flyerUrl}
+        eyebrow={`♪ ${exact.length > 0 ? "On this day" : "This week, years ago"} · ${when(lead!)}`}
+        title={showTitle(lead!.info, showName(lead!.headlinerHint, lead!.seriesName))}
+      >
+        <p className="truncate">{[lead!.venueName, fmtFull(lead!.date)].filter(Boolean).join(" · ")}</p>
+      </HeroTo>
       {rest.length > 0 && (
         <List className="border-highlight/40">
           {rest.map((s) => (

@@ -284,6 +284,14 @@
         "path": "apps/web/src/routes/JimboConfigPage.tsx",
         "why": "Brand tab shows the TINNITUS / a-go-go logo and takes a logo upload"
       }
+    ],
+    "pending": [
+      {
+        "name": "HeroTo",
+        "path": "apps/web/src/components/jimbo-pending/HeroTo.tsx",
+        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/10",
+        "replaces": "hero (to variant)"
+      }
     ]
   }
 }

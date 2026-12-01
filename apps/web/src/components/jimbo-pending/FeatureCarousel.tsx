@@ -1,23 +1,18 @@
-// jimbo-ui pending: https://github.com/ryanjpeterson/jimbo-ui/pull/10
+// jimbo-ui pending: https://github.com/ryanjpeterson/jimbo-ui/pull/10 (merged; waiting for the release)
 /**
- * Temporary local version of jimbo-ui's `HeroCarousel` with pictured slides.
- * This app is on jimbo-ui 0.14.4, which has no carousel, so it lives here while
- * the design settles; the finished version goes to jimbo-ui as an opt-in
- * component by PR. Then swap to the kit's, delete this file and drop its
- * `components.pending` entry in jimbo-ui.json.
+ * Temporary local copy of jimbo-ui's `FeatureCarousel` (merged in the PR above,
+ * not yet in a release). This app is on jimbo-ui 0.14.4, so it can't take the
+ * kit's version until it updates; the update that brings it swaps this import
+ * for the kit's, deletes this file and drops its `components.pending` entry in
+ * jimbo-ui.json. Same props as the kit's.
  *
- * One slide at a time, all laid in one cell so the hero is as tall as the
- * fullest. The time left is a thin bar along the top edge; round arrows, pause
- * and "2 / 6" sit top right; it stops while hovered or focused.
- *
- * Two kinds of slide. An item slide has its `image` large beside the text (and
- * blurred behind the whole hero), or a flat tile in its colour with its
- * initials; `stats` puts a row of key figures under its line. A cards slide
- * gathers facts too thin for a slide each — `cards`, a grid of small cards
- * under its title, each one linking where it says. Each slide has a `tone` —
- * its brand colour, which leads the wash behind it, its eyebrow, tile, button
- * and timer — so the slides read apart. `to` ends a slide in a button outlined
- * in that colour, labelled with where it goes (`linkLabel`).
+ * A home page's best items and headline facts, one slide at a time. Item slides
+ * show their `image` large beside the text (and blurred behind the hero), or a
+ * tile in the slide's colour with its initials; `stats` adds key figures. Cards
+ * slides gather facts too thin for a slide each (`cards`). Each slide's `tone`
+ * leads its wash, eyebrow, tile, button and timer; `to` + `linkLabel` end it in
+ * a round button outlined in that colour. Timer along the top; round controls
+ * top right.
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -29,7 +24,7 @@ import { Chevron, FullBleed, initials } from "@/components/ui/jimbo-kit";
 
 export type HeroTone = "accent" | "highlight" | "support";
 
-export interface HeroSlide {
+export interface FeatureSlide {
   id: string;
   eyebrow?: ReactNode;
   title: ReactNode;
@@ -40,7 +35,7 @@ export interface HeroSlide {
   imageAlt?: string;
   square?: boolean;
   /** Small facts as cards on one slide, in place of a picture: label, value, a line, and where each goes. */
-  cards?: HeroCard[];
+  cards?: FeatureCard[];
   /** Key figures in a row under the line (up to four). */
   stats?: { label: string; value: ReactNode }[];
   /** The slide's brand colour (default: accent). */
@@ -51,7 +46,7 @@ export interface HeroSlide {
   linkLabel?: string;
 }
 
-export interface HeroCard {
+export interface FeatureCard {
   label: string;
   value: ReactNode;
   sub?: ReactNode;
@@ -68,8 +63,8 @@ const TONE = {
                button: "border-support text-support hover:bg-support hover:text-on-support", card: "hover:border-support" },
 } as const;
 
-export function HeroCarousel({ slides, interval = 10_000, label = "Highlights", pattern = "ripples", pullUp = true }: {
-  slides: HeroSlide[];
+export function FeatureCarousel({ slides, interval = 10_000, label = "Highlights", pattern = "ripples", pullUp = true }: {
+  slides: FeatureSlide[];
   interval?: number;
   label?: string;
   pattern?: BackdropPattern;
@@ -167,7 +162,7 @@ export function HeroCarousel({ slides, interval = 10_000, label = "Highlights", 
   );
 }
 
-function Slide({ slide: s }: { slide: HeroSlide }) {
+function Slide({ slide: s }: { slide: FeatureSlide }) {
   const tone = TONE[s.tone ?? "accent"];
   const button = s.to && (
     // The slide's one way on: a round button outlined in its colour, filling with it on hover.
@@ -203,7 +198,7 @@ function Slide({ slide: s }: { slide: HeroSlide }) {
 }
 
 /** The title; it links too, for a tap — the button is the link keyboards and screen readers get. */
-function SlideTitle({ slide: s }: { slide: HeroSlide }) {
+function SlideTitle({ slide: s }: { slide: FeatureSlide }) {
   const h = (
     <h2 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-text-base transition-colors group-hover/title:text-accent sm:text-5xl">{s.title}</h2>
   );
@@ -211,7 +206,7 @@ function SlideTitle({ slide: s }: { slide: HeroSlide }) {
 }
 
 /** The item's picture, large; a flat tile in the slide's colour with its initials when there's none. */
-function Picture({ slide: s, label }: { slide: HeroSlide; label: string }) {
+function Picture({ slide: s, label }: { slide: FeatureSlide; label: string }) {
   const [failed, setFailed] = useState(false);
   const tone = TONE[s.tone ?? "accent"];
   const src = s.image && !failed ? s.image : null;
@@ -228,7 +223,7 @@ function Picture({ slide: s, label }: { slide: HeroSlide; label: string }) {
 }
 
 /** Facts too thin for a slide each, as small cards under one title: two across on phones (six of them), four wider (up to eight). */
-function CardsSlide({ slide: s, button }: { slide: HeroSlide; button: ReactNode }) {
+function CardsSlide({ slide: s, button }: { slide: FeatureSlide; button: ReactNode }) {
   const tone = TONE[s.tone ?? "accent"];
   return (
     <div className="flex min-w-0 flex-col gap-3">

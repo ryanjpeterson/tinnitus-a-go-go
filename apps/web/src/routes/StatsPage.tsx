@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type DeepStatsResponse } from "@/lib/api";
 import { showSubtitle, showTitle } from "@/lib/showTitle";
 import { fmtDate } from "@/lib/format";
-import { HeroCarousel, type HeroCard, type HeroSlide } from "@/components/jimbo-pending/HeroCarousel";
+import { FeatureCarousel, type FeatureCard, type FeatureSlide } from "@/components/jimbo-pending/FeatureCarousel";
 import {
   Chevron, EmptyState, LinkCard, Loading, RankedList, Section, type RankedItem,
 } from "@/components/ui/kit";
@@ -91,8 +91,8 @@ export function MiniVBars({ data, labels, color = "rgb(var(--c-accent))" }: {
 // Hero slides: on this day (with flyers), then the headline facts
 // ─────────────────────────────────────────────────────────────────────────────
 
-function heroSlides(d: DeepStatsResponse): HeroSlide[] {
-  const slides: HeroSlide[] = [];
+function heroSlides(d: DeepStatsResponse): FeatureSlide[] {
+  const slides: FeatureSlide[] = [];
   const thisYear = new Date().getFullYear();
   const [busiest] = [...d.byYear].sort((x, y) => y.count - x.count);
   const ago = (iso: string) => thisYear - Number(iso.slice(0, 4));
@@ -111,7 +111,7 @@ function heroSlides(d: DeepStatsResponse): HeroSlide[] {
   }
 
   // Things with a picture get a slide of their own; the rest are cards on the damage slide.
-  const cards: HeroCard[] = [
+  const cards: FeatureCard[] = [
     { label: "Artists", value: d.totalArtists.toLocaleString(), sub: `${d.totalVenues.toLocaleString()} venues` },
     { label: "Years", value: d.yearsActive, sub: `${(d.totalShows / Math.max(d.yearsActive, 1)).toFixed(1)} shows a year` },
   ];
@@ -122,14 +122,14 @@ function heroSlides(d: DeepStatsResponse): HeroSlide[] {
   if (venue) cards.push({ label: "Second home", value: venue.name, sub: `${venue.count} shows${venue.city ? ` · ${venue.city}` : ""}`, to: `/venues/${venue.slug}`, tone: "support" });
 
   const artist = d.topArtists[0];
-  const artistSlide: HeroSlide | null = artist?.imageUrl ? {
+  const artistSlide: FeatureSlide | null = artist?.imageUrl ? {
     id: "artist", tone: "support", eyebrow: "Most seen", title: artist.name, to: `/artists/${artist.slug}`,
     image: artist.imageUrl, square: true,
     children: `${times(artist.count)}${artist.firstSeen && artist.lastSeen ? `, ${artist.firstSeen.slice(0, 4)}–${artist.lastSeen.slice(0, 4)}` : ""}`,
   } : null;
   if (artist && !artistSlide) cards.push({ label: "Most seen", value: artist.name, sub: times(artist.count), to: `/artists/${artist.slug}`, tone: "highlight" });
 
-  const showSlide = (key: "firstShow" | "latestShow", eyebrow: string): HeroSlide | null => {
+  const showSlide = (key: "firstShow" | "latestShow", eyebrow: string): FeatureSlide | null => {
     const sh = d[key];
     if (!sh) return null;
     const title = showTitle(sh.info, showName(sh.headlinerHint));
@@ -275,7 +275,7 @@ export function StatsPage() {
   return (
     <div className="space-y-6">
       {/* The opener: on this day (over its flyer), then the headline facts, one at a time */}
-      <HeroCarousel slides={heroSlides(d)} label="The damage" />
+      <FeatureCarousel slides={heroSlides(d)} label="The damage" />
 
       {/* ── Year in review entry point ───────────────────────────────────── */}
       {d.byYear.length > 0 && (

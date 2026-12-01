@@ -96,11 +96,13 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
           count: number;
           first_seen: string;
           last_seen: string;
+          image_key: string | null;
         }>(sql`
           select
             a.id          as artist_id,
             a.name,
             a.slug,
+            a.image_key,
             count(distinct c.id)::int as count,
             min(c.date)   as first_seen,
             max(c.date)   as last_seen
@@ -108,7 +110,7 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
           join concert_attendees ca on ca.concert_id = c.id and ca.status = 'attended'
           join concert_artists cart on cart.concert_id = c.id
           join artists a on a.id = cart.artist_id
-          group by a.id, a.name, a.slug
+          group by a.id, a.name, a.slug, a.image_key
           order by count desc, a.name
           limit 20
         `),
@@ -224,9 +226,11 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
           first_date: string | null;
           first_hint: string | null;
           first_id: string | null;
+          first_flyer: string | null;
           last_date: string | null;
           last_hint: string | null;
           last_id: string | null;
+          last_flyer: string | null;
           total: number;
           unique_artists: number;
           unique_venues: number;
@@ -254,7 +258,10 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
                  where caa.concert_id = ac.id
                  order by caa.set_order asc nulls last, a.name asc
                  limit 1)
-              ) as headliner_hint
+              ) as headliner_hint,
+              (select coalesce(c2.flyer_key, es.flyer_key) from concerts c2
+               left join event_series es on es.id = c2.event_series_id
+               where c2.id = ac.id) as flyer_key
             from attended_concerts ac
             order by ac.date asc, ac.id asc
             limit 1
@@ -276,7 +283,10 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
                  where caa.concert_id = ac.id
                  order by caa.set_order asc nulls last, a.name asc
                  limit 1)
-              ) as headliner_hint
+              ) as headliner_hint,
+              (select coalesce(c2.flyer_key, es.flyer_key) from concerts c2
+               left join event_series es on es.id = c2.event_series_id
+               where c2.id = ac.id) as flyer_key
             from attended_concerts ac
             order by ac.date desc, ac.id desc
             limit 1
@@ -285,9 +295,11 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
             (select date::text from first_show) as first_date,
             (select headliner_hint from first_show) as first_hint,
             (select id from first_show) as first_id,
+            (select flyer_key from first_show) as first_flyer,
             (select date::text from last_show) as last_date,
             (select headliner_hint from last_show) as last_hint,
             (select id from last_show) as last_id,
+            (select flyer_key from last_show) as last_flyer,
             (select count(*)::int from attended_concerts) as total,
             (select count(distinct cart.artist_id)::int
              from attended_concerts ac
@@ -298,8 +310,8 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
       ]);
 
       const overview = (firstLastRows as unknown as Array<{
-        first_date: string | null; first_hint: string | null; first_id: string | null;
-        last_date: string | null; last_hint: string | null; last_id: string | null;
+        first_date: string | null; first_hint: string | null; first_id: string | null; first_flyer: string | null;
+        last_date: string | null; last_hint: string | null; last_id: string | null; last_flyer: string | null;
         total: number; unique_artists: number; unique_venues: number;
         years_active: number;
       }>)[0] ?? null;
@@ -321,10 +333,10 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
         totalVenues:    Number(overview?.unique_venues  ?? 0),
         yearsActive:    overview?.years_active ?? 0,
         firstShow: overview?.first_id
-          ? { concertId: overview.first_id, date: overview.first_date!, headlinerHint: overview.first_hint, info: infoFor(overview.first_id) }
+          ? { concertId: overview.first_id, date: overview.first_date!, headlinerHint: overview.first_hint, flyerUrl: overview.first_flyer ? mediaUrl(overview.first_flyer) : null, info: infoFor(overview.first_id) }
           : null,
         latestShow: overview?.last_id
-          ? { concertId: overview.last_id, date: overview.last_date!, headlinerHint: overview.last_hint, info: infoFor(overview.last_id) }
+          ? { concertId: overview.last_id, date: overview.last_date!, headlinerHint: overview.last_hint, flyerUrl: overview.last_flyer ? mediaUrl(overview.last_flyer) : null, info: infoFor(overview.last_id) }
           : null,
 
         // Breakdowns (attended only)
@@ -337,7 +349,7 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
         // Lists
         topArtists: ([...topArtistRows] as Array<{
           artist_id: string; name: string; slug: string; count: number;
-          first_seen: string; last_seen: string;
+          first_seen: string; last_seen: string; image_key: string | null;
         }>).map((r) => ({
           artistId:  r.artist_id,
           name:      r.name,
@@ -345,6 +357,7 @@ export async function statsRoutes(app: FastifyInstance): Promise<void> {
           count:     r.count,
           firstSeen: r.first_seen,
           lastSeen:  r.last_seen,
+          imageUrl:  r.image_key ? mediaUrl(r.image_key) : null,
         })),
         topVenues: ([...topVenueRows] as Array<{
           venue_id: string; name: string; city: string | null; slug: string;

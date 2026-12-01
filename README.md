@@ -527,7 +527,7 @@ All routes require a valid session cookie (`tagg_session`) unless noted.
 | Method   | Path                          | Description                                                         |
 | -------- | ----------------------------- | ------------------------------------------------------------------- |
 | `GET`    | `/concerts`                   | Paginated list. Query: `status`, `year`, `q`, `sort`, `page`, `limit` |
-| `GET`    | `/concerts/deep-stats`        | Home's data: totals, shows by year / month / day of week, top artists and venues, on this day (with flyers, falling back to the surrounding week; `?localDate=`), milestones, first and latest show, ticket prices |
+| `GET`    | `/concerts/deep-stats`        | Home's data: totals, shows by year / month / day of week, top artists and venues, on this day (with flyers, falling back to the surrounding week; `?localDate=`), milestones, first and latest show (with flyers), top artists with photos, ticket prices |
 | `GET`    | `/concerts/year-review`       | Every year with attended shows and its count, newest first (public)  |
 | `GET`    | `/concerts/year-review/:year` | One year's recap: totals (vs previous year), new artists/venues, cities, top artists/venues, festivals, most-heard songs, photo/video counts, every show with flyer (public, attended only) |
 | `GET`    | `/concerts/followup`          | Past shows still marked attending or interested (the daily follow-up prompt) |

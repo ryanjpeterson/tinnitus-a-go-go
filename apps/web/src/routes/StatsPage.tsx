@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type DeepStatsResponse } from "@/lib/api";
 import { showSubtitle, showTitle } from "@/lib/showTitle";
 import { fmtDate } from "@/lib/format";
-import { HeroCarousel, type HeroSlide } from "@/components/jimbo-pending/HeroCarousel";
+import { HeroCarousel, type HeroCard, type HeroSlide } from "@/components/jimbo-pending/HeroCarousel";
 import {
   Chevron, EmptyState, LinkCard, Loading, RankedList, Section, type RankedItem,
 } from "@/components/ui/kit";
@@ -94,11 +94,9 @@ export function MiniVBars({ data, labels, color = "rgb(var(--c-accent))" }: {
 function heroSlides(d: DeepStatsResponse): HeroSlide[] {
   const slides: HeroSlide[] = [];
   const thisYear = new Date().getFullYear();
-  const years = [...d.byYear].sort((x, y) => x.year.localeCompare(y.year));
-  const byRank = [...d.byYear].sort((x, y) => y.count - x.count);
-  const [busiest, runnerUp] = byRank;
-  const pct = (n: number) => `${Math.round((n / Math.max(d.totalShows, 1)) * 100)}%`;
+  const [busiest] = [...d.byYear].sort((x, y) => y.count - x.count);
   const ago = (iso: string) => thisYear - Number(iso.slice(0, 4));
+  const times = (n: number) => `${n} time${n === 1 ? "" : "s"}`;
 
   // On this day: the exact day if anything happened on it, otherwise the surrounding week.
   const exact = d.onThisDay.filter((s) => s.daysOff === 0);
@@ -109,76 +107,53 @@ function heroSlides(d: DeepStatsResponse): HeroSlide[] {
       title: showTitle(s.info, showName(s.headlinerHint, s.seriesName)),
       image: s.flyerUrl, to: `/shows/${s.slug}`, linkLabel: "Go to event",
       children: [s.venueName, fmtFull(s.date)].filter(Boolean).join(" · "),
-      stats: [
-        { label: "Years ago", value: ago(s.date) },
-        { label: "Weekday", value: new Date(`${s.date}T12:00:00`).toLocaleDateString("en", { weekday: "long" }) },
-      ],
     });
   }
+
+  // Things with a picture get a slide of their own; the rest are cards on the damage slide.
+  const cards: HeroCard[] = [
+    { label: "Artists", value: d.totalArtists.toLocaleString(), sub: `${d.totalVenues.toLocaleString()} venues` },
+    { label: "Years", value: d.yearsActive, sub: `${(d.totalShows / Math.max(d.yearsActive, 1)).toFixed(1)} shows a year` },
+  ];
+  const now = d.byYear.find((y) => y.year === String(thisYear));
+  cards.push({ label: "This year", value: now?.count ?? 0, sub: now ? "shows so far" : "nothing yet", to: `/year/${thisYear}`, tone: "support" });
+  if (busiest) cards.push({ label: "Busiest year", value: busiest.year, sub: `${busiest.count} shows`, to: `/year/${busiest.year}`, tone: "support" });
+  const venue = d.topVenues[0];
+  if (venue) cards.push({ label: "Second home", value: venue.name, sub: `${venue.count} shows${venue.city ? ` · ${venue.city}` : ""}`, to: `/venues/${venue.slug}`, tone: "support" });
+
+  const artist = d.topArtists[0];
+  const artistSlide: HeroSlide | null = artist?.imageUrl ? {
+    id: "artist", tone: "support", eyebrow: "Most seen", title: artist.name, to: `/artists/${artist.slug}`,
+    image: artist.imageUrl, square: true,
+    children: `${times(artist.count)}${artist.firstSeen && artist.lastSeen ? `, ${artist.firstSeen.slice(0, 4)}–${artist.lastSeen.slice(0, 4)}` : ""}`,
+  } : null;
+  if (artist && !artistSlide) cards.push({ label: "Most seen", value: artist.name, sub: times(artist.count), to: `/artists/${artist.slug}`, tone: "highlight" });
+
+  const showSlide = (key: "firstShow" | "latestShow", eyebrow: string): HeroSlide | null => {
+    const sh = d[key];
+    if (!sh) return null;
+    const title = showTitle(sh.info, showName(sh.headlinerHint));
+    if (!sh.flyerUrl) {
+      cards.push({ label: eyebrow, value: title, sub: fmtDate(sh.date), to: `/shows/${sh.concertId}`, tone: "highlight" });
+      return null;
+    }
+    return {
+      id: key, tone: "support", eyebrow, title, to: `/shows/${sh.concertId}`, image: sh.flyerUrl, linkLabel: "Go to event",
+      children: [fmtDate(sh.date), showSubtitle(sh.info)].filter(Boolean).join(" · "),
+      stats: key === "firstShow" ? [{ label: "Years ago", value: ago(sh.date) }] : undefined,
+    };
+  };
+  const first = showSlide("firstShow", "Where it started");
+  const latest = showSlide("latestShow", "Most recent");
+
   slides.push({
     id: "damage", tone: "accent",
     eyebrow: <span className="normal-case">tinnitus a-go-go · the damage</span>,
     title: `${d.totalShows.toLocaleString()} show${d.totalShows === 1 ? "" : "s"}`,
     children: d.firstShow ? `Since ${fmtFull(d.firstShow.date)}` : undefined,
-    bars: years.map((y) => ({ label: y.year, value: y.count, current: y.year === String(thisYear) })),
-    stats: [
-      { label: "Artists", value: d.totalArtists.toLocaleString() },
-      { label: "Venues", value: d.totalVenues.toLocaleString() },
-      { label: "Years", value: d.yearsActive },
-      { label: "A year", value: (d.totalShows / Math.max(d.yearsActive, 1)).toFixed(1) },
-    ],
+    cards,
   });
-  if (busiest) slides.push({
-    id: "year", tone: "support", eyebrow: "Busiest year", title: busiest.year, to: `/year/${busiest.year}`,
-    children: `${busiest.count} shows — about one every ${Math.max(1, Math.round(365 / busiest.count))} days`,
-    bars: years.map((y) => ({ label: y.year, value: y.count, current: y.year === busiest.year })),
-    stats: [
-      { label: "Shows", value: busiest.count },
-      { label: "Of them all", value: pct(busiest.count) },
-      ...(runnerUp ? [{ label: "Next best", value: `${runnerUp.year} · ${runnerUp.count}` }] : []),
-    ],
-  });
-  const artist = d.topArtists[0];
-  if (artist) slides.push({
-    id: "artist", tone: "highlight", eyebrow: "Most seen", title: artist.name, to: `/artists/${artist.slug}`,
-    image: artist.imageUrl, square: true,
-    children: d.topArtists[1] ? `Ahead of ${d.topArtists[1].name} (${d.topArtists[1].count})` : undefined,
-    stats: [
-      { label: "Times", value: artist.count },
-      ...(artist.firstSeen ? [{ label: "First", value: artist.firstSeen.slice(0, 4) }] : []),
-      ...(artist.lastSeen ? [{ label: "Latest", value: artist.lastSeen.slice(0, 4) }] : []),
-      { label: "Of all shows", value: pct(artist.count) },
-    ],
-  });
-  const venue = d.topVenues[0];
-  if (venue) slides.push({
-    id: "venue", tone: "accent", eyebrow: "Second home", title: venue.name, to: `/venues/${venue.slug}`,
-    children: venue.city ?? undefined,
-    bars: d.topVenues.slice(0, 8).map((v) => ({ label: v.name, value: v.count, current: v.venueId === venue.venueId })),
-    stats: [
-      { label: "Shows", value: venue.count },
-      { label: "Of them all", value: pct(venue.count) },
-      ...(d.topVenues[1] ? [{ label: "Runner-up", value: d.topVenues[1].name }] : []),
-    ],
-  });
-  if (d.firstShow) slides.push({
-    id: "first", tone: "support", eyebrow: "Where it started", title: showTitle(d.firstShow.info, showName(d.firstShow.headlinerHint)),
-    to: `/shows/${d.firstShow.concertId}`, image: d.firstShow.flyerUrl, linkLabel: "Go to event",
-    children: [fmtDate(d.firstShow.date), showSubtitle(d.firstShow.info)].filter(Boolean).join(" · "),
-    stats: [
-      { label: "Years ago", value: ago(d.firstShow.date) },
-      { label: "Shows since", value: Math.max(0, d.totalShows - 1).toLocaleString() },
-    ],
-  });
-  if (d.latestShow) slides.push({
-    id: "latest", tone: "highlight", eyebrow: "Most recent", title: showTitle(d.latestShow.info, showName(d.latestShow.headlinerHint)),
-    to: `/shows/${d.latestShow.concertId}`, image: d.latestShow.flyerUrl, linkLabel: "Go to event",
-    children: [fmtDate(d.latestShow.date), showSubtitle(d.latestShow.info)].filter(Boolean).join(" · "),
-    stats: [
-      { label: "Days ago", value: Math.max(0, Math.round((Date.now() - new Date(`${d.latestShow.date}T12:00:00`).getTime()) / 86_400_000)) },
-      { label: "This year", value: d.byYear.find((y) => y.year === String(thisYear))?.count ?? 0 },
-    ],
-  });
+  for (const sl of [artistSlide, first, latest]) if (sl) slides.push(sl);
   return slides;
 }
 

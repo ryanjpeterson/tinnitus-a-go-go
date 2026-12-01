@@ -959,7 +959,7 @@ An installable web app (add it to your phone's Home Screen). Phone-first layout:
 - **Brands across years** — "More Bluesfest" shows the other years' flyers. Festivals have no ratings.
 
 ### Home and Year in review
-- **On this day** — a full-width hero over the blurred flyer of a show from today's date in an earlier year (one tap to the show); otherwise **This week, years ago**.
+- **The hero** — Home opens with a full-screen carousel: shows from today's date in earlier years (otherwise that week), each with its flyer large and blurred behind, then the headline facts — totals, busiest year, most-seen artist, most-visited venue, first and latest show.
 - Totals, shows by year, day of week, month, most-seen artists, most-visited venues, milestones, first and latest show, and a link to the **ticket stub wall**.
 - **Year in review** for every year: headline numbers vs the previous year, months, repeat and first-time artists, venues, festivals, songs heard live, and every show with its flyer.
 

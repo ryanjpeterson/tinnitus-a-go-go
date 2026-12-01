@@ -287,10 +287,10 @@
     ],
     "pending": [
       {
-        "name": "HeroTo",
-        "path": "apps/web/src/components/jimbo-pending/HeroTo.tsx",
+        "name": "HeroCarousel (pictured, linked slides; size full)",
+        "path": "apps/web/src/components/jimbo-pending/HeroCarousel.tsx",
         "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/10",
-        "replaces": "hero (to variant)"
+        "replaces": "hero-carousel"
       }
     ]
   }

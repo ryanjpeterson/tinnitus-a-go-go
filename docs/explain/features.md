@@ -37,7 +37,7 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 
 | Feature | What it does | Where | Status |
 |-|-|-|-|
-| Home | On this day, totals, charts, top artists and venues, milestones | `routes/StatsPage.tsx`, `routes/stats.ts` | stable |
+| Home | A full-screen hero carousel (on this day over its flyer, then totals, busiest year, top artist and venue, first and latest show), charts, top artists and venues, milestones | `routes/StatsPage.tsx`, `routes/stats.ts` | stable |
 | Year in review | Every year's recap with a share image | `routes/YearReviewPage.tsx` | stable |
 | Ticket stub wall | Photos marked as stubs | `routes/TicketsPage.tsx` | stable |
 | Share images | Story-sized cards for shows, festivals, years | `lib/shareCard.ts` | stable |

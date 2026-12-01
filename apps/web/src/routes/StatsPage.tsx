@@ -11,8 +11,9 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type DeepStatsResponse } from "@/lib/api";
 import { showSubtitle, showTitle } from "@/lib/showTitle";
 import { fmtDate } from "@/lib/format";
+import { FeatureCarousel, type FeatureCard, type FeatureSlide } from "@/components/jimbo-pending/FeatureCarousel";
 import {
-  Chevron, EmptyState, EventRow, LinkCard, List, Loading, PageHeader, RankedList, Section, StatGrid, StatTile, type RankedItem,
+  Chevron, EmptyState, LinkCard, Loading, RankedList, Section, type RankedItem,
 } from "@/components/ui/kit";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -87,54 +88,73 @@ export function MiniVBars({ data, labels, color = "rgb(var(--c-accent))" }: {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// On This Day card
+// Hero slides: on this day (with flyers), then the headline facts
 // ─────────────────────────────────────────────────────────────────────────────
 
-function OnThisDay({ shows }: { shows: DeepStatsResponse["onThisDay"] }) {
-  if (shows.length === 0) return null;
-  // The exact day if anything happened on it; otherwise the surrounding week.
-  const exact = shows.filter((s) => s.daysOff === 0);
-  const list = exact.length > 0 ? exact : shows;
-  const [lead, ...rest] = list;
-  const when = (s: (typeof shows)[number]) =>
-    s.daysOff === 0 ? yearsAgo(s.date) : `${yearsAgo(s.date)} · ${fmtDayMonth(s.date)}`;
-  return (
-    <section className="space-y-3">
-      <h2 className="h-section px-0.5 text-highlight">♪ {exact.length > 0 ? "On this day" : "This week, years ago"}</h2>
-      {/* The lead show as a flyer card; any others as rows beneath it */}
-      <Link to={`/shows/${lead!.slug}`}
-        className="card group flex gap-4 overflow-hidden border-highlight/40 p-3 transition-colors hover:border-highlight active:scale-[0.99]">
-        <div className="h-28 w-20 shrink-0 overflow-hidden rounded-xl bg-surface-2 sm:h-32 sm:w-24">
-          {lead!.flyerUrl
-            ? <img src={lead!.flyerUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-            : <div className="flex h-full items-center justify-center font-display text-3xl text-highlight/60">♪</div>}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <p className="eyebrow text-highlight">{when(lead!)}</p>
-          <p className="mt-1 line-clamp-2 font-display text-xl leading-tight group-hover:text-accent">
-            {showTitle(lead!.info, showName(lead!.headlinerHint, lead!.seriesName))}
-          </p>
-          <p className="mt-1 truncate text-sm text-text-muted">{[lead!.venueName, fmtFull(lead!.date)].filter(Boolean).join(" · ")}</p>
-        </div>
-        <Chevron className="self-center text-text-subtle group-hover:text-accent" />
-      </Link>
-      {rest.length > 0 && (
-        <List className="border-highlight/40">
-          {rest.map((s) => (
-            <EventRow
-              key={s.concertId}
-              to={`/shows/${s.slug}`}
-              date={s.date}
-              imageUrl={s.flyerUrl}
-              title={showTitle(s.info, showName(s.headlinerHint, s.seriesName))}
-              subtitle={[when(s), s.venueName].filter(Boolean).join(" · ")}
-              meta={showSubtitle(s.info)}
-            />
-          ))}
-        </List>
-      )}
-    </section>
-  );
+function heroSlides(d: DeepStatsResponse): FeatureSlide[] {
+  const slides: FeatureSlide[] = [];
+  const thisYear = new Date().getFullYear();
+  const [busiest] = [...d.byYear].sort((x, y) => y.count - x.count);
+  const ago = (iso: string) => thisYear - Number(iso.slice(0, 4));
+  const times = (n: number) => `${n} time${n === 1 ? "" : "s"}`;
+
+  // On this day: the exact day if anything happened on it, otherwise the surrounding week.
+  const exact = d.onThisDay.filter((s) => s.daysOff === 0);
+  for (const s of (exact.length > 0 ? exact : d.onThisDay).slice(0, 3)) {
+    slides.push({
+      id: `otd-${s.concertId}`, tone: "highlight",
+      eyebrow: `♪ ${exact.length > 0 ? "On this day" : "This week"} · ${s.daysOff === 0 ? yearsAgo(s.date) : `${yearsAgo(s.date)} · ${fmtDayMonth(s.date)}`}`,
+      title: showTitle(s.info, showName(s.headlinerHint, s.seriesName)),
+      image: s.flyerUrl, to: `/shows/${s.slug}`, linkLabel: "Go to event",
+      children: [s.venueName, fmtFull(s.date)].filter(Boolean).join(" · "),
+    });
+  }
+
+  // Things with a picture get a slide of their own; the rest are cards on the damage slide.
+  const cards: FeatureCard[] = [
+    { label: "Artists", value: d.totalArtists.toLocaleString(), sub: `${d.totalVenues.toLocaleString()} venues` },
+    { label: "Years", value: d.yearsActive, sub: `${(d.totalShows / Math.max(d.yearsActive, 1)).toFixed(1)} shows a year` },
+  ];
+  const now = d.byYear.find((y) => y.year === String(thisYear));
+  cards.push({ label: "This year", value: now?.count ?? 0, sub: now ? "shows so far" : "nothing yet", to: `/year/${thisYear}`, tone: "support" });
+  if (busiest) cards.push({ label: "Busiest year", value: busiest.year, sub: `${busiest.count} shows`, to: `/year/${busiest.year}`, tone: "support" });
+  const venue = d.topVenues[0];
+  if (venue) cards.push({ label: "Second home", value: venue.name, sub: `${venue.count} shows${venue.city ? ` · ${venue.city}` : ""}`, to: `/venues/${venue.slug}`, tone: "support" });
+
+  const artist = d.topArtists[0];
+  const artistSlide: FeatureSlide | null = artist?.imageUrl ? {
+    id: "artist", tone: "support", eyebrow: "Most seen", title: artist.name, to: `/artists/${artist.slug}`,
+    image: artist.imageUrl, square: true,
+    children: `${times(artist.count)}${artist.firstSeen && artist.lastSeen ? `, ${artist.firstSeen.slice(0, 4)}–${artist.lastSeen.slice(0, 4)}` : ""}`,
+  } : null;
+  if (artist && !artistSlide) cards.push({ label: "Most seen", value: artist.name, sub: times(artist.count), to: `/artists/${artist.slug}`, tone: "highlight" });
+
+  const showSlide = (key: "firstShow" | "latestShow", eyebrow: string): FeatureSlide | null => {
+    const sh = d[key];
+    if (!sh) return null;
+    const title = showTitle(sh.info, showName(sh.headlinerHint));
+    if (!sh.flyerUrl) {
+      cards.push({ label: eyebrow, value: title, sub: fmtDate(sh.date), to: `/shows/${sh.concertId}`, tone: "highlight" });
+      return null;
+    }
+    return {
+      id: key, tone: "support", eyebrow, title, to: `/shows/${sh.concertId}`, image: sh.flyerUrl, linkLabel: "Go to event",
+      children: [fmtDate(sh.date), showSubtitle(sh.info)].filter(Boolean).join(" · "),
+      stats: key === "firstShow" ? [{ label: "Years ago", value: ago(sh.date) }] : undefined,
+    };
+  };
+  const first = showSlide("firstShow", "Where it started");
+  const latest = showSlide("latestShow", "Most recent");
+
+  slides.push({
+    id: "damage", tone: "accent",
+    eyebrow: <span className="normal-case">tinnitus a-go-go · the damage</span>,
+    title: `${d.totalShows.toLocaleString()} show${d.totalShows === 1 ? "" : "s"}`,
+    children: d.firstShow ? `Since ${fmtFull(d.firstShow.date)}` : undefined,
+    cards,
+  });
+  for (const sl of [artistSlide, first, latest]) if (sl) slides.push(sl);
+  return slides;
 }
 
 const fmtDayMonth = (iso: string) =>
@@ -254,18 +274,8 @@ export function StatsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={<span className="normal-case">tinnitus a-go-go</span>} title="The damage" />
-
-      {/* On This Day — shown prominently when applicable */}
-      {d.onThisDay.length > 0 && <OnThisDay shows={d.onThisDay} />}
-
-      {/* ── Overview tiles ──────────────────────────────────────────────── */}
-      <StatGrid>
-        <StatTile label="Shows attended" value={d.totalShows} accent="accent" />
-        <StatTile label="Artists seen" value={d.totalArtists} />
-        <StatTile label="Venues" value={d.totalVenues} />
-        <StatTile label="Years active" value={d.yearsActive} />
-      </StatGrid>
+      {/* The opener: on this day (over its flyer), then the headline facts, one at a time */}
+      <FeatureCarousel slides={heroSlides(d)} label="The damage" />
 
       {/* ── Year in review entry point ───────────────────────────────────── */}
       {d.byYear.length > 0 && (
@@ -283,22 +293,6 @@ export function StatsPage() {
         <LinkCard to="/tickets" eyebrow="Ticket stubs"
           title={`${ticketsQ.data!.tickets.length} ticket${ticketsQ.data!.tickets.length === 1 ? "" : "s"} kept`}
           sub="Every stub, from the first show on" />
-      )}
-
-      {/* First / latest show */}
-      {(d.firstShow || d.latestShow) && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {d.firstShow && (
-            <LinkCard to={`/shows/${d.firstShow.concertId}`} eyebrow="First show"
-              title={showTitle(d.firstShow.info, showName(d.firstShow.headlinerHint))}
-              sub={[fmtDate(d.firstShow.date), showSubtitle(d.firstShow.info)].filter(Boolean).join(" · ")} />
-          )}
-          {d.latestShow && (
-            <LinkCard to={`/shows/${d.latestShow.concertId}`} eyebrow="Most recent"
-              title={showTitle(d.latestShow.info, showName(d.latestShow.headlinerHint))}
-              sub={[fmtDate(d.latestShow.date), showSubtitle(d.latestShow.info)].filter(Boolean).join(" · ")} />
-          )}
-        </div>
       )}
 
       {/* ── Activity by year (full width) ───────────────────────────────── */}

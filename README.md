@@ -527,7 +527,7 @@ All routes require a valid session cookie (`tagg_session`) unless noted.
 | Method   | Path                          | Description                                                         |
 | -------- | ----------------------------- | ------------------------------------------------------------------- |
 | `GET`    | `/concerts`                   | Paginated list. Query: `status`, `year`, `q`, `sort`, `page`, `limit` |
-| `GET`    | `/concerts/deep-stats`        | Home's data: totals, shows by year / month / day of week, top artists and venues, on this day (with flyers, falling back to the surrounding week; `?localDate=`), milestones, first and latest show, ticket prices |
+| `GET`    | `/concerts/deep-stats`        | Home's data: totals, shows by year / month / day of week, top artists and venues, on this day (with flyers, falling back to the surrounding week; `?localDate=`), milestones, first and latest show (with flyers), top artists with photos, ticket prices |
 | `GET`    | `/concerts/year-review`       | Every year with attended shows and its count, newest first (public)  |
 | `GET`    | `/concerts/year-review/:year` | One year's recap: totals (vs previous year), new artists/venues, cities, top artists/venues, festivals, most-heard songs, photo/video counts, every show with flyer (public, attended only) |
 | `GET`    | `/concerts/followup`          | Past shows still marked attending or interested (the daily follow-up prompt) |
@@ -959,7 +959,7 @@ An installable web app (add it to your phone's Home Screen). Phone-first layout:
 - **Brands across years** — "More Bluesfest" shows the other years' flyers. Festivals have no ratings.
 
 ### Home and Year in review
-- **On this day** — the flyer of a show from today's date in an earlier year; otherwise **This week, years ago**.
+- **The hero** — Home opens with a full-screen carousel: shows from today's date in earlier years (otherwise that week), each with its flyer large and blurred behind, then the headline facts — totals, busiest year, most-seen artist, most-visited venue, first and latest show.
 - Totals, shows by year, day of week, month, most-seen artists, most-visited venues, milestones, first and latest show, and a link to the **ticket stub wall**.
 - **Year in review** for every year: headline numbers vs the previous year, months, repeat and first-time artists, venues, festivals, songs heard live, and every show with its flyer.
 

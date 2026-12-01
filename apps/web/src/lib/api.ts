@@ -1184,8 +1184,8 @@ export interface DeepStatsResponse {
   totalArtists: number;
   totalVenues: number;
   yearsActive: number;
-  firstShow:  { concertId: string; date: string; headlinerHint: string | null; info: ShowInfo | null } | null;
-  latestShow: { concertId: string; date: string; headlinerHint: string | null; info: ShowInfo | null } | null;
+  firstShow:  { concertId: string; date: string; headlinerHint: string | null; flyerUrl: string | null; info: ShowInfo | null } | null;
+  latestShow: { concertId: string; date: string; headlinerHint: string | null; flyerUrl: string | null; info: ShowInfo | null } | null;
 
   byStatus:    Array<{ status: string; count: number }>;
   byYear:      Array<{ year: string; count: number; attended: number }>;
@@ -1197,6 +1197,7 @@ export interface DeepStatsResponse {
     artistId: string; name: string; slug: string;
     count: number;
     firstSeen: string; lastSeen: string;
+    imageUrl: string | null;
   }>;
   topVenues: Array<{
     venueId: string; name: string; city: string | null; slug: string;

@@ -14,6 +14,7 @@ import { closestByName, searchStem } from "@/lib/fuzzy";
 import { VenueAutocomplete } from "@/components/VenueAutocomplete";
 import type { AttendanceStatus } from "@tagg/shared";
 import { Sheet } from "@/components/ui/kit";
+import { Tabs } from "@/components/ui/jimbo-kit";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types / constants
@@ -26,6 +27,11 @@ const ROLES: { value: ArtistRole; label: string }[] = [
   { value: "co_headliner", label: "Co-headliner" },
   { value: "support",      label: "Support" },
 ];
+
+type When = "future" | "past";
+
+const PAST_STATUSES: AttendanceStatus[] = ["attended", "missed"];
+const whenOf = (status: AttendanceStatus): When => (PAST_STATUSES.includes(status) ? "past" : "future");
 
 const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = [
   { value: "attending",  label: "Attending",  active: "border-yellow-600  bg-yellow-950  text-yellow-400"  },
@@ -327,6 +333,12 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
   const setField = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
+  // Past / Future follows the status: past shows are attended or missed.
+  const when = whenOf(form.status);
+  const handleWhenChange = (next: When) => {
+    if (next !== when) handleStatusChange(next === "past" ? "attended" : "interested");
+  };
+
   // When status changes, clear date if it violates the new constraint
   const handleStatusChange = (status: AttendanceStatus) => {
     setField("status", status);
@@ -513,6 +525,15 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet title="Add show" onClose={handleClose}>
+
+        {/* Past / Future — outside the form, since the tabs are plain buttons */}
+        <div className="px-5 pt-4">
+          <Tabs<When>
+            value={when}
+            onChange={handleWhenChange}
+            options={[{ value: "future", label: "Future" }, { value: "past", label: "Past" }]}
+          />
+        </div>
 
         {/* URL paste pre-fill */}
         <div className="px-5 pt-4 pb-2">
@@ -731,7 +752,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
           <div>
             <label className="block mb-1 label">Status</label>
             <div className="flex gap-1 flex-wrap">
-              {STATUSES.map((s) => (
+              {STATUSES.filter((s) => whenOf(s.value) === when).map((s) => (
                 <button
                   key={s.value}
                   type="button"

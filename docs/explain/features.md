@@ -13,7 +13,7 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 | Shows list | Past / Upcoming, ticket rows by month, named by the whole bill | `apps/web/src/routes/ConcertsPage.tsx`, `apps/api/src/routes/concerts/read.ts` | stable |
 | Readable links | `/shows/<artist>-<date>`; old ids redirect | `concerts/read.ts` | stable |
 | Show page | Banner, flyer, lineup with roles, attendance, map, share, media, setlists | `routes/ConcertDetailPage.tsx`, `routes/concert/` | stable |
-| Add show | Date, venue, festival, lineup, status; paste a ticket link to fill it | `routes/AddConcertModal.tsx`, `apps/api/src/routes/parseurl.ts` | stable |
+| Add show | Past / Future toggle (Future by default), date, venue, festival, lineup, status; paste a ticket link to fill it | `routes/AddConcertModal.tsx`, `apps/api/src/routes/parseurl.ts` | stable |
 | Daily follow-up | Resolve past shows still marked attending / interested | `routes/FollowUpPrompt.tsx` | stable |
 | Offline edits | Attendance edits queued on the device | `apps/web/src/lib/outbox.ts` | stable |
 

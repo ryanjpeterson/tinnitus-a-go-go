@@ -12,6 +12,8 @@ import { fmtDate, plural } from "@/lib/format";
 import { showSubtitle, showTitle } from "@/lib/showTitle";
 import { Button } from "@/components/ui/button";
 import { EmptyState, EventRow, Hero, List, Loading, RankedList, Section, StatTile } from "@/components/ui/kit";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Venue edit form
@@ -63,64 +65,64 @@ function VenueEditForm({ venue, onCancel, onSaved }: VenueEditFormProps) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="block mb-1 label">Name</label>
-          <input value={name} onChange={(e) => setName(e.target.value)}
-            className="w-full field h-11" />
+          <Label className="mb-1">Name</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)}
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">City</label>
-          <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Toronto"
-            className="w-full field h-11" />
+          <Label className="mb-1">City</Label>
+          <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Toronto"
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">State / Province</label>
-          <input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="e.g. ON"
-            className="w-full field h-11" />
+          <Label className="mb-1">State / Province</Label>
+          <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="e.g. ON"
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">Country</label>
-          <input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="e.g. Canada"
-            className="w-full field h-11" />
+          <Label className="mb-1">Country</Label>
+          <Input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="e.g. Canada"
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">Capacity</label>
-          <input value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="e.g. 19800"
+          <Label className="mb-1">Capacity</Label>
+          <Input value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="e.g. 19800"
             type="number" min="1"
-            className="w-full field h-11" />
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">Latitude</label>
-          <input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="e.g. 43.6435"
+          <Label className="mb-1">Latitude</Label>
+          <Input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="e.g. 43.6435"
             type="number" step="any"
-            className="w-full field h-11" />
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">Longitude</label>
-          <input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="e.g. -79.3791"
+          <Label className="mb-1">Longitude</Label>
+          <Input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="e.g. -79.3791"
             type="number" step="any"
-            className="w-full field h-11" />
+            className="w-full" />
         </div>
       </div>
 
       <div className="flex items-center gap-2 mt-4">
         {saveError && <span className="text-sm text-highlight">{saveError}</span>}
         <div className="ml-auto flex gap-2">
-          <button type="button" onClick={onCancel} disabled={patchMutation.isPending}
-            className="btn btn-sm btn-secondary">
+          <Button variant="secondary" size="sm" type="button" onClick={onCancel} disabled={patchMutation.isPending}
+>
             Cancel
-          </button>
-          <button type="button"
+          </Button>
+          <Button size="sm" type="button"
             onClick={() => { setSaveError(null); patchMutation.mutate(); }}
             disabled={patchMutation.isPending || !name.trim()}
-            className="btn btn-sm btn-primary">
+>
             {patchMutation.isPending ? "Saving…" : "Save changes"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -212,10 +214,10 @@ function AliasesSection({
                     className="text-xs px-2 py-0.5 rounded bg-highlight text-white hover:opacity-90 disabled:opacity-50">
                     {deleteMutation.isPending ? "…" : "Remove"}
                   </button>
-                  <button onClick={() => setDeletingId(null)}
-                    className="btn btn-sm btn-secondary">
+                  <Button variant="secondary" size="sm" onClick={() => setDeletingId(null)}
+>
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <button onClick={() => setDeletingId(a.id)}
@@ -231,42 +233,42 @@ function AliasesSection({
       {isAdmin && adding && (
         <div className="border-t border-border pt-3 mt-2 space-y-2">
           <div>
-            <label className="block mb-1 label">Alias name</label>
-            <input value={aliasName} onChange={(e) => setAliasName(e.target.value)}
+            <Label className="mb-1">Alias name</Label>
+            <Input value={aliasName} onChange={(e) => setAliasName(e.target.value)}
               placeholder="e.g. Air Canada Centre"
-              className="w-full field h-11" />
+              className="w-full" />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block mb-1 label">Used from</label>
-              <input value={aliasFrom} onChange={(e) => setAliasFrom(e.target.value)}
+              <Label className="mb-1">Used from</Label>
+              <Input value={aliasFrom} onChange={(e) => setAliasFrom(e.target.value)}
                 type="date"
-                className="w-full field h-11" />
+                className="w-full" />
             </div>
             <div>
-              <label className="block mb-1 label">Used until</label>
-              <input value={aliasUntil} onChange={(e) => setAliasUntil(e.target.value)}
+              <Label className="mb-1">Used until</Label>
+              <Input value={aliasUntil} onChange={(e) => setAliasUntil(e.target.value)}
                 type="date"
-                className="w-full field h-11" />
+                className="w-full" />
             </div>
           </div>
           <div>
-            <label className="block mb-1 label">Notes <span className="text-subtle-foreground">(optional)</span></label>
-            <input value={aliasNotes} onChange={(e) => setAliasNotes(e.target.value)}
+            <Label className="mb-1">Notes <span className="text-subtle-foreground">(optional)</span></Label>
+            <Input value={aliasNotes} onChange={(e) => setAliasNotes(e.target.value)}
               placeholder="e.g. former name before 2018 renovation"
-              className="w-full field h-11" />
+              className="w-full" />
           </div>
           {addError && <p className="text-sm text-highlight">{addError}</p>}
           <div className="flex gap-2 justify-end pt-1">
-            <button onClick={() => { setAdding(false); setAddError(null); }}
-              className="btn btn-sm btn-secondary">
+            <Button variant="secondary" size="sm" onClick={() => { setAdding(false); setAddError(null); }}
+>
               Cancel
-            </button>
-            <button onClick={() => { setAddError(null); addMutation.mutate(); }}
+            </Button>
+            <Button size="sm" onClick={() => { setAddError(null); addMutation.mutate(); }}
               disabled={addMutation.isPending || !aliasName.trim()}
-              className="btn btn-sm btn-primary">
+>
               {addMutation.isPending ? "Saving…" : "Add alias"}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -400,10 +402,10 @@ export function VenuePage() {
         <div className="space-y-2">
           {showPhotoUrlInput && (
             <div className="flex gap-2">
-              <input type="url" placeholder="Paste image URL" value={photoUrlInput}
+              <Input type="url" placeholder="Paste image URL" value={photoUrlInput}
                 onChange={(e) => setPhotoUrlInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void handlePhotoUrlImport()}
-                disabled={photoUrlImporting} className="field h-12 flex-1 sm:h-11" />
+                disabled={photoUrlImporting} className="flex-1" />
               <Button onClick={() => void handlePhotoUrlImport()} disabled={photoUrlImporting || !photoUrlInput.trim()} className="h-12 sm:h-11">
                 {photoUrlImporting ? "Importing…" : "Import"}
               </Button>

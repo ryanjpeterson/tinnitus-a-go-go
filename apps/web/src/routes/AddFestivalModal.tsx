@@ -11,6 +11,11 @@ import type { AttendanceStatus } from "@tagg/shared";
 import { Sheet } from "@/components/ui/kit";
 import { ArtistAutocomplete } from "@/components/ArtistAutocomplete";
 import { VenueAutocomplete } from "@/components/VenueAutocomplete";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { SelectField } from "@/components/ui/kit";
 
 const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = [
   { value: "attending",  label: "Attending",  active: "border-yellow-600  bg-yellow-950  text-yellow-400"  },
@@ -203,44 +208,44 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
 
           {/* Name */}
           <div>
-            <label className="block mb-1 label">Festival name *</label>
-            <input
+            <Label className="mb-1">Festival name *</Label>
+            <Input
               type="text"
               required
               placeholder="e.g. Coachella"
               value={form.name}
               onChange={(e) => setField("name", e.target.value)}
-              className="w-full field h-11"
+              className="w-full"
             />
           </div>
 
           {/* Dates */}
           <div className="flex gap-3">
             <div className="flex-1">
-              <label className="block mb-1 label">Start date *</label>
-              <input
+              <Label className="mb-1">Start date *</Label>
+              <Input
                 type="date"
                 required
                 value={form.startDate}
                 onChange={(e) => setField("startDate", e.target.value)}
-                className="w-full scheme-dark field h-11"
+                className="w-full"
               />
             </div>
             <div className="flex-1">
-              <label className="block mb-1 label">End date</label>
-              <input
+              <Label className="mb-1">End date</Label>
+              <Input
                 type="date"
                 value={form.endDate}
                 min={form.startDate || undefined}
                 onChange={(e) => setField("endDate", e.target.value)}
-                className="w-full scheme-dark field h-11"
+                className="w-full"
               />
             </div>
           </div>
 
           {/* Venue */}
           <div>
-            <label className="block mb-1 label">Venue</label>
+            <Label className="mb-1">Venue</Label>
             <div className="flex gap-2">
               <div className="flex-2">
                 <VenueAutocomplete
@@ -254,21 +259,21 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
                 />
               </div>
               <div className="flex-1">
-                <input
+                <Input
                   type="text"
                   placeholder="City"
                   value={form.venueCity}
                   onChange={(e) => setField("venueCity", e.target.value)}
-                  className="w-full field h-11"
+                  className="w-full"
                 />
               </div>
               <div className="w-20">
-                <input
+                <Input
                   type="text"
                   placeholder="State"
                   value={form.venueRegion}
                   onChange={(e) => setField("venueRegion", e.target.value)}
-                  className="w-full field h-11"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -276,7 +281,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
 
           {/* Status */}
           <div>
-            <label className="block mb-1 label">Status</label>
+            <Label className="mb-1">Status</Label>
             <div className="flex gap-1 flex-wrap">
               {STATUSES.map((s) => (
                 <button
@@ -315,18 +320,18 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
                     onSelect={(name) => updateArtist(i, { name })}
                     placeholder="Artist name"
                   />
-                  <input
+                  <Input
                     type="date"
                     value={a.performanceDate}
                     onChange={(e) => updateArtist(i, { performanceDate: e.target.value })}
-                    className="w-32 scheme-dark field h-11"
+                    className="w-32"
                   />
-                  <input
+                  <Input
                     type="text"
                     placeholder="Stage"
                     value={a.stageName}
                     onChange={(e) => updateArtist(i, { stageName: e.target.value })}
-                    className="w-24 field h-11"
+                    className="w-24"
                   />
                   <button
                     type="button"
@@ -358,7 +363,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
             <div className="space-y-3 pt-1">
               {/* Flyer upload */}
               <div>
-                <label className="block mb-1 label">Flyer</label>
+                <Label className="mb-1">Flyer</Label>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <label className={clsx(
@@ -416,12 +421,12 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
                     )}
                   </div>
                   {showFlyerUrlInput && (
-                    <input
+                    <Input
                       type="url"
                       placeholder="Paste image URL…"
                       value={flyerUrl}
                       onChange={(e) => setFlyerUrl(e.target.value)}
-                      className="w-full field h-11"
+                      className="w-full"
                     />
                   )}
                 </div>
@@ -430,50 +435,46 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
               {/* Ticket price */}
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <label className="block mb-1 label">Ticket price ($)</label>
-                  <input
+                  <Label className="mb-1">Ticket price ($)</Label>
+                  <Input
                     type="number"
                     min="0"
                     step="0.01"
                     placeholder="0.00"
                     value={form.ticketPrice}
                     onChange={(e) => setField("ticketPrice", e.target.value)}
-                    className="w-full field h-11"
+                    className="w-full"
                   />
                 </div>
                 <div className="w-20">
-                  <label className="block mb-1 label">Currency</label>
-                  <select
-                    value={form.ticketCurrency}
-                    onChange={(e) => setField("ticketCurrency", e.target.value)}
-                    className="w-full field h-11"
-                  >
-                    {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  <Label className="mb-1">Currency</Label>
+                  <SelectField label="Currency" value={form.ticketCurrency}
+                    onChange={(v) => setField("ticketCurrency", v)}
+                    options={CURRENCIES.map((c) => ({ value: c, label: c }))} />
                 </div>
               </div>
 
               {/* Notes */}
               <div>
-                <label className="block mb-1 label">Personal notes</label>
-                <textarea
+                <Label className="mb-1">Personal notes</Label>
+                <Textarea
                   rows={3}
                   placeholder="Your thoughts…"
                   value={form.personalNotes}
                   onChange={(e) => setField("personalNotes", e.target.value)}
-                  className="w-full resize-none field py-2.5"
+                  className="w-full resize-none"
                 />
               </div>
 
               {/* Source URL */}
               <div>
-                <label className="block mb-1 label">Source URL</label>
-                <input
+                <Label className="mb-1">Source URL</Label>
+                <Input
                   type="url"
                   placeholder="https://..."
                   value={form.sourceUrl}
                   onChange={(e) => setField("sourceUrl", e.target.value)}
-                  className="w-full field h-11"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -491,13 +492,13 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
             >
               Cancel
             </button>
-            <button
+            <Button
               type="submit"
               disabled={submitting}
-              className="btn btn-primary"
+
             >
               {submitting ? "Adding…" : "Add festival"}
-            </button>
+            </Button>
           </div>
         </form>
     </Sheet>

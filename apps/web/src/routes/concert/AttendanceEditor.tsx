@@ -4,6 +4,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
 import { api, type ConcertDetail } from "@/lib/api";
 import type { AttendanceStatus } from "@tagg/shared";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const STATUS_CHIP: Record<AttendanceStatus, { label: string; classes: string }> = {
   attended:  { label: "Attended",  classes: "bg-primary-950 text-primary border-primary-700"    },
@@ -53,27 +56,27 @@ export function AttendanceEditor({ concertId, attendance }: { concertId: string;
 
       <div className="space-y-3">
         <div>
-          <label className="block mb-1 label">Status</label>
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value as AttendanceStatus | "")}
-            className="w-full field h-11"
-          >
-            {!attendance && <option value="" disabled>Not logged — pick a status</option>}
-            {(["attending", "interested", "attended", "missed", "cancelled"] as AttendanceStatus[]).map(
-              (s) => <option key={s} value={s}>{STATUS_CHIP[s].label}</option>,
-            )}
-          </select>
+          <Label className="mb-1">Status</Label>
+          <Select value={selectedStatus} onValueChange={(v) => setSelectedStatus(v as AttendanceStatus)}>
+            <SelectTrigger aria-label="Status" className="w-full font-semibold">
+              <SelectValue placeholder="Not logged — pick a status" />
+            </SelectTrigger>
+            <SelectContent>
+              {(["attending", "interested", "attended", "missed", "cancelled"] as AttendanceStatus[]).map(
+                (s) => <SelectItem key={s} value={s}>{STATUS_CHIP[s].label}</SelectItem>,
+              )}
+            </SelectContent>
+          </Select>
         </div>
 
         <div>
-          <label className="block mb-1 label">Personal notes</label>
-          <textarea
+          <Label className="mb-1">Personal notes</Label>
+          <Textarea
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Add your notes about this show..."
-            className="w-full resize-none field py-2.5"
+            className="w-full resize-none"
           />
         </div>
 

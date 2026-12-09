@@ -15,6 +15,11 @@ import { VenueAutocomplete } from "@/components/VenueAutocomplete";
 import type { AttendanceStatus } from "@tagg/shared";
 import { Sheet } from "@/components/ui/kit";
 import { Tabs } from "@/components/ui/jimbo-kit";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { SelectField } from "@/components/ui/kit";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types / constants
@@ -139,14 +144,14 @@ function ArtistInput({
       <div className="flex items-center gap-2">
         {/* Artist name with autocomplete */}
         <div className="relative flex-1 min-w-0">
-          <input
+          <Input
             type="text"
             placeholder={index === 0 ? "Headliner name" : "Artist name"}
             value={row.name}
             onChange={(e) => handleNameChange(e.target.value)}
             onFocus={() => row.name.trim() && setShowDrop(true)}
             onBlur={() => setTimeout(() => setShowDrop(false), 150)}
-            className="w-full field h-11"
+            className="w-full"
           />
           {showDrop && (searching || results.length > 0) && (
             <div className="absolute top-full left-0 right-0 z-40 mt-1 bg-card border border-border rounded-lg py-1 max-h-40 overflow-y-auto">
@@ -169,13 +174,10 @@ function ArtistInput({
         </div>
 
         {/* Role */}
-        <select
-          value={row.role}
-          onChange={(e) => onChange(index, { role: e.target.value as ArtistRole })}
-          className="w-[120px] shrink-0 field h-11"
-        >
-          {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-        </select>
+        <SelectField label="Role" value={row.role}
+          onChange={(v) => onChange(index, { role: v })}
+          options={ROLES.map((r) => ({ value: r.value, label: r.label }))}
+          className="w-[120px] shrink-0" />
 
         {/* Remove */}
         <button
@@ -538,22 +540,22 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
         {/* URL paste pre-fill */}
         <div className="px-5 pt-4 pb-2">
           <div className="flex gap-2">
-            <input
+            <Input
               type="url"
               placeholder="Paste a Ticketmaster, Eventbrite, or AXS URL to pre-fill…"
               value={urlInput}
               onChange={(e) => { setUrlInput(e.target.value); setUrlParseApplied(false); setUrlParseError(null); }}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void handleParseUrl(); } }}
-              className="flex-1 field h-11"
+              className="flex-1"
             />
-            <button
+            <Button variant="secondary" size="sm"
               type="button"
               onClick={() => void handleParseUrl()}
               disabled={urlParsing || !urlInput.trim()}
-              className="shrink-0 btn btn-sm btn-secondary"
+              className="shrink-0"
             >
               {urlParsing ? "Parsing…" : "Import"}
-            </button>
+            </Button>
           </div>
           {urlParseError && (
             <p className="mt-1 text-sm text-highlight">{urlParseError}</p>
@@ -575,15 +577,15 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
           {/* Date + type */}
           <div className="flex gap-3">
             <div className="flex-1">
-              <label className="block mb-1 label">Date *</label>
-              <input
+              <Label className="mb-1">Date *</Label>
+              <Input
                 type="date"
                 required
                 value={form.date}
                 min={dateMin}
                 max={dateMax}
                 onChange={(e) => setField("date", e.target.value)}
-                className="w-full scheme-dark field h-11"
+                className="w-full"
               />
               {(dateMin || dateMax) && (
                 <p className="mt-0.5 text-sm text-subtle-foreground">
@@ -597,7 +599,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
           <div>
             <div className="flex gap-2 mb-2">
               <div className="flex-2">
-                <label className="block mb-1 label">Venue *</label>
+                <Label className="mb-1">Venue *</Label>
                 <VenueAutocomplete
                   value={form.venueName}
                   onChange={(v) => setField("venueName", v)}
@@ -610,23 +612,23 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                 />
               </div>
               <div className="flex-1">
-                <label className="block mb-1 label">City</label>
-                <input
+                <Label className="mb-1">City</Label>
+                <Input
                   type="text"
                   placeholder="City"
                   value={form.venueCity}
                   onChange={(e) => setField("venueCity", e.target.value)}
-                  className="w-full field h-11"
+                  className="w-full"
                 />
               </div>
               <div className="flex-1">
-                <label className="block mb-1 label">State/province</label>
-                <input
+                <Label className="mb-1">State/province</Label>
+                <Input
                   type="text"
                   placeholder="e.g. ON"
                   value={form.venueRegion}
                   onChange={(e) => setField("venueRegion", e.target.value)}
-                  className="w-full field h-11"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -634,21 +636,21 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
 
           {/* Festival (optional) — makes this show one of the festival's days */}
           <div>
-            <label className="block mb-1 label">
+            <Label className="mb-1">
               Festival <span className="text-subtle-foreground">(optional — if this was a day of a festival)</span>
-            </label>
-            <input
+            </Label>
+            <Input
               type="text"
               placeholder="Festival name…"
               value={form.eventSeriesName}
               onChange={(e) => setField("eventSeriesName", e.target.value)}
-              className="w-full field h-11"
+              className="w-full"
             />
           </div>
 
           {/* Artists */}
           <div>
-            <label className="block mb-1.5 label">Artists *</label>
+            <Label className="mb-1.5">Artists *</Label>
             <div className="space-y-2">
               {form.artists.map((a, i) => (
                 <ArtistInput
@@ -722,13 +724,13 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                       {r.venue}{r.city ? ` · ${r.city}` : ""}{r.country ? ` (${r.country})` : ""}
                     </div>
                   </div>
-                  <button
+                  <Button variant="secondary" size="sm"
                     type="button"
                     onClick={() => applySetlistResult(r)}
-                    className="shrink-0 btn btn-sm btn-secondary"
+                    className="shrink-0"
                   >
                     Apply venue
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -750,7 +752,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
 
           {/* Status */}
           <div>
-            <label className="block mb-1 label">Status</label>
+            <Label className="mb-1">Status</Label>
             <div className="flex gap-1 flex-wrap">
               {STATUSES.filter((s) => whenOf(s.value) === when).map((s) => (
                 <button
@@ -783,7 +785,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
             <div className="space-y-3 pt-1">
               {/* Flyer upload */}
               <div>
-                <label className="block mb-1 label">Flyer</label>
+                <Label className="mb-1">Flyer</Label>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <label className={clsx(
@@ -841,12 +843,12 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                     )}
                   </div>
                   {showFlyerUrlInput && (
-                    <input
+                    <Input
                       type="url"
                       placeholder="Paste image URL…"
                       value={flyerUrl}
                       onChange={(e) => setFlyerUrl(e.target.value)}
-                      className="w-full field h-11"
+                      className="w-full"
                     />
                   )}
                 </div>
@@ -855,38 +857,34 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
               {/* Ticket price */}
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <label className="block mb-1 label">Ticket price ($)</label>
-                  <input
+                  <Label className="mb-1">Ticket price ($)</Label>
+                  <Input
                     type="number"
                     min="0"
                     step="0.01"
                     placeholder="0.00"
                     value={form.ticketPrice}
                     onChange={(e) => setField("ticketPrice", e.target.value)}
-                    className="w-full field h-11"
+                    className="w-full"
                   />
                 </div>
                 <div className="w-20">
-                  <label className="block mb-1 label">Currency</label>
-                  <select
-                    value={form.ticketCurrency}
-                    onChange={(e) => setField("ticketCurrency", e.target.value)}
-                    className="w-full field h-11"
-                  >
-                    {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  <Label className="mb-1">Currency</Label>
+                  <SelectField label="Currency" value={form.ticketCurrency}
+                    onChange={(v) => setField("ticketCurrency", v)}
+                    options={CURRENCIES.map((c) => ({ value: c, label: c }))} />
                 </div>
               </div>
 
               {/* Notes */}
               <div>
-                <label className="block mb-1 label">Personal notes</label>
-                <textarea
+                <Label className="mb-1">Personal notes</Label>
+                <Textarea
                   rows={3}
                   placeholder="Your thoughts…"
                   value={form.personalNotes}
                   onChange={(e) => setField("personalNotes", e.target.value)}
-                  className="w-full resize-none field py-2.5"
+                  className="w-full resize-none"
                 />
               </div>
             </div>
@@ -903,7 +901,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                     <span className="font-semibold text-foreground">{w.match.name}</span>
                     {w.match.sub && <> · {w.match.sub}</>} ({w.match.showCount} show{w.match.showCount === 1 ? "" : "s"})
                   </p>
-                  <button type="button" className="btn btn-sm btn-secondary" onClick={() => useExisting(w)}>Use it</button>
+                  <Button variant="secondary" size="sm" type="button" onClick={() => useExisting(w)}>Use it</Button>
                 </div>
               ))}
               <button type="button" className="link-action" onClick={(e) => void handleSubmit(e as unknown as React.FormEvent, true)}>
@@ -924,13 +922,13 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
             >
               Cancel
             </button>
-            <button
+            <Button
               type="submit"
               disabled={submitting}
-              className="btn btn-primary"
+
             >
               {submitting ? "Adding…" : "Add show"}
-            </button>
+            </Button>
           </div>
         </form>
     </Sheet>

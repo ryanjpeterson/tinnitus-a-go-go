@@ -7,6 +7,8 @@ import { PhotoCarousel } from "@/components/PhotoCarousel";
 import type { CarouselItem } from "@/components/PhotoCarousel";
 import { initials } from "@/components/ui/kit";
 import { enqueueUploads, isActive, useUploads } from "@/lib/uploads";
+import { Button } from "@/components/ui/button";
+import { SelectField } from "@/components/ui/kit";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Photo gallery
@@ -320,21 +322,21 @@ export function PhotoGallery({
             {!reordering && !tagging ? (
               <>
                 {photos.length > 0 && concertArtists.length > 0 && (
-                  <button
+                  <Button variant="secondary" size="sm"
                     onClick={() => void enterTagging()}
                     disabled={loadingTags}
-                    className="btn btn-sm btn-secondary"
+
                   >
                     {loadingTags ? "Loading…" : "⊕ Tag artists"}
-                  </button>
+                  </Button>
                 )}
                 {photos.length > 1 && (
-                  <button
+                  <Button variant="secondary" size="sm"
                     onClick={enterReorder}
-                    className="btn btn-sm btn-secondary"
+
                   >
                     ⇄ Reorder
-                  </button>
+                  </Button>
                 )}
                 {isFutureEvent ? (
                   <span
@@ -359,28 +361,28 @@ export function PhotoGallery({
               </>
             ) : reordering ? (
               <>
-                <button
+                <Button variant="secondary" size="sm"
                   onClick={cancelReorder}
-                  className="btn btn-sm btn-secondary"
+
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button size="sm"
                   onClick={() => void saveOrder()}
                   disabled={savingOrder}
-                  className="btn btn-sm btn-primary"
+
                 >
                   {savingOrder ? "Saving…" : "Save order"}
-                </button>
+                </Button>
               </>
             ) : (
               /* tagging mode header controls */
-              <button
+              <Button variant="secondary" size="sm"
                 onClick={exitTagging}
-                className="btn btn-sm btn-secondary"
+
               >
                 Done tagging
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -393,32 +395,26 @@ export function PhotoGallery({
           <div className="flex gap-2 items-center flex-wrap">
             <div className="flex-1 min-w-[160px]">
               <label className="text-xs text-subtle-foreground block mb-1">Tagging artist</label>
-              <select
-                value={tagArtistId}
-                onChange={(e) => {
-                  setTagArtistId(e.target.value);
+              <SelectField label="Tagging artist" value={tagArtistId}
+                onChange={(v) => {
+                  setTagArtistId(v);
                   setSelectedForTag(new Set());
                   setTagSaveMsg(null);
                 }}
-                className="w-full field h-11"
-              >
-                {concertArtists.map((a) => (
-                  <option key={a.id} value={a.id}>{a.name}</option>
-                ))}
-              </select>
+                options={concertArtists.map((a) => ({ value: a.id, label: a.name }))} />
             </div>
             <div className="self-end">
-              <button
+              <Button size="sm"
                 onClick={() => void handleAssignTags()}
                 disabled={savingTags || selectedForTag.size === 0 || !tagArtistId}
-                className="btn btn-sm btn-primary"
+
               >
                 {savingTags
                   ? "Saving…"
                   : selectedForTag.size === 0
                     ? "Select photos below"
                     : `Tag ${selectedForTag.size} photo${selectedForTag.size !== 1 ? "s" : ""}`}
-              </button>
+              </Button>
             </div>
           </div>
           {tagSaveMsg && <p className="text-sm text-primary">{tagSaveMsg}</p>}
@@ -533,12 +529,12 @@ export function PhotoGallery({
                       >
                         {deleting ? "…" : "Yes"}
                       </button>
-                      <button
+                      <Button variant="secondary" size="sm"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="btn btn-sm btn-secondary"
+
                       >
                         No
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}

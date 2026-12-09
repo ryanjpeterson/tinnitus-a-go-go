@@ -15,6 +15,7 @@ import { api, type ConcertListItem } from "@/lib/api";
 import type { AttendanceStatus } from "@tagg/shared";
 import { Sheet } from "@/components/ui/kit";
 import { fmtDate } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -77,20 +78,20 @@ function ConcertRow({
 
       {/* Quick actions */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <button
+        <Button variant="secondary" size="sm"
           onClick={() => onResolve(concert.id, "attended")}
           disabled={resolving}
-          className="btn btn-sm btn-secondary"
+
         >
           ✓ Attended
-        </button>
-        <button
+        </Button>
+        <Button variant="secondary" size="sm"
           onClick={() => onResolve(concert.id, "missed")}
           disabled={resolving}
-          className="btn btn-sm btn-secondary"
+
         >
           Missed
-        </button>
+        </Button>
         <button
           onClick={() => onSkip(concert.id)}
           disabled={resolving}
@@ -207,12 +208,12 @@ export function FollowUpPrompt() {
           <p className="text-sm text-subtle-foreground">
             Tap a show name to open the full detail page.
           </p>
-          <button
+          <Button size="sm"
             onClick={dismissForToday}
-            className="shrink-0 btn btn-sm btn-primary"
+            className="shrink-0"
           >
             Done for today
-          </button>
+          </Button>
         </div>
     </Sheet>
   );

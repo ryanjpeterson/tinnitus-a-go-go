@@ -10,6 +10,7 @@ import { ServicesPanel } from "@/components/ServicesPanel";
 import { LinkCard, PageHeader } from "@/components/ui/kit";
 import { JimboConfigLink } from "./JimboConfigPage";
 import { NotificationsLink } from "./NotificationsPage";
+import { Input } from "@/components/ui/input";
 
 export function AccountPage() {
   const { user, signOut } = useAuth();
@@ -74,49 +75,49 @@ export function AccountPage() {
         <form onSubmit={(e) => void handleChangePassword(e)} className="space-y-3">
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">Current password</label>
-            <input
+            <Input
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="field h-12 w-full sm:h-11"
+              className="w-full"
             />
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">New password</label>
-            <input
+            <Input
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
               autoComplete="new-password"
-              className="field h-12 w-full sm:h-11"
+              className="w-full"
             />
             <p className="text-sm text-subtle-foreground mt-1">Minimum 12 characters</p>
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">Confirm new password</label>
-            <input
+            <Input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
               autoComplete="new-password"
-              className="field h-12 w-full sm:h-11"
+              className="w-full"
             />
           </div>
 
           {error && <p className="text-sm text-highlight">{error}</p>}
           {success && <p className="text-sm text-primary">Password updated.</p>}
 
-          <button
+          <Button
             type="submit"
             disabled={saving}
-            className="h-12 w-full sm:h-11 sm:w-auto sm:px-6 btn btn-primary"
+            className="w-full sm:w-auto"
           >
             {saving ? "Saving…" : "Update password"}
-          </button>
+          </Button>
         </form>
       </div>
 

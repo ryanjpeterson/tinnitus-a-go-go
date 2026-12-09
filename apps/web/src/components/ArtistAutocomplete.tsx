@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { api, type ArtistListItem } from "@/lib/api";
+import { Input } from "@/components/ui/input";
 
 /** Artist name input that suggests existing artists (with their show counts) as you type. */
 export function ArtistAutocomplete({
@@ -46,14 +47,14 @@ export function ArtistAutocomplete({
 
   return (
     <div className="relative flex-1">
-      <input
+      <Input
         type="text"
         value={value}
         onChange={(e) => handleChange(e.target.value)}
         onFocus={() => results.length > 0 && setShowDrop(true)}
         onBlur={() => setTimeout(() => setShowDrop(false), 150)}
         placeholder={placeholder}
-        className="w-full field h-11"
+        className="w-full"
       />
       {showDrop && results.length > 0 && (
         <div className="absolute top-full left-0 right-0 z-40 mt-1 bg-card border border-border rounded-lg py-1 max-h-40 overflow-y-auto">

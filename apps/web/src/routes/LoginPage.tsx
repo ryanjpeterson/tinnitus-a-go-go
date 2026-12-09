@@ -92,7 +92,7 @@ export function LoginPage() {
                 </div>
               )}
 
-              <Button type="submit" loading={submitting} className="w-full" size="lg">
+              <Button type="submit" loading={submitting} className="w-full">
                 I was there
               </Button>
             </form>

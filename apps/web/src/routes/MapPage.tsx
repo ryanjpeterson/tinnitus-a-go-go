@@ -14,6 +14,7 @@ import { mapStyles, markerIcon } from "@/lib/theme";
 import { useBrand } from "@/lib/useBrand";
 import { useUrlState } from "@/lib/useUrlState";
 import { Chevron, EmptyState, Loading, PageHeader, SearchField, VenueViewSwitch } from "@/components/ui/kit";
+import { Button } from "@/components/ui/button";
 
 const API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) ?? "";
 
@@ -72,12 +73,9 @@ function VenuePopup({ venue, here, onSelect, onClose }: {
             </svg>
           </button>
         </div>
-        <Link
-          to={`/venues/${venue.slug}`}
-          className="mt-3 h-11 btn btn-primary"
-        >
-          View venue
-        </Link>
+        <Button asChild className="mt-3">
+          <Link to={`/venues/${venue.slug}`}>View venue</Link>
+        </Button>
       </div>
     </div>
   );

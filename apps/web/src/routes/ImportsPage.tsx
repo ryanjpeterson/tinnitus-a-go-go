@@ -4,6 +4,7 @@ import { api, ApiError, type ImportRow } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { EmptyState, List, PageHeader, Section } from "@/components/ui/kit";
 import type { ExportFormat } from "@/lib/api";
+import { Label } from "@/components/ui/label";
 
 const STATUS_COLORS: Record<ImportRow["status"], string> = {
   queued: "text-muted-foreground",
@@ -74,7 +75,7 @@ export function ImportsPage() {
       </p>
 
       <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-card space-y-4 p-4 sm:p-5">
-        <label className="label" htmlFor="csv-file">CSV file</label>
+        <Label htmlFor="csv-file">CSV file</Label>
         <input
           id="csv-file"
           ref={fileInputRef}

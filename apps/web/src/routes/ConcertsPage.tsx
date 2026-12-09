@@ -179,12 +179,12 @@ export function ConcertsPage() {
         count={total}
         actions={isAdmin && (
           <>
-            <Button size="md" variant={selecting ? "secondary" : "ghost"}
+            <Button variant={selecting ? "secondary" : "ghost"}
               onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
               {selecting ? "Done" : "Select"}
             </Button>
             {!selecting && (
-              <Button size="md" onClick={() => setAddOpen(true)}>
+              <Button onClick={() => setAddOpen(true)}>
                 + Add show
               </Button>
             )}

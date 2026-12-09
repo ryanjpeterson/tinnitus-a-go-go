@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type DeepStatsResponse } from "@/lib/api";
 import { showSubtitle, showTitle } from "@/lib/showTitle";
 import { fmtDate } from "@/lib/format";
-import { FeatureCarousel, type FeatureCard, type FeatureSlide } from "@/components/jimbo-pending/FeatureCarousel";
+import { FeatureCarousel, type FeatureCard, type FeatureSlide } from "@/components/ui/kit";
 import {
   Chevron, EmptyState, LinkCard, Loading, RankedList, Section, type RankedItem,
 } from "@/components/ui/kit";
@@ -63,8 +63,8 @@ function YearBars({ byYear }: { byYear: DeepStatsResponse["byYear"] }) {
 // Day of week + month mini bars — tall version
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function MiniVBars({ data, labels, color = "rgb(var(--c-accent))" }: {
-  data: number[]; labels: string[]; color?: string;
+export function MiniVBars({ data, labels, tone = "primary" }: {
+  data: number[]; labels: string[]; tone?: "primary" | "highlight";
 }) {
   const max = Math.max(...data, 1);
   return (
@@ -75,8 +75,8 @@ export function MiniVBars({ data, labels, color = "rgb(var(--c-accent))" }: {
           <div key={i} className="flex-1 flex flex-col items-center gap-1" title={`${labels[i]}: ${val}`}>
             <div className="w-full flex items-end" style={{ height: "112px" }}>
               <div
-                className="w-full rounded-sm"
-                style={{ height: `${pct}%`, minHeight: val > 0 ? "2px" : "0", backgroundColor: color, opacity: val === 0 ? 0.15 : 1 }}
+                className={`w-full rounded-sm ${tone === "highlight" ? "bg-highlight" : "bg-primary"}`}
+                style={{ height: `${pct}%`, minHeight: val > 0 ? "2px" : "0", opacity: val === 0 ? 0.15 : 1 }}
               />
             </div>
             <span className="text-sm text-subtle-foreground leading-none">{labels[i]}</span>
@@ -303,10 +303,10 @@ export function StatsPage() {
       {/* ── When do you go? ─────────────────────────────────────────────── */}
       <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
         <Section title="Day of the week">
-          <MiniVBars data={dowCounts} labels={DOW_LABELS} color="rgb(var(--c-accent))" />
+          <MiniVBars data={dowCounts} labels={DOW_LABELS} />
         </Section>
         <Section title="Month of the year">
-          <MiniVBars data={monthCounts} labels={MONTH_SHORT} color="rgb(var(--c-highlight))" />
+          <MiniVBars data={monthCounts} labels={MONTH_SHORT} tone="highlight" />
         </Section>
       </div>
 

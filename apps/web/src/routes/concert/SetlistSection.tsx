@@ -5,6 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
 import { api, type ConcertDetail, type ConcertArtist, type SetlistfmResult, type ConcertSetlistEntry } from "@/lib/api";
 import { ROLE_LABEL, ROLE_ORDER } from "./roles";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Setlist section (attended shows only) — per-artist setlist lookups
@@ -374,25 +376,25 @@ export function SetlistSection({ concert, savedSetlists, isAdmin }: {
                 {/* URL input row */}
                 {state.showUrlInput && (
                   <div className="mt-2 flex gap-2">
-                    <input
+                    <Input
                       type="text"
                       value={state.urlInput}
                       onChange={(e) => updateState(artist.id, { urlInput: e.target.value })}
                       placeholder="Paste setlist.fm URL..."
-                      className="flex-1 field h-11"
+                      className="flex-1"
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           void handleLoadFromUrl(artist.id, state.urlInput);
                         }
                       }}
                     />
-                    <button
+                    <Button size="sm"
                       onClick={() => void handleLoadFromUrl(artist.id, state.urlInput)}
                       disabled={!state.urlInput.trim() || state.loading}
-                      className="btn btn-sm btn-primary"
+
                     >
                       {state.loading ? "Loading…" : "Load"}
-                    </button>
+                    </Button>
                   </div>
                 )}
 

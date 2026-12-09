@@ -11,6 +11,9 @@ import { useAuth } from "@/lib/auth-context";
 import { fmtDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { EmptyState, EventRow, Hero, List, Loading, Section } from "@/components/ui/kit";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Inline edit form
@@ -145,14 +148,14 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
             <p className="text-sm text-muted-foreground">Auto-fill from Last.fm</p>
             <p className="text-sm text-subtle-foreground mt-0.5">Fetches bio, genre, image, and MusicBrainz ID</p>
           </div>
-          <button
+          <Button variant="secondary" size="sm"
             type="button"
             onClick={() => void handleEnrichFromLastfm()}
             disabled={enriching}
-            className="btn btn-sm btn-secondary"
+
           >
             {enriching ? "Fetching…" : "Fetch from Last.fm"}
-          </button>
+          </Button>
         </div>
         {enrichError && <p className="text-sm text-highlight mt-2">{enrichError}</p>}
         {enrichSuccess && <p className="text-sm text-primary mt-2">{enrichSuccess}</p>}
@@ -160,7 +163,7 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
 
       {/* Image section */}
       <div className="mb-5">
-        <label className="block mb-2 label">Image</label>
+        <Label className="mb-2">Image</Label>
         <div className="flex items-start gap-4">
           <div className="w-20 h-20 rounded-lg border border-border bg-muted shrink-0 overflow-hidden relative group">
             {imageUrl ? (
@@ -192,7 +195,7 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
           </div>
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex gap-1 flex-wrap">
-              <label className="btn btn-sm btn-secondary">
+              <Button asChild size="sm" variant="secondary"><label className="cursor-pointer">
                 {imageUrl ? "Replace" : "Upload"}
                 <input
                   ref={fileRef}
@@ -206,45 +209,45 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
                     e.target.value = "";
                   }}
                 />
-              </label>
-              <button
+              </label></Button>
+              <Button variant="secondary" size="sm"
                 type="button"
                 onClick={() => setShowImageUrlInput((v) => !v)}
                 disabled={imageMutation.isPending || imageUrlImporting}
-                className="btn btn-sm btn-secondary"
+
               >
                 URL
-              </button>
+              </Button>
               {imageUrl && (
-                <button
+                <Button variant="destructive" size="sm"
                   type="button"
                   onClick={() => void handleDeleteImage()}
                   disabled={imageMutation.isPending || imageUrlImporting}
-                  className="btn btn-sm btn-danger"
+
                 >
                   Remove
-                </button>
+                </Button>
               )}
             </div>
             {showImageUrlInput && (
               <div className="flex gap-1">
-                <input
+                <Input
                   type="url"
                   placeholder="Paste image URL…"
                   value={imageUrlInput}
                   onChange={(e) => setImageUrlInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && void handleImageUrlImport()}
                   disabled={imageUrlImporting}
-                  className="flex-1 field h-11"
+                  className="flex-1"
                 />
-                <button
+                <Button size="sm"
                   type="button"
                   onClick={() => void handleImageUrlImport()}
                   disabled={imageUrlImporting || !imageUrlInput.trim()}
-                  className="btn btn-sm btn-primary"
+
                 >
                   {imageUrlImporting ? "…" : "Go"}
-                </button>
+                </Button>
               </div>
             )}
             {imageError && <p className="text-sm text-highlight">{imageError}</p>}
@@ -256,45 +259,45 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
       {/* Fields */}
       <div className="grid gap-3">
         <div>
-          <label className="block mb-1 label">Name</label>
-          <input
+          <Label className="mb-1">Name</Label>
+          <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full field h-11"
+            className="w-full"
           />
         </div>
 
         <div>
-          <label className="block mb-1 label">Genre</label>
-          <input
+          <Label className="mb-1">Genre</Label>
+          <Input
             value={genre}
             onChange={(e) => setGenre(e.target.value)}
             placeholder="e.g. Post-punk"
-            className="w-full field h-11"
+            className="w-full"
           />
         </div>
 
         <div>
-          <label className="block mb-1 label">Bio</label>
-          <textarea
+          <Label className="mb-1">Bio</Label>
+          <Textarea
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             rows={3}
             placeholder="Short bio or notes…"
-            className="w-full resize-none field py-2.5"
+            className="w-full resize-none"
           />
         </div>
 
         <div>
-          <label className="block mb-1 label">
+          <Label className="mb-1">
             MusicBrainz ID
             <span className="text-subtle-foreground ml-1">(UUID)</span>
-          </label>
-          <input
+          </Label>
+          <Input
             value={mbid}
             onChange={(e) => setMbid(e.target.value)}
             placeholder="e.g. 65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab"
-            className="w-full field h-11"
+            className="w-full"
           />
         </div>
       </div>
@@ -303,22 +306,22 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
       <div className="flex items-center gap-2 mt-4">
         {saveError && <span className="text-sm text-highlight">{saveError}</span>}
         <div className="ml-auto flex gap-2">
-          <button
+          <Button variant="secondary" size="sm"
             type="button"
             onClick={onCancel}
             disabled={patchMutation.isPending}
-            className="btn btn-sm btn-secondary"
+
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button size="sm"
             type="button"
             onClick={() => { setSaveError(null); patchMutation.mutate(); }}
             disabled={patchMutation.isPending || !name.trim()}
-            className="btn btn-sm btn-primary"
+
           >
             {patchMutation.isPending ? "Saving…" : "Save changes"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

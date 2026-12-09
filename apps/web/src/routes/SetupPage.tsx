@@ -137,7 +137,7 @@ export function SetupPage() {
                 </div>
               )}
 
-              <Button type="submit" loading={submitting} className="w-full" size="lg">
+              <Button type="submit" loading={submitting} className="w-full">
                 Open the doors
               </Button>
             </form>

@@ -77,7 +77,7 @@ function DuplicateGroup({ type, group }: { type: DataEntityType; group: DupGroup
           return (
             <label key={r.id} className="flex min-h-[64px] cursor-pointer items-center gap-3 px-4 py-3 hover:bg-muted/60">
               <input type="radio" name={`keep-${group.records[0]!.id}`} checked={r.id === keepId}
-                onChange={() => setKeepId(r.id)} className="h-5 w-5 shrink-0 accent-[rgb(var(--c-accent))]" />
+                onChange={() => setKeepId(r.id)} className="h-5 w-5 shrink-0 accent-primary" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-15 font-semibold">{r.name}</span>
                 <span className="meta block truncate">
@@ -208,7 +208,7 @@ function Check({ check }: { check: HealthCheck }) {
 
       {check.fix && n > 0 && (
         <div className="flex items-center gap-3 border-t border-border px-4 py-3">
-          <Button size="sm" variant={check.id.startsWith("orphan") ? "danger" : "secondary"} disabled={fix.isPending}
+          <Button size="sm" variant={check.id.startsWith("orphan") ? "destructive" : "secondary"} disabled={fix.isPending}
             onClick={() => { if (window.confirm(check.fix!.confirm)) fix.mutate({}); }}>
             {fix.isPending ? "Working…" : check.fix.label}
           </Button>

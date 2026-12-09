@@ -7,6 +7,8 @@ import { api, type ConcertDetail, type ArtistListItem } from "@/lib/api";
 import { closestByName, searchStem } from "@/lib/fuzzy";
 import { Chevron, initials } from "@/components/ui/kit";
 import { ROLE_LABEL, ROLE_ORDER } from "./roles";
+import { Button } from "@/components/ui/button";
+import { SelectField } from "@/components/ui/kit";
 
 /**
  * localUid() requires a secure context (HTTPS / localhost) and fails
@@ -26,6 +28,7 @@ function localUid(): string {
 
 type ArtistRole = "headliner" | "co_headliner" | "support";
 const ALL_ROLES: ArtistRole[] = ["headliner", "co_headliner", "support"];
+const ROLE_OPTIONS = ALL_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] ?? r }));
 
 /**
  * Enforce top-billing exclusivity: a concert cannot have both a "headliner"
@@ -369,16 +372,16 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
           ) : (
             <div className="flex items-center gap-2 flex-wrap justify-end">
               {saveError && <span className="text-sm text-highlight">{saveError}</span>}
-              <button onClick={cancelEdit} className="btn btn-sm btn-ghost">
+              <Button variant="ghost" size="sm" onClick={cancelEdit}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button size="sm"
                 onClick={() => void handleSave()}
                 disabled={saving}
-                className="btn btn-sm btn-primary"
+
               >
                 {saving ? "Saving…" : "Save changes"}
-              </button>
+              </Button>
             </div>
           )
         )}
@@ -467,15 +470,9 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
                       </svg>
                     </div>
 
-                    <select
-                      value={a.role}
-                      onChange={(e) => handleChangeRole(a.uid, e.target.value as ArtistRole)}
-                      className="w-[128px] shrink-0 field h-11"
-                    >
-                      {ALL_ROLES.map((r) => (
-                        <option key={r} value={r}>{ROLE_LABEL[r]}</option>
-                      ))}
-                    </select>
+                    <SelectField label="Role" value={a.role}
+                      onChange={(v) => handleChangeRole(a.uid, v)}
+                      options={ROLE_OPTIONS} className="w-[128px] shrink-0" />
 
                     <span className="flex-1 text-sm text-foreground truncate min-w-0">
                       {(a.role === "headliner" || a.role === "co_headliner") && (
@@ -556,25 +553,19 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
               </div>
 
               {/* Role selector */}
-              <select
-                value={addRole}
-                onChange={(e) => setAddRole(e.target.value as ArtistRole)}
-                className="w-[128px] shrink-0 field h-11"
-              >
-                {ALL_ROLES.map((r) => (
-                  <option key={r} value={r}>{ROLE_LABEL[r]}</option>
-                ))}
-              </select>
+              <SelectField label="Role" value={addRole}
+                onChange={setAddRole}
+                options={ROLE_OPTIONS} className="w-[128px] shrink-0" />
 
               {/* Add to lineup button */}
-              <button
+              <Button size="sm"
                 type="button"
                 onClick={handleCommitAdd}
                 disabled={!addSelectedArtist && !addQuery.trim()}
-                className="shrink-0 btn btn-sm btn-primary"
+                className="shrink-0"
               >
                 Add to lineup
-              </button>
+              </Button>
             </div>
 
             {/* "Did you mean?" fuzzy suggestion */}

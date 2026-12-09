@@ -5,6 +5,10 @@ import { clsx } from "clsx";
 import { api, type ConcertDetail } from "@/lib/api";
 import { VenueAutocomplete } from "@/components/VenueAutocomplete";
 import { fmtDate } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Concert metadata editor (shared fields: date, venue, type, series, notes, url)
@@ -118,13 +122,13 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
             >
               Cancel
             </button>
-            <button
+            <Button size="sm"
               onClick={() => void handleSave()}
               disabled={saving}
-              className="btn btn-sm btn-primary"
+
             >
               {saving ? "Saving…" : "Save"}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -197,12 +201,12 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
           {/* Date + approximate */}
           <div className="flex gap-3 items-end">
             <div className="flex-1">
-              <label className="block mb-1 label">Date</label>
-              <input
+              <Label className="mb-1">Date</Label>
+              <Input
                 type="date"
                 value={form.date}
                 onChange={(e) => setField("date", e.target.value)}
-                className="w-full scheme-dark field h-11"
+                className="w-full"
               />
             </div>
             <label className="flex items-center gap-2 mb-1.5 cursor-pointer">
@@ -218,7 +222,7 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
 
           {/* Type */}
           <div>
-            <label className="block mb-1 label">Type</label>
+            <Label className="mb-1">Type</Label>
             <div className="flex rounded border border-border overflow-hidden w-fit">
               {(["concert", "festival_day"] as const).map((t) => (
                 <button
@@ -241,7 +245,7 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
           {/* Venue with autocomplete */}
           <div className="flex gap-2">
             <div className="flex-2">
-              <label className="block mb-1 label">Venue name</label>
+              <Label className="mb-1">Venue name</Label>
               <VenueAutocomplete
                 value={form.venueName}
                 onChange={(v) => setField("venueName", v)}
@@ -254,23 +258,23 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
               />
             </div>
             <div className="flex-1">
-              <label className="block mb-1 label">City</label>
-              <input
+              <Label className="mb-1">City</Label>
+              <Input
                 type="text"
                 value={form.venueCity}
                 onChange={(e) => setField("venueCity", e.target.value)}
                 placeholder="City"
-                className="w-full field h-11"
+                className="w-full"
               />
             </div>
             <div className="flex-1">
-              <label className="block mb-1 label">State/province</label>
-              <input
+              <Label className="mb-1">State/province</Label>
+              <Input
                 type="text"
                 value={form.venueRegion}
                 onChange={(e) => setField("venueRegion", e.target.value)}
                 placeholder="State / province"
-                className="w-full field h-11"
+                className="w-full"
               />
             </div>
           </div>
@@ -278,40 +282,40 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
           {/* A festival day names its festival; a concert has none. */}
           {form.type === "concert" ? null : (
             <div>
-              <label className="block mb-1 label">
+              <Label className="mb-1">
                 Festival name <span className="text-highlight">*</span>
-              </label>
-              <input
+              </Label>
+              <Input
                 type="text"
                 value={form.eventSeriesName}
                 onChange={(e) => setField("eventSeriesName", e.target.value)}
                 placeholder="Festival name…"
-                className="w-full field h-11"
+                className="w-full"
               />
             </div>
           )}
 
           {/* Event notes */}
           <div>
-            <label className="block mb-1 label">Event notes (shared)</label>
-            <textarea
+            <Label className="mb-1">Event notes (shared)</Label>
+            <Textarea
               rows={2}
               value={form.eventNotes}
               onChange={(e) => setField("eventNotes", e.target.value)}
               placeholder="Notes visible to all attendees…"
-              className="w-full resize-none field py-2.5"
+              className="w-full resize-none"
             />
           </div>
 
           {/* Source URL */}
           <div>
-            <label className="block mb-1 label">Source URL</label>
-            <input
+            <Label className="mb-1">Source URL</Label>
+            <Input
               type="url"
               value={form.sourceUrl}
               onChange={(e) => setField("sourceUrl", e.target.value)}
               placeholder="https://…"
-              className="w-full field h-11"
+              className="w-full"
             />
           </div>
         </div>

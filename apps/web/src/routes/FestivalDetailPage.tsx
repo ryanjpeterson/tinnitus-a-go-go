@@ -20,6 +20,7 @@ import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Chevron, DateBlock, EmptyState, EventRow, Hero, Loading, PillTabs, SelectField, ShareButton, Sheet, StatTile, StatusBadge } from "@/components/ui/kit";
 import { ArtistAutocomplete } from "@/components/ArtistAutocomplete";
+import { Input } from "@/components/ui/input";
 
 const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = [
   { value: "attended",   label: "Attended",   active: "border-primary-700    bg-primary-950    text-primary"  },
@@ -379,10 +380,10 @@ export function FestivalDetailPage() {
         <div className="space-y-2">
           {showFlyerUrlInput && (
             <div className="flex gap-2">
-              <input type="url" placeholder="Paste image URL" value={flyerUrlInput}
+              <Input type="url" placeholder="Paste image URL" value={flyerUrlInput}
                 onChange={(e) => setFlyerUrlInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void handleFlyerUrlImport()}
-                disabled={flyerUrlImporting} className="field h-12 flex-1 sm:h-11" />
+                disabled={flyerUrlImporting} className="flex-1" />
               <Button onClick={() => void handleFlyerUrlImport()} disabled={flyerUrlImporting || !flyerUrlInput.trim()} className="h-12 sm:h-11">
                 {flyerUrlImporting ? "Importing…" : "Import"}
               </Button>
@@ -398,24 +399,24 @@ export function FestivalDetailPage() {
           <h2 className="h-section">Edit festival</h2>
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted-foreground">Name</span>
-            <input value={editName} onChange={(e) => setEditName(e.target.value)} className="field h-12 w-full sm:h-11" />
+            <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full" />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-muted-foreground">Festival across years</span>
-            <input value={editBrand} onChange={(e) => setEditBrand(e.target.value)} placeholder="e.g. Bluesfest"
-              className="field h-12 w-full sm:h-11" />
+            <Input value={editBrand} onChange={(e) => setEditBrand(e.target.value)} placeholder="e.g. Bluesfest"
+              className="w-full" />
             <span className="mt-1 block text-xs text-subtle-foreground">Festivals with the same name here are linked as other years. Leave empty to use the name without its year.</span>
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
               <span className="mb-1.5 block text-sm font-semibold text-muted-foreground">Start date</span>
-              <input type="date" value={editStartDate} onChange={(e) => setEditStartDate(e.target.value)}
-                className="field h-12 w-full scheme-dark sm:h-11" />
+              <Input type="date" value={editStartDate} onChange={(e) => setEditStartDate(e.target.value)}
+                className="w-full" />
             </label>
             <label className="block">
               <span className="mb-1.5 block text-sm font-semibold text-muted-foreground">End date</span>
-              <input type="date" value={editEndDate} min={editStartDate || undefined} onChange={(e) => setEditEndDate(e.target.value)}
-                className="field h-12 w-full scheme-dark sm:h-11" />
+              <Input type="date" value={editEndDate} min={editStartDate || undefined} onChange={(e) => setEditEndDate(e.target.value)}
+                className="w-full" />
             </label>
           </div>
           {saveError && <p className="text-sm text-highlight">{saveError}</p>}
@@ -503,18 +504,18 @@ export function FestivalDetailPage() {
                   onChange={(v) => updateLineupSet(i, { artistName: v })}
                   onSelect={(name) => updateLineupSet(i, { artistName: name })}
                 />
-                <input
+                <Input
                   type="date"
                   value={set.performanceDate}
                   onChange={(e) => updateLineupSet(i, { performanceDate: e.target.value })}
-                  className="w-36 scheme-dark field h-11"
+                  className="w-36"
                 />
-                <input
+                <Input
                   type="text"
                   placeholder="Stage"
                   value={set.stageName}
                   onChange={(e) => updateLineupSet(i, { stageName: e.target.value })}
-                  className="w-28 field h-11"
+                  className="w-28"
                 />
                 <button
                   onClick={() => removeLineupSet(i)}
@@ -529,20 +530,20 @@ export function FestivalDetailPage() {
               + Add artist
             </button>
             <div className="flex gap-2 pt-2">
-              <button
+              <Button size="sm"
                 onClick={() => void saveLineup()}
                 disabled={savingLineup}
-                className="btn btn-sm btn-primary"
+
               >
                 {savingLineup ? "Saving…" : "Save lineup"}
-              </button>
-              <button
+              </Button>
+              <Button variant="secondary" size="sm"
                 onClick={() => setEditingLineup(false)}
                 disabled={savingLineup}
-                className="btn btn-sm btn-secondary"
+
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         ) : dayEntries.length > 0 ? (

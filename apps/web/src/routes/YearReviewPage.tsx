@@ -321,10 +321,10 @@ export function YearReviewPage() {
       {/* ── When ─────────────────────────────────────────────────────────── */}
       <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
         <Section title="Month by month">
-          <MiniVBars data={monthCounts} labels={MONTH_SHORT} color="rgb(var(--c-accent))" />
+          <MiniVBars data={monthCounts} labels={MONTH_SHORT} />
         </Section>
         <Section title="Day of the week">
-          <MiniVBars data={dowCounts} labels={DOW_LABELS} color="rgb(var(--c-highlight))" />
+          <MiniVBars data={dowCounts} labels={DOW_LABELS} tone="highlight" />
         </Section>
       </div>
 

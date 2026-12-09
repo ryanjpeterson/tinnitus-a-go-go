@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Chevron, SearchField, Sheet } from "@/components/ui/kit";
+import { Input } from "@/components/ui/input";
 
 export function FestivalPicker({ concertIds, suggestedName, onClose, onDone }: {
   concertIds: string[];
@@ -60,8 +61,8 @@ export function FestivalPicker({ concertIds, suggestedName, onClose, onDone }: {
         <section className="space-y-2">
           <p className="eyebrow">New festival</p>
           <div className="flex gap-2">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Bluesfest 2026"
-              className="field h-12 min-w-0 flex-1 sm:h-11" />
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Bluesfest 2026"
+              className="min-w-0 flex-1" />
             <Button disabled={busy || !name.trim()} className="h-12 sm:h-11"
               onClick={() => void run(async () => (await api.groupIntoFestival(name.trim(), concertIds)).slug)}>
               Create

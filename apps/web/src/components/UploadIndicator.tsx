@@ -10,6 +10,7 @@ import { clsx } from "clsx";
 import {
   cancelUploads, clearFinished, isActive, pauseUploads, resumeUploads, retryFailed, useUploads, type UploadJob,
 } from "@/lib/uploads";
+import { Button } from "@/components/ui/button";
 
 const R = 24;
 const C = 2 * Math.PI * R;
@@ -82,14 +83,14 @@ export function UploadIndicator() {
           </ul>
           <div className="flex flex-wrap gap-2 border-t border-border p-3">
             {active.length > 0 && (paused
-              ? <button onClick={resumeUploads} className="btn btn-sm btn-primary">Resume</button>
-              : <button onClick={pauseUploads} className="btn btn-sm btn-secondary">Pause</button>)}
-            {failed.length > 0 && <button onClick={retryFailed} className="btn btn-sm btn-secondary">Retry failed</button>}
+              ? <Button size="sm" onClick={resumeUploads}>Resume</Button>
+              : <Button variant="secondary" size="sm" onClick={pauseUploads}>Pause</Button>)}
+            {failed.length > 0 && <Button variant="secondary" size="sm" onClick={retryFailed}>Retry failed</Button>}
             {active.length > 0 && (
-              <button onClick={() => { if (window.confirm(`Cancel ${active.length} upload${active.length === 1 ? "" : "s"}?`)) cancelUploads(); }}
-                className="btn btn-sm btn-ghost">Cancel</button>
+              <Button variant="ghost" size="sm" onClick={() => { if (window.confirm(`Cancel ${active.length} upload${active.length === 1 ? "" : "s"}?`)) cancelUploads(); }}
+>Cancel</Button>
             )}
-            {active.length === 0 && <button onClick={() => { clearFinished(); if (failed.length === 0) setOpen(false); }} className="btn btn-sm btn-ghost">Clear</button>}
+            {active.length === 0 && <Button variant="ghost" size="sm" onClick={() => { clearFinished(); if (failed.length === 0) setOpen(false); }}>Clear</Button>}
           </div>
         </div>
       )}

@@ -75,7 +75,7 @@ function DuplicateGroup({ type, group }: { type: DataEntityType; group: DupGroup
         {group.records.map((r) => {
           const href = `/${type === "venue" ? "venues" : "artists"}/${r.slug}`;
           return (
-            <label key={r.id} className="flex min-h-[64px] cursor-pointer items-center gap-3 px-4 py-3 hover:bg-muted/60">
+            <label key={r.id} className="flex min-h-[64px] cursor-pointer items-center gap-3 px-4 py-3 hover:bg-accent">
               <input type="radio" name={`keep-${group.records[0]!.id}`} checked={r.id === keepId}
                 onChange={() => setKeepId(r.id)} className="h-5 w-5 shrink-0 accent-primary" />
               <span className="min-w-0 flex-1">
@@ -190,7 +190,7 @@ function Check({ check }: { check: HealthCheck }) {
         <div className="divide-etched border-t border-border">
           {shown.map((it) => (
             it.href ? (
-              <Link key={it.id} to={it.href} className="flex min-h-[48px] items-center justify-between gap-3 px-4 py-2 hover:bg-muted/60">
+              <Link key={it.id} to={it.href} className="flex min-h-[48px] items-center justify-between gap-3 px-4 py-2 hover:bg-accent">
                 <span className="truncate text-15">{it.label}</span>
                 {it.sub && <span className="meta shrink-0">{it.sub}</span>}
               </Link>
@@ -373,7 +373,7 @@ function FestivalSuggestions() {
             </div>
             <List>
               {s.shows.map((sh) => (
-                <Link key={sh.id} to={`/shows/${sh.slug}`} className="flex min-h-[48px] items-center gap-3 px-4 py-2 text-sm hover:bg-muted/70">
+                <Link key={sh.id} to={`/shows/${sh.slug}`} className="flex min-h-[48px] items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
                   <span className="w-24 shrink-0 text-subtle-foreground">{fmtDate(sh.date)}</span>
                   <span className="min-w-0 flex-1 truncate font-medium">{sh.title ?? "Show"}</span>
                 </Link>

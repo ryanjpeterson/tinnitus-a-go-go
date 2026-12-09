@@ -18,8 +18,7 @@ import { monthLabel } from "@/lib/format";
 import { billLine } from "@/lib/showTitle";
 import { Button } from "@/components/ui/button";
 import {
-  EmptyState, EventRow, List, ListGroupLabel, Loading, PageHeader, Pager, PillTabs, SearchField, SelectField, Tabs,
-} from "@/components/ui/kit";
+  EmptyState, EventRow, List, ListGroupLabel, Loading, PageHeader, Pager, PillTabs, SearchField, SelectField, Tabs, STATUS } from "@/components/ui/kit";
 import type { AttendanceStatus } from "@tagg/shared";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -48,13 +47,13 @@ const ALL_OPTION = { value: "all" as StatusValue, label: "All", activeClass: "bo
 const STATUS_OPTIONS: Record<View, { value: StatusValue; label: string; activeClass: string }[]> = {
   upcoming: [
     ALL_OPTION,
-    { value: "attending",  label: "Attending",  activeClass: "border-yellow-700 bg-yellow-950 text-yellow-400" },
-    { value: "interested", label: "Interested", activeClass: "border-purple-800 bg-purple-950 text-purple-400" },
+    { value: "attending",  label: "Attending",  activeClass: STATUS.attending.chip },
+    { value: "interested", label: "Interested", activeClass: STATUS.interested.chip },
   ],
   past: [
     ALL_OPTION,
-    { value: "attended",  label: "Attended",  activeClass: "border-primary-700 bg-primary-950 text-primary" },
-    { value: "missed",    label: "Missed",    activeClass: "border-red-800 bg-red-950 text-red-400" },
+    { value: "attended",  label: "Attended",  activeClass: STATUS.attended.chip },
+    { value: "missed",    label: "Missed",    activeClass: STATUS.missed.chip },
     { value: "cancelled", label: "Cancelled", activeClass: "border-border bg-muted text-foreground" },
   ],
 };
@@ -270,7 +269,7 @@ export function ConcertsPage() {
       {/* Select mode: what to do with the ticked shows, above the tab bar */}
       {selecting && (
         <div className="fixed inset-x-0 z-40 flex justify-center px-3 bottom-(--above-dock)">
-          <div className="flex w-full max-w-md items-center gap-2 rounded-2xl border border-white/10 bg-card/95 p-2 pl-4">
+          <div className="flex w-full max-w-md items-center gap-2 rounded-2xl border border-border bg-card p-2 pl-4">
             <p className="min-w-0 flex-1 truncate text-sm font-semibold">
               {selected.size === 0 ? "Tick shows to group" : `${selected.size} selected`}
             </p>

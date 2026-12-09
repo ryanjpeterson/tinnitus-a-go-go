@@ -18,16 +18,12 @@ import { billLine } from "@/lib/showTitle";
 import type { AttendanceStatus } from "@tagg/shared";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
-import { Chevron, DateBlock, EmptyState, EventRow, Hero, Loading, PillTabs, SelectField, ShareButton, Sheet, StatTile, StatusBadge } from "@/components/ui/kit";
+import { Chevron, DateBlock, EmptyState, EventRow, Hero, Loading, PillTabs, SelectField, ShareButton, Sheet, StatTile, StatusBadge, STATUS } from "@/components/ui/kit";
 import { ArtistAutocomplete } from "@/components/ArtistAutocomplete";
 import { Input } from "@/components/ui/input";
 
-const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = [
-  { value: "attended",   label: "Attended",   active: "border-primary-700    bg-primary-950    text-primary"  },
-  { value: "attending",  label: "Attending",  active: "border-yellow-600  bg-yellow-950  text-yellow-400"  },
-  { value: "interested", label: "Interested", active: "border-purple-700  bg-purple-950  text-purple-400"  },
-  { value: "missed",     label: "Missed",     active: "border-red-700     bg-red-950     text-red-400"      },
-];
+const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = (["attended", "attending", "interested", "missed"] as const)
+  .map((value) => ({ value, label: STATUS[value].label, active: STATUS[value].chip }));
 
 export function FestivalDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -650,7 +646,7 @@ export function FestivalDetailPage() {
                     <>
                       {/* Day header — a ticket-style row linking to that day's show */}
                       <div className="border-b border-border">
-                        <Link to={`/shows/${shows[0]!.slug}`} className="group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/70">
+                        <Link to={`/shows/${shows[0]!.slug}`} className="group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-colors hover:bg-accent">
                           <DateBlock date={date} />
                           <span className="flex-1 text-15 font-semibold group-hover:text-primary">
                             Day {dayNumber(date, dayIdx)}

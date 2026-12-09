@@ -78,7 +78,7 @@ export function FestivalPicker({ concertIds, suggestedName, onClose, onDone }: {
             {(festivals.data?.festivals ?? []).map((f) => (
               <button key={f.id} disabled={busy}
                 onClick={() => void run(async () => { await api.addShowsToFestival(f.slug, concertIds); return f.slug; })}
-                className="group flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/70 disabled:opacity-60">
+                className="group flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-accent disabled:opacity-60">
                 <div className="h-11 w-9 shrink-0 overflow-hidden rounded-md bg-muted">
                   {f.flyerUrl && <img src={f.flyerUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
                 </div>

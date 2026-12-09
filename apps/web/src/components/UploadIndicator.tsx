@@ -51,7 +51,7 @@ export function UploadIndicator() {
   return (
     <div className="fixed right-4 z-45 flex flex-col items-end gap-2 bottom-(--above-dock) sm:right-6">
       {open && (
-        <div className="w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-card/95">
+        <div className="w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-card">
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <p className="text-sm font-semibold">
               {active.length > 0
@@ -98,7 +98,7 @@ export function UploadIndicator() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={`Uploads: ${active.length} left${paused ? ", paused" : ""}`}
-        className="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-card/90 transition-transform active:scale-95"
+        className="relative flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card transition-transform active:scale-95"
       >
         <svg width="56" height="56" viewBox="0 0 56 56" className="absolute inset-0 -rotate-90">
           <circle cx="28" cy="28" r={R} fill="none" stroke="currentColor" strokeWidth="4" className="text-white/10" />

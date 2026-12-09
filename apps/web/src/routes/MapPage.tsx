@@ -215,14 +215,14 @@ function VenuePanel({ venues, selected, onCity, onVenue, onAll }: {
   if (!open) {
     return (
       <button onClick={() => setOpen(true)}
-        className="pointer-events-auto absolute left-4 top-4 flex h-11 items-center gap-2 rounded-control border border-border bg-background/95 px-4 text-15 font-semibold">
+        className="pointer-events-auto absolute left-4 top-4 flex h-11 items-center gap-2 rounded-control border border-border bg-card px-4 text-15 font-semibold">
         Venues <span className="text-subtle-foreground">{venues.length}</span>
       </button>
     );
   }
 
   return (
-    <div className="absolute inset-x-3 top-16 flex max-h-[60%] flex-col overflow-hidden rounded-2xl border border-white/10 bg-background/90 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:top-6 sm:max-h-none sm:w-80">
+    <div className="absolute inset-x-3 top-16 flex max-h-[60%] flex-col overflow-hidden rounded-2xl border border-border bg-card sm:inset-x-auto sm:bottom-6 sm:left-6 sm:top-6 sm:max-h-none sm:w-80">
       <div className="space-y-3 border-b border-border p-3">
         <div className="flex items-center justify-between gap-2">
           <p className="font-display text-xl leading-none">Venues <span className="font-body text-sm font-medium text-subtle-foreground">{venues.length}</span></p>
@@ -244,7 +244,7 @@ function VenuePanel({ venues, selected, onCity, onVenue, onAll }: {
             <div key={g.key} className="border-b border-border last:border-b-0">
               <button
                 onClick={() => { setOpenCity(expanded && !query ? null : g.key); onCity(g); }}
-                className="flex min-h-[52px] w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-muted/70"
+                className="flex min-h-[52px] w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-accent"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-15 font-semibold">{g.label}</span>
@@ -258,7 +258,7 @@ function VenuePanel({ venues, selected, onCity, onVenue, onAll }: {
                 <div className="pb-1">
                   {g.venues.map((v) => (
                     <button key={v.id} onClick={() => onVenue(v)}
-                      className={`flex min-h-[44px] w-full items-center justify-between gap-3 py-2 pl-6 pr-3 text-left transition-colors hover:bg-muted/70 ${selected?.id === v.id ? "bg-highlight-950/30" : ""}`}>
+                      className={`flex min-h-[44px] w-full items-center justify-between gap-3 py-2 pl-6 pr-3 text-left transition-colors hover:bg-accent ${selected?.id === v.id ? "bg-highlight-950" : ""}`}>
                       <span className="flex min-w-0 items-center gap-2">
                         <span className={`h-2 w-2 shrink-0 rounded-full ${selected?.id === v.id ? "bg-highlight" : "bg-highlight/50"}`} />
                         <span className="truncate text-sm">{v.name}</span>

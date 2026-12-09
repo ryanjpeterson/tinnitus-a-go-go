@@ -137,7 +137,7 @@ export function ImportsPage() {
                 key={row.id}
                 type="button"
                 onClick={() => setActiveId(row.id)}
-                className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/70"
+                className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-accent"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-15 font-semibold">{row.originalFilename ?? row.id}</span>
@@ -194,7 +194,7 @@ function ExportSection() {
       <List>
         {EXPORTS.map((e) => (
           <button key={e.format} type="button" onClick={() => void download(e.format)} disabled={busy !== null}
-            className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/70 disabled:opacity-60">
+            className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-accent disabled:opacity-60">
             <span className="min-w-0">
               <span className="block text-15 font-semibold">{e.label}</span>
               <span className="meta block">{e.sub}</span>

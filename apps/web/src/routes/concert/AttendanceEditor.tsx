@@ -7,14 +7,8 @@ import type { AttendanceStatus } from "@tagg/shared";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { STATUS } from "@/components/ui/kit";
 
-const STATUS_CHIP: Record<AttendanceStatus, { label: string; classes: string }> = {
-  attended:  { label: "Attended",  classes: "bg-primary-950 text-primary border-primary-700"    },
-  attending: { label: "Attending", classes: "bg-yellow-950 text-yellow-400 border-yellow-700" },
-  interested:{ label: "Interested",classes: "bg-purple-950 text-purple-400 border-purple-800" },
-  missed:    { label: "Missed",    classes: "bg-red-950 text-red-400 border-red-800"          },
-  cancelled: { label: "Cancelled", classes: "bg-muted text-subtle-foreground border-border"     },
-};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Attendance editor
@@ -63,7 +57,7 @@ export function AttendanceEditor({ concertId, attendance }: { concertId: string;
             </SelectTrigger>
             <SelectContent>
               {(["attending", "interested", "attended", "missed", "cancelled"] as AttendanceStatus[]).map(
-                (s) => <SelectItem key={s} value={s}>{STATUS_CHIP[s].label}</SelectItem>,
+                (s) => <SelectItem key={s} value={s}>{STATUS[s].label}</SelectItem>,
               )}
             </SelectContent>
           </Select>

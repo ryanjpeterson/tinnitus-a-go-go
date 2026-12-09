@@ -46,7 +46,7 @@ function YearBars({ byYear }: { byYear: DeepStatsResponse["byYear"] }) {
     <div className="space-y-1">
       {byYear.map((r) => (
         <Link key={r.year} to={`/year/${r.year}`} title={`${r.year} in review`}
-          className="group flex h-9 items-center gap-3 rounded-lg px-1 transition-colors hover:bg-muted/70">
+          className="group flex h-9 items-center gap-3 rounded-lg px-1 transition-colors hover:bg-accent">
           <span className="w-11 shrink-0 text-right text-sm font-semibold text-muted-foreground group-hover:text-primary">{r.year}</span>
           <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
             <span className="block h-full rounded-full bg-primary" style={{ width: `${(r.count / maxCount) * 100}%` }} />
@@ -190,7 +190,7 @@ function Milestones({ milestones }: { milestones: DeepStatsResponse["milestones"
           const sub = showSubtitle(m.info);
           return (
             <Link key={m.n} to={`/shows/${m.concertId}`}
-              className="group relative flex min-h-[76px] items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/70">
+              className="group relative flex min-h-[76px] items-center gap-4 px-4 py-3 transition-colors hover:bg-accent">
               <span className="z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/60 bg-muted text-xs font-bold text-primary">
                 {ordinal(m.n)}
               </span>

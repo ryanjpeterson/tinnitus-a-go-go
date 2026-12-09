@@ -13,7 +13,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
 import { api, type ConcertListItem } from "@/lib/api";
 import type { AttendanceStatus } from "@tagg/shared";
-import { Sheet } from "@/components/ui/kit";
+import { Sheet, STATUS } from "@/components/ui/kit";
 import { fmtDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 
@@ -55,9 +55,7 @@ function ConcertRow({
           <span
             className={clsx(
               "shrink-0 text-xs  px-1.5 py-0.5 rounded border",
-              wasAttending
-                ? "bg-yellow-950 text-yellow-400 border-yellow-700"
-                : "bg-purple-950 text-purple-400 border-purple-800",
+              STATUS[wasAttending ? "attending" : "interested"].chip,
             )}
           >
             {wasAttending ? "was attending" : "was interested"}

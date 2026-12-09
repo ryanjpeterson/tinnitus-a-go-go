@@ -237,13 +237,13 @@ export function SetlistSection({ concert, savedSetlists, isAdmin }: {
   const anyLoaded = Object.values(artistStates).some((s) => s.loaded);
 
   return (
-    <div className="card overflow-hidden">
+    <div className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="px-4 py-3 border-b border-border">
         <h2 className="h-section">Setlists</h2>
       </div>
 
       {unavailable && (
-        <p className="px-4 py-3 text-sm text-text-subtle italic">
+        <p className="px-4 py-3 text-sm text-subtle-foreground italic">
           Setlist.fm not configured on this server.
         </p>
       )}
@@ -264,7 +264,7 @@ export function SetlistSection({ concert, savedSetlists, isAdmin }: {
                     {state.loaded && state.result && (
                       <button
                         onClick={() => toggleExpanded(artist.id)}
-                        className="text-text-subtle hover:text-accent transition-colors shrink-0"
+                        className="text-subtle-foreground hover:text-primary transition-colors shrink-0"
                       >
                         <svg
                           width="12"
@@ -279,11 +279,11 @@ export function SetlistSection({ concert, savedSetlists, isAdmin }: {
                     )}
                     <Link
                       to={`/artists/${artist.slug}`}
-                      className="text-sm text-text-base hover:text-accent transition-colors truncate"
+                      className="text-sm text-foreground hover:text-primary transition-colors truncate"
                     >
                       {artist.name}
                     </Link>
-                    <span className="text-sm text-text-subtle shrink-0">
+                    <span className="text-sm text-subtle-foreground shrink-0">
                       {ROLE_LABEL[artist.role] ?? artist.role}
                     </span>
                   </div>
@@ -307,11 +307,11 @@ export function SetlistSection({ concert, savedSetlists, isAdmin }: {
                       </>
                     )}
                     {state.loading && (
-                      <span className="text-sm text-text-subtle animate-pulse">Loading…</span>
+                      <span className="text-sm text-subtle-foreground animate-pulse">Loading…</span>
                     )}
                     {state.loaded && !state.result && !state.error && !state.showUrlInput && !state.manualUrl && (
                       <>
-                        <span className="text-sm text-text-subtle italic">Not found</span>
+                        <span className="text-sm text-subtle-foreground italic">Not found</span>
                         <button
                           onClick={() => toggleUrlInput(artist.id)}
                           className="link-action"
@@ -336,7 +336,7 @@ export function SetlistSection({ concert, savedSetlists, isAdmin }: {
                     {state.showUrlInput && (
                       <button
                         onClick={() => toggleUrlInput(artist.id)}
-                        className="text-xs text-accent transition-colors"
+                        className="text-xs text-primary transition-colors"
                       >
                         Cancel
                       </button>
@@ -400,7 +400,7 @@ export function SetlistSection({ concert, savedSetlists, isAdmin }: {
                 {state.expanded && state.result && (
                   <div className="mt-3 pl-5">
                     {state.result.sets.length === 0 ? (
-                      <p className="text-sm text-text-subtle italic">Setlist not recorded yet.</p>
+                      <p className="text-sm text-subtle-foreground italic">Setlist not recorded yet.</p>
                     ) : (
                       <div className="space-y-4">
                         {state.result.sets.map((set, i) => (
@@ -413,10 +413,10 @@ export function SetlistSection({ concert, savedSetlists, isAdmin }: {
                             <ol className="space-y-0.5">
                               {set.songs.map((song, j) => (
                                 <li key={j} className="flex items-baseline gap-2">
-                                  <span className="text-sm text-text-subtle w-4 text-right tabular-nums shrink-0">
+                                  <span className="text-sm text-subtle-foreground w-4 text-right tabular-nums shrink-0">
                                     {j + 1}
                                   </span>
-                                  <span className="text-sm text-text-muted">{song}</span>
+                                  <span className="text-sm text-muted-foreground">{song}</span>
                                 </li>
                               ))}
                             </ol>
@@ -434,7 +434,7 @@ export function SetlistSection({ concert, savedSetlists, isAdmin }: {
 
       {/* Hint when nothing loaded yet */}
       {isAdmin && !anyLoaded && !unavailable && (
-        <p className="px-4 pb-3 text-sm text-text-subtle">
+        <p className="px-4 pb-3 text-sm text-subtle-foreground">
           Click "Load" to search setlist.fm, or "URL" to paste a link directly.
         </p>
       )}

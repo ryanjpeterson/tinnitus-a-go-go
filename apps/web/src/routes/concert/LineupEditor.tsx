@@ -354,7 +354,7 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
   });
 
   return (
-    <div className="card p-4 sm:p-5">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       {/* Header row */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="h-section">Lineup</h2>
@@ -388,7 +388,7 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
         /* ── Read mode ── */
         <>
           {sortedArtists.length === 0 ? (
-            <p className="text-sm text-text-subtle">No artists recorded.</p>
+            <p className="text-sm text-subtle-foreground">No artists recorded.</p>
           ) : (
             // Billing order: top-billed artists get a lime avatar and a label, support sits quieter below.
             <ul className="-mx-2 space-y-1">
@@ -401,16 +401,16 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
                       <span className={clsx(
                         "flex shrink-0 items-center justify-center rounded-full font-display",
                         top
-                          ? "h-11 w-11 bg-accent/15 text-base text-accent ring-1 ring-accent/40"
-                          : "h-9 w-9 bg-surface-2 text-sm text-text-subtle ring-1 ring-white/5",
+                          ? "h-11 w-11 bg-primary/15 text-base text-primary ring-1 ring-primary/40"
+                          : "h-9 w-9 bg-muted text-sm text-subtle-foreground ring-1 ring-white/5",
                       )}>
                         {initials(a.name)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={clsx("block truncate", top ? "text-base font-semibold" : "text-15 text-text-muted")}>{a.name}</span>
-                        {top && <span className="block text-xs font-semibold uppercase tracking-wider text-accent/80">{ROLE_LABEL[a.role] ?? "Headliner"}</span>}
+                        <span className={clsx("block truncate", top ? "text-base font-semibold" : "text-15 text-muted-foreground")}>{a.name}</span>
+                        {top && <span className="block text-xs font-semibold uppercase tracking-wider text-primary/80">{ROLE_LABEL[a.role] ?? "Headliner"}</span>}
                       </span>
-                      <Chevron className="text-text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+                      <Chevron className="text-subtle-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                     </Link>
                   </li>
                 );
@@ -425,7 +425,7 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
         /* ── Edit mode (admin only, but this branch only reached when editing is true) ── */
         <div>
           {localArtists.length === 0 ? (
-            <p className="text-sm text-text-subtle mb-3">No artists yet — add one below.</p>
+            <p className="text-sm text-subtle-foreground mb-3">No artists yet — add one below.</p>
           ) : (
             <ul className="mb-4">
               {localArtists.map((a, idx) => {
@@ -447,7 +447,7 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
                     onDragEnd={handleDragEndItem}
                     className={clsx(
                       "flex items-center gap-2 py-1 rounded transition-opacity",
-                      isDropTarget && "border-t-2 border-accent",
+                      isDropTarget && "border-t-2 border-primary",
                       !isDropTarget && "border-t-2 border-transparent",
                       isDragging ? "opacity-30" : "opacity-100",
                     )}
@@ -455,7 +455,7 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
                     {/* Drag handle — 6-dot grip */}
                     <div
                       title="Drag to reorder"
-                      className="cursor-grab active:cursor-grabbing shrink-0 text-text-subtle hover:text-text-muted transition-colors flex items-center justify-center w-4"
+                      className="cursor-grab active:cursor-grabbing shrink-0 text-subtle-foreground hover:text-muted-foreground transition-colors flex items-center justify-center w-4"
                     >
                       <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden>
                         <circle cx="2.5" cy="2"  r="1.4"/>
@@ -477,9 +477,9 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
                       ))}
                     </select>
 
-                    <span className="flex-1 text-sm text-text-base truncate min-w-0">
+                    <span className="flex-1 text-sm text-foreground truncate min-w-0">
                       {(a.role === "headliner" || a.role === "co_headliner") && (
-                        <span className="text-accent text-sm mr-1.5">★</span>
+                        <span className="text-primary text-sm mr-1.5">★</span>
                       )}
                       {a.name}
                     </span>
@@ -489,13 +489,13 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
                         onClick={() => handleMoveUp(a.uid)}
                         disabled={!canMoveUp}
                         title="Move up within tier"
-                        className="w-6 h-6 flex items-center justify-center text-xs text-text-subtle hover:text-text-base disabled:opacity-20 transition-colors"
+                        className="w-6 h-6 flex items-center justify-center text-xs text-subtle-foreground hover:text-foreground disabled:opacity-20 transition-colors"
                       >↑</button>
                       <button
                         onClick={() => handleMoveDown(a.uid)}
                         disabled={!canMoveDown}
                         title="Move down within tier"
-                        className="w-6 h-6 flex items-center justify-center text-xs text-text-subtle hover:text-text-base disabled:opacity-20 transition-colors"
+                        className="w-6 h-6 flex items-center justify-center text-xs text-subtle-foreground hover:text-foreground disabled:opacity-20 transition-colors"
                       >↓</button>
                       <button
                         onClick={() => handleRemove(a.uid)}
@@ -527,13 +527,13 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
                   }}
                   className={clsx(
                     "field h-11 w-full",
-                    addSelectedArtist && "border-accent text-accent",
+                    addSelectedArtist && "border-primary text-primary",
                   )}
                 />
                 {showDropdown && !addSelectedArtist && (searching || addResults.length > 0) && (
-                  <div className="absolute top-full left-0 right-0 z-30 mt-1 bg-surface border border-border rounded-lg shadow-xl py-1 max-h-52 overflow-y-auto">
+                  <div className="absolute top-full left-0 right-0 z-30 mt-1 bg-card border border-border rounded-lg py-1 max-h-52 overflow-y-auto">
                     {searching ? (
-                      <div className="px-3 py-2 text-sm text-text-subtle animate-pulse">Searching…</div>
+                      <div className="px-3 py-2 text-sm text-subtle-foreground animate-pulse">Searching…</div>
                     ) : (
                       addResults.map((ar) => (
                         <button
@@ -544,10 +544,10 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
                             setShowDropdown(false);
                             setSuggestedArtist(null);
                           }}
-                          className="w-full text-left px-3 py-2 text-sm hover:bg-surface-2 transition-colors flex items-center justify-between gap-2"
+                          className="w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors flex items-center justify-between gap-2"
                         >
-                          <span className="text-text-base truncate">{ar.name}</span>
-                          <span className="text-sm text-text-subtle shrink-0">{ar.showCount} shows</span>
+                          <span className="text-foreground truncate">{ar.name}</span>
+                          <span className="text-sm text-subtle-foreground shrink-0">{ar.showCount} shows</span>
                         </button>
                       ))
                     )}
@@ -579,11 +579,11 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
 
             {/* "Did you mean?" fuzzy suggestion */}
             {suggestedArtist && (
-              <p className="mt-2 text-sm text-text-muted">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Did you mean{" "}
                 <button
                   type="button"
-                  className="text-accent hover:underline"
+                  className="text-primary hover:underline"
                   onMouseDown={() => {
                     setAddSelectedArtist(suggestedArtist);
                     setAddQuery(suggestedArtist.name);
@@ -600,12 +600,12 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
 
             {/* Hint text */}
             {addSelectedArtist ? (
-              <p className="mt-1.5 text-sm text-text-subtle">
+              <p className="mt-1.5 text-sm text-subtle-foreground">
                 ✓ {addSelectedArtist.name} selected — choose a role then click "Add to lineup"
               </p>
             ) : addQuery.trim() && !searching && addResults.length === 0 && !suggestedArtist ? (
-              <p className="mt-1.5 text-sm text-text-subtle">
-                No existing artist found — will create <span className="text-text-muted">"{addQuery.trim()}"</span> on save.
+              <p className="mt-1.5 text-sm text-subtle-foreground">
+                No existing artist found — will create <span className="text-muted-foreground">"{addQuery.trim()}"</span> on save.
               </p>
             ) : null}
           </div>

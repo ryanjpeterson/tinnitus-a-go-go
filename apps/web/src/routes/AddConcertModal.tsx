@@ -36,7 +36,7 @@ const whenOf = (status: AttendanceStatus): When => (PAST_STATUSES.includes(statu
 const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = [
   { value: "attending",  label: "Attending",  active: "border-yellow-600  bg-yellow-950  text-yellow-400"  },
   { value: "interested", label: "Interested", active: "border-purple-700  bg-purple-950  text-purple-400"  },
-  { value: "attended",   label: "Attended",   active: "border-accent-700    bg-accent-950    text-accent"  },
+  { value: "attended",   label: "Attended",   active: "border-primary-700    bg-primary-950    text-primary"  },
   { value: "missed",     label: "Missed",     active: "border-red-700     bg-red-950     text-red-400"      },
 ];
 
@@ -149,18 +149,18 @@ function ArtistInput({
             className="w-full field h-11"
           />
           {showDrop && (searching || results.length > 0) && (
-            <div className="absolute top-full left-0 right-0 z-40 mt-1 bg-surface border border-border rounded-lg shadow-xl py-1 max-h-40 overflow-y-auto">
+            <div className="absolute top-full left-0 right-0 z-40 mt-1 bg-card border border-border rounded-lg py-1 max-h-40 overflow-y-auto">
               {searching ? (
-                <div className="px-3 py-2 text-sm text-text-subtle animate-pulse">Searching…</div>
+                <div className="px-3 py-2 text-sm text-subtle-foreground animate-pulse">Searching…</div>
               ) : (
                 results.map((a) => (
                   <button
                     key={a.id}
                     onMouseDown={() => handlePick(a)}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-surface-2 flex items-center justify-between gap-2"
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted flex items-center justify-between gap-2"
                   >
-                    <span className="text-text-base truncate">{a.name}</span>
-                    <span className="text-sm text-text-subtle shrink-0">{a.showCount} shows</span>
+                    <span className="text-foreground truncate">{a.name}</span>
+                    <span className="text-sm text-subtle-foreground shrink-0">{a.showCount} shows</span>
                   </button>
                 ))
               )}
@@ -182,18 +182,18 @@ function ArtistInput({
           type="button"
           onClick={() => onRemove(index)}
           disabled={!canRemove}
-          className="w-7 h-7 flex items-center justify-center text-text-subtle hover:text-highlight disabled:opacity-20 transition-colors shrink-0"
+          className="w-7 h-7 flex items-center justify-center text-subtle-foreground hover:text-highlight disabled:opacity-20 transition-colors shrink-0"
           title="Remove"
         >×</button>
       </div>
 
       {/* Fuzzy "Did you mean?" hint */}
       {suggested && (
-        <p className="text-sm text-text-muted pl-0.5">
+        <p className="text-sm text-muted-foreground pl-0.5">
           Did you mean{" "}
           <button
             type="button"
-            className="text-accent hover:underline"
+            className="text-primary hover:underline"
             onMouseDown={() => {
               handlePick(suggested);
             }}
@@ -559,9 +559,9 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
             <p className="mt-1 text-sm text-highlight">{urlParseError}</p>
           )}
           {urlParseApplied && !urlParseError && (
-            <p className="mt-1 text-sm text-accent">
+            <p className="mt-1 text-sm text-primary">
               ✓ Form pre-filled from URL —{" "}
-              <button type="button" className="underline text-text-subtle hover:text-text-base"
+              <button type="button" className="underline text-subtle-foreground hover:text-foreground"
                 onClick={() => { setForm(DEFAULT_FORM); setUrlParseApplied(false); setUrlInput(""); }}>
                 reset
               </button>
@@ -586,7 +586,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                 className="w-full scheme-dark field h-11"
               />
               {(dateMin || dateMax) && (
-                <p className="mt-0.5 text-sm text-text-subtle">
+                <p className="mt-0.5 text-sm text-subtle-foreground">
                   {dateMin ? `Must be ${today} or later` : `Must be ${today} or earlier`}
                 </p>
               )}
@@ -635,7 +635,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
           {/* Festival (optional) — makes this show one of the festival's days */}
           <div>
             <label className="block mb-1 label">
-              Festival <span className="text-text-subtle">(optional — if this was a day of a festival)</span>
+              Festival <span className="text-subtle-foreground">(optional — if this was a day of a festival)</span>
             </label>
             <input
               type="text"
@@ -673,7 +673,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
           {/* Setlist.fm suggestion */}
           {setlistAvailable && !setlistApplied && (setlistSearching || setlistResults.length > 0 || setlistError) && (
             <div className={clsx(
-              "rounded border bg-surface-2 px-3 py-2.5",
+              "rounded border bg-muted px-3 py-2.5",
               setlistError ? "border-highlight-800" : "border-border",
             )}>
               {/* Header row */}
@@ -683,7 +683,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                     Setlist.fm
                   </span>
                   {setlistSearching && (
-                    <span className="text-sm text-text-subtle animate-pulse">Searching…</span>
+                    <span className="text-sm text-subtle-foreground animate-pulse">Searching…</span>
                   )}
                 </div>
                 {/* Retry button — shown on errors or empty results */}
@@ -707,7 +707,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
 
               {/* Empty — no error */}
               {!setlistSearching && !setlistError && setlistResults.length === 0 && (
-                <p className="text-sm text-text-subtle italic">No matches found for this artist and date.</p>
+                <p className="text-sm text-subtle-foreground italic">No matches found for this artist and date.</p>
               )}
 
               {/* Results */}
@@ -717,8 +717,8 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                   className="flex items-center justify-between gap-3 py-1.5 border-t border-border first:border-0"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm text-text-base truncate">{r.artist}</div>
-                    <div className="text-sm text-text-subtle">
+                    <div className="text-sm text-foreground truncate">{r.artist}</div>
+                    <div className="text-sm text-subtle-foreground">
                       {r.venue}{r.city ? ` · ${r.city}` : ""}{r.country ? ` (${r.country})` : ""}
                     </div>
                   </div>
@@ -736,11 +736,11 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
 
           {/* Venue applied confirmation */}
           {setlistApplied && (
-            <p className="text-sm text-accent">
+            <p className="text-sm text-primary">
               ✓ Venue prefilled from setlist.fm —{" "}
               <button
                 type="button"
-                className="underline text-text-subtle hover:text-text-base"
+                className="underline text-subtle-foreground hover:text-foreground"
                 onClick={() => setSetlistApplied(false)}
               >
                 undo
@@ -761,7 +761,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                     "min-w-[72px] px-3 py-1 rounded border text-xs  transition-colors text-center",
                     form.status === s.value
                       ? s.active
-                      : "border-border text-text-muted hover:border-accent",
+                      : "border-border text-muted-foreground hover:border-primary",
                   )}
                 >
                   {s.label}
@@ -774,7 +774,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => setShowOptional((v) => !v)}
-            className="text-xs text-text-subtle hover:text-text-muted transition-colors"
+            className="text-xs text-subtle-foreground hover:text-muted-foreground transition-colors"
           >
             {showOptional ? "▾ Hide optional fields" : "▸ Optional fields (flyer, ticket price, notes)"}
           </button>
@@ -788,7 +788,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                   <div className="flex items-center gap-2">
                     <label className={clsx(
                       "text-xs  px-3 py-1.5 rounded border cursor-pointer transition-colors shrink-0",
-                      "border-border text-text-muted hover:border-accent hover:text-accent",
+                      "border-border text-muted-foreground hover:border-primary hover:text-primary",
                       flyerUrl && "opacity-50 cursor-not-allowed",
                     )}>
                       {flyerFile ? "Change" : "Choose image"}
@@ -812,8 +812,8 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                       className={clsx(
                         "text-xs  px-3 py-1.5 rounded border transition-colors shrink-0",
                         showFlyerUrlInput
-                          ? "border-accent text-accent"
-                          : "border-border text-text-muted hover:border-accent hover:text-accent",
+                          ? "border-primary text-primary"
+                          : "border-border text-muted-foreground hover:border-primary hover:text-primary",
                         flyerFile && "opacity-50 cursor-not-allowed",
                       )}
                     >
@@ -821,7 +821,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                     </button>
                     {(flyerFile || flyerUrl) && (
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-xs text-text-base truncate">
+                        <span className="text-xs text-foreground truncate">
                           {flyerFile ? flyerFile.name : "URL set"}
                         </span>
                         <button
@@ -837,7 +837,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                       </div>
                     )}
                     {!flyerFile && !flyerUrl && !showFlyerUrlInput && (
-                      <span className="text-sm text-text-subtle">No flyer selected</span>
+                      <span className="text-sm text-subtle-foreground">No flyer selected</span>
                     )}
                   </div>
                   {showFlyerUrlInput && (
@@ -898,9 +898,9 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
               <p className="text-15 font-semibold text-yellow-300">Already in your log?</p>
               {similar.map((w) => (
                 <div key={String(w.field)} className="flex items-center justify-between gap-3">
-                  <p className="min-w-0 text-sm text-text-muted">
+                  <p className="min-w-0 text-sm text-muted-foreground">
                     {w.field === "venue" ? "Venue" : "Artist"} “{w.typed}” looks like{" "}
-                    <span className="font-semibold text-text-base">{w.match.name}</span>
+                    <span className="font-semibold text-foreground">{w.match.name}</span>
                     {w.match.sub && <> · {w.match.sub}</>} ({w.match.showCount} show{w.match.showCount === 1 ? "" : "s"})
                   </p>
                   <button type="button" className="btn btn-sm btn-secondary" onClick={() => useExisting(w)}>Use it</button>
@@ -920,7 +920,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={handleClose}
-              className="text-xs text-text-subtle hover:text-text-base transition-colors px-3 py-1.5"
+              className="text-xs text-subtle-foreground hover:text-foreground transition-colors px-3 py-1.5"
             >
               Cancel
             </button>

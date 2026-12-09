@@ -6,11 +6,11 @@ import { api, type ConcertDetail } from "@/lib/api";
 import type { AttendanceStatus } from "@tagg/shared";
 
 const STATUS_CHIP: Record<AttendanceStatus, { label: string; classes: string }> = {
-  attended:  { label: "Attended",  classes: "bg-accent-950 text-accent border-accent-700"    },
+  attended:  { label: "Attended",  classes: "bg-primary-950 text-primary border-primary-700"    },
   attending: { label: "Attending", classes: "bg-yellow-950 text-yellow-400 border-yellow-700" },
   interested:{ label: "Interested",classes: "bg-purple-950 text-purple-400 border-purple-800" },
   missed:    { label: "Missed",    classes: "bg-red-950 text-red-400 border-red-800"          },
-  cancelled: { label: "Cancelled", classes: "bg-surface-2 text-text-subtle border-border"     },
+  cancelled: { label: "Cancelled", classes: "bg-muted text-subtle-foreground border-border"     },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -46,7 +46,7 @@ export function AttendanceEditor({ concertId, attendance }: { concertId: string;
   };
 
   return (
-    <div className="card p-4 sm:p-5">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between mb-3">
         <span className="h-section">Attendance</span>
       </div>
@@ -78,7 +78,7 @@ export function AttendanceEditor({ concertId, attendance }: { concertId: string;
         </div>
 
         {attendance?.ticketPricePaid != null && (
-          <div className="text-sm text-text-subtle">
+          <div className="text-sm text-subtle-foreground">
             Ticket: {(attendance.ticketPricePaid / 100).toFixed(2)} {attendance.ticketPriceCurrency ?? ""}
           </div>
         )}
@@ -95,8 +95,8 @@ export function AttendanceEditor({ concertId, attendance }: { concertId: string;
           className={clsx(
             "text-xs  px-4 py-1.5 rounded font-bold transition-opacity disabled:opacity-50",
             hasChanges
-              ? "bg-accent text-on-accent hover:opacity-90"
-              : "bg-surface-2 text-text-muted"
+              ? "bg-primary text-primary-foreground hover:opacity-90"
+              : "bg-muted text-muted-foreground"
           )}
         >
           {patch.isPending ? "Saving…" : hasChanges ? "Save changes" : "No changes"}

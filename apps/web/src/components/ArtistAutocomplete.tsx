@@ -56,15 +56,15 @@ export function ArtistAutocomplete({
         className="w-full field h-11"
       />
       {showDrop && results.length > 0 && (
-        <div className="absolute top-full left-0 right-0 z-40 mt-1 bg-surface border border-border rounded-lg shadow-xl py-1 max-h-40 overflow-y-auto">
+        <div className="absolute top-full left-0 right-0 z-40 mt-1 bg-card border border-border rounded-lg py-1 max-h-40 overflow-y-auto">
           {results.map((a) => (
             <button
               key={a.id}
               onMouseDown={() => handlePick(a)}
-              className="w-full text-left px-3 py-2 text-sm hover:bg-surface-2 transition-colors flex items-center justify-between gap-2"
+              className="w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors flex items-center justify-between gap-2"
             >
-              <span className="text-text-base truncate">{a.name}</span>
-              <span className="text-sm text-text-subtle shrink-0">{a.showCount} shows</span>
+              <span className="text-foreground truncate">{a.name}</span>
+              <span className="text-sm text-subtle-foreground shrink-0">{a.showCount} shows</span>
             </button>
           ))}
         </div>

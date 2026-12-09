@@ -50,30 +50,30 @@ export function AccountPage() {
       <PageHeader eyebrow={`@${user?.username ?? ""}`} title="Account" />
 
       {/* Profile info — read-only */}
-      <div className="card space-y-3 p-4 sm:p-5">
+      <div className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
         <h2 className="h-section mb-3">Profile</h2>
         <div className="flex justify-between gap-3 text-15">
-          <span className="text-text-muted">Username</span>
-          <span className="text-text-base">@{user?.username}</span>
+          <span className="text-muted-foreground">Username</span>
+          <span className="text-foreground">@{user?.username}</span>
         </div>
         <div className="flex justify-between gap-3 text-15">
-          <span className="text-text-muted">Email</span>
-          <span className="text-text-base">{user?.email}</span>
+          <span className="text-muted-foreground">Email</span>
+          <span className="text-foreground">{user?.email}</span>
         </div>
         {user?.isAdmin && (
           <div className="flex justify-between gap-3 text-15">
-            <span className="text-text-muted">Role</span>
-            <span className="text-accent text-sm">Admin</span>
+            <span className="text-muted-foreground">Role</span>
+            <span className="text-primary text-sm">Admin</span>
           </div>
         )}
       </div>
 
       {/* Change password */}
-      <div className="card p-4 sm:p-5">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <h2 className="h-section mb-4">Change password</h2>
         <form onSubmit={(e) => void handleChangePassword(e)} className="space-y-3">
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-text-muted">Current password</label>
+            <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">Current password</label>
             <input
               type="password"
               value={currentPassword}
@@ -84,7 +84,7 @@ export function AccountPage() {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-text-muted">New password</label>
+            <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">New password</label>
             <input
               type="password"
               value={newPassword}
@@ -93,10 +93,10 @@ export function AccountPage() {
               autoComplete="new-password"
               className="field h-12 w-full sm:h-11"
             />
-            <p className="text-sm text-text-subtle mt-1">Minimum 12 characters</p>
+            <p className="text-sm text-subtle-foreground mt-1">Minimum 12 characters</p>
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-text-muted">Confirm new password</label>
+            <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">Confirm new password</label>
             <input
               type="password"
               value={confirmPassword}
@@ -108,7 +108,7 @@ export function AccountPage() {
           </div>
 
           {error && <p className="text-sm text-highlight">{error}</p>}
-          {success && <p className="text-sm text-accent">Password updated.</p>}
+          {success && <p className="text-sm text-primary">Password updated.</p>}
 
           <button
             type="submit"
@@ -142,7 +142,7 @@ export function AccountPage() {
         <Button variant="secondary" onClick={() => void signOut()} className="h-12 w-full rounded-control text-15 text-highlight">
           Sign out
         </Button>
-        <p className="text-center text-sm text-text-subtle">tinnitus a-go-go · v{__APP_VERSION__}</p>
+        <p className="text-center text-sm text-subtle-foreground">tinnitus a-go-go · v{__APP_VERSION__}</p>
       </div>
     </div>
   );
@@ -168,7 +168,7 @@ function CalendarCard() {
   };
 
   return (
-    <div className="card space-y-3 p-4 sm:p-5">
+    <div className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
       <div>
         <h2 className="h-section">Calendar</h2>
         <p className="meta mt-1">
@@ -183,7 +183,7 @@ function CalendarCard() {
           <Button variant="ghost" onClick={() => void reset()}>New link</Button>
         </div>
       )}
-      <p className="text-xs text-text-subtle">Google Calendar: Other calendars → From URL, and paste the link.</p>
+      <p className="text-xs text-subtle-foreground">Google Calendar: Other calendars → From URL, and paste the link.</p>
     </div>
   );
 }

@@ -133,17 +133,17 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
   };
 
   return (
-    <div className="rounded-lg border border-accent/30 bg-surface p-5 mb-6">
-      <h2 className="font-display text-sm text-accent tracking-widest mb-4">
+    <div className="rounded-lg border border-primary/30 bg-card p-5 mb-6">
+      <h2 className="font-display text-sm text-primary tracking-widest mb-4">
         Edit Artist
       </h2>
 
       {/* Last.fm enrichment */}
-      <div className="mb-5 p-3 rounded-lg border border-border bg-surface-2">
+      <div className="mb-5 p-3 rounded-lg border border-border bg-muted">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm text-text-muted">Auto-fill from Last.fm</p>
-            <p className="text-sm text-text-subtle mt-0.5">Fetches bio, genre, image, and MusicBrainz ID</p>
+            <p className="text-sm text-muted-foreground">Auto-fill from Last.fm</p>
+            <p className="text-sm text-subtle-foreground mt-0.5">Fetches bio, genre, image, and MusicBrainz ID</p>
           </div>
           <button
             type="button"
@@ -155,14 +155,14 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
           </button>
         </div>
         {enrichError && <p className="text-sm text-highlight mt-2">{enrichError}</p>}
-        {enrichSuccess && <p className="text-sm text-accent mt-2">{enrichSuccess}</p>}
+        {enrichSuccess && <p className="text-sm text-primary mt-2">{enrichSuccess}</p>}
       </div>
 
       {/* Image section */}
       <div className="mb-5">
         <label className="block mb-2 label">Image</label>
         <div className="flex items-start gap-4">
-          <div className="w-20 h-20 rounded-lg border border-border bg-surface-2 shrink-0 overflow-hidden relative group">
+          <div className="w-20 h-20 rounded-lg border border-border bg-muted shrink-0 overflow-hidden relative group">
             {imageUrl ? (
               <>
                 <img src={imageUrl} alt={artist.name} className="w-full h-full object-cover" />
@@ -174,7 +174,7 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
                 >×</button>
               </>
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-text-subtle">
+              <div className="w-full h-full flex items-center justify-center text-subtle-foreground">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
                   <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="1.5"/>
                   <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
@@ -248,7 +248,7 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
               </div>
             )}
             {imageError && <p className="text-sm text-highlight">{imageError}</p>}
-            <p className="text-sm text-text-subtle">JPEG, PNG or WebP · max 10 MB</p>
+            <p className="text-sm text-subtle-foreground">JPEG, PNG or WebP · max 10 MB</p>
           </div>
         </div>
       </div>
@@ -288,7 +288,7 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
         <div>
           <label className="block mb-1 label">
             MusicBrainz ID
-            <span className="text-text-subtle ml-1">(UUID)</span>
+            <span className="text-subtle-foreground ml-1">(UUID)</span>
           </label>
           <input
             value={mbid}
@@ -405,10 +405,10 @@ export function ArtistPage() {
           }
         >
           {/* Attended shows only — plans and interests are listed under Coming up. */}
-          <p className="font-semibold text-text-base">
+          <p className="font-semibold text-foreground">
             {stats.attended === 0 ? "Not seen yet" : `Seen ${stats.attended === 1 ? "once" : `${stats.attended} times`}`}
             {stats.attended > 1 && stats.longestGap && stats.longestGap.days > 60 && (
-              <span className="font-normal text-text-muted"> · longest gap {gapLabel(stats.longestGap.days)} ({stats.longestGap.from.slice(0, 4)}–{stats.longestGap.to.slice(0, 4)})</span>
+              <span className="font-normal text-muted-foreground"> · longest gap {gapLabel(stats.longestGap.days)} ({stats.longestGap.from.slice(0, 4)}–{stats.longestGap.to.slice(0, 4)})</span>
             )}
           </p>
           {stats.firstSeen && (
@@ -464,12 +464,12 @@ export function ArtistPage() {
           <>
             {coming.length > 0 && (
               <section className="space-y-3">
-                <h2 className="h-section px-0.5">Coming up<span className="ml-2 text-sm font-body font-medium text-text-subtle">{coming.length}</span></h2>
+                <h2 className="h-section px-0.5">Coming up<span className="ml-2 text-sm font-body font-medium text-subtle-foreground">{coming.length}</span></h2>
                 <List>{coming.map(row)}</List>
               </section>
             )}
             <section className="space-y-3">
-              <h2 className="h-section px-0.5">Seen<span className="ml-2 text-sm font-body font-medium text-text-subtle">{seen.length}</span></h2>
+              <h2 className="h-section px-0.5">Seen<span className="ml-2 text-sm font-body font-medium text-subtle-foreground">{seen.length}</span></h2>
               {seen.length === 0
                 ? <EmptyState title="Not seen yet." body={coming.length > 0 ? "Their shows you're going to or interested in are above." : undefined} />
                 : <List>{seen.map(row)}</List>}
@@ -484,9 +484,9 @@ export function ArtistPage() {
           <ol className="divide-etched">
             {stats.topSongs.map((s, i) => (
               <li key={s.song} className="flex min-h-[52px] items-center gap-3 px-4 py-2">
-                <span className={`w-6 shrink-0 text-right font-display text-lg ${i === 0 ? "text-accent" : "text-text-subtle"}`}>{i + 1}</span>
+                <span className={`w-6 shrink-0 text-right font-display text-lg ${i === 0 ? "text-primary" : "text-subtle-foreground"}`}>{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate text-15 font-semibold">{s.song}</span>
-                <span className="shrink-0 text-sm text-text-muted">{s.times}×<span className="ml-1.5 text-text-subtle">last {s.last.slice(0, 4)}</span></span>
+                <span className="shrink-0 text-sm text-muted-foreground">{s.times}×<span className="ml-1.5 text-subtle-foreground">last {s.last.slice(0, 4)}</span></span>
               </li>
             ))}
           </ol>
@@ -500,31 +500,31 @@ export function ArtistPage() {
             {setlistsQ.data!.setlists.map((setlist) => (
               <div key={setlist.id} className="p-4 sm:p-5">
                 <div className="mb-3 flex items-baseline gap-2">
-                  <Link to={`/shows/${setlist.concertId}`} className="min-w-0 truncate text-15 font-semibold hover:text-accent">
+                  <Link to={`/shows/${setlist.concertId}`} className="min-w-0 truncate text-15 font-semibold hover:text-primary">
                     {fmtDate(setlist.concertDate)}
-                    {setlist.venue && <span className="font-normal text-text-muted"> · {setlist.venue.name}{setlist.venue.city && `, ${setlist.venue.city}`}</span>}
+                    {setlist.venue && <span className="font-normal text-muted-foreground"> · {setlist.venue.name}{setlist.venue.city && `, ${setlist.venue.city}`}</span>}
                   </Link>
                   {setlist.setlistfmId && (
                     <a href={`https://www.setlist.fm/setlist/-/${setlist.setlistfmId}.html`} target="_blank" rel="noopener noreferrer"
-                      className="ml-auto shrink-0 text-sm text-text-subtle hover:text-accent">
+                      className="ml-auto shrink-0 text-sm text-subtle-foreground hover:text-primary">
                       setlist.fm ↗
                     </a>
                   )}
                 </div>
                 {setlist.songs.length > 0 ? (
-                  <ol className="space-y-1 text-15 text-text-muted">
+                  <ol className="space-y-1 text-15 text-muted-foreground">
                     {setlist.songs.map((song, i) => (
                       <li key={i} className="flex items-baseline gap-3">
-                        <span className="w-6 text-right text-sm tabular-nums text-text-subtle">{song.position}</span>
+                        <span className="w-6 text-right text-sm tabular-nums text-subtle-foreground">{song.position}</span>
                         <span className={song.isCover ? "italic" : ""}>
                           {song.name}
-                          {song.isCover && <span className="ml-1 text-text-subtle">(cover)</span>}
+                          {song.isCover && <span className="ml-1 text-subtle-foreground">(cover)</span>}
                         </span>
                       </li>
                     ))}
                   </ol>
                 ) : (
-                  <p className="text-sm italic text-text-subtle">No song data available</p>
+                  <p className="text-sm italic text-subtle-foreground">No song data available</p>
                 )}
               </div>
             ))}
@@ -538,16 +538,16 @@ export function ArtistPage() {
           <div className="space-y-5">
             {photoGroups.map(([concertId, group]) => (
               <div key={concertId}>
-                <Link to={`/shows/${concertId}`} className="mb-2 block text-sm font-semibold text-text-muted hover:text-accent">
+                <Link to={`/shows/${concertId}`} className="mb-2 block text-sm font-semibold text-muted-foreground hover:text-primary">
                   {fmtDate(group.date)}
-                  {group.venueName && <span className="font-normal text-text-subtle"> · {group.venueName}{group.venueCity && `, ${group.venueCity}`}</span>}
+                  {group.venueName && <span className="font-normal text-subtle-foreground"> · {group.venueName}{group.venueCity && `, ${group.venueCity}`}</span>}
                 </Link>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                   {group.photos.map((p, pi) => (
                     <button
                       key={p.id}
                       onClick={() => setPhotoLightbox({ photos: group.photos, index: pi })}
-                      className="aspect-square overflow-hidden rounded-lg border border-border bg-surface-2 transition-colors hover:border-accent"
+                      className="aspect-square overflow-hidden rounded-lg border border-border bg-muted transition-colors hover:border-primary"
                     >
                       <img src={p.urls.thumb ?? p.urls.medium ?? p.urls.original} alt="" className="h-full w-full object-cover" loading="lazy" />
                     </button>
@@ -561,9 +561,9 @@ export function ArtistPage() {
 
       {artist.bio && (
         <Section title="About">
-          <p className={`text-15 leading-relaxed text-text-muted ${bioOpen ? "" : "line-clamp-4"}`}>{artist.bio}</p>
+          <p className={`text-15 leading-relaxed text-muted-foreground ${bioOpen ? "" : "line-clamp-4"}`}>{artist.bio}</p>
           {artist.bio.length > 280 && (
-            <button onClick={() => setBioOpen((v) => !v)} className="mt-2 text-sm font-semibold text-accent">
+            <button onClick={() => setBioOpen((v) => !v)} className="mt-2 text-sm font-semibold text-primary">
               {bioOpen ? "Show less" : "Read more"}
             </button>
           )}
@@ -580,7 +580,7 @@ export function ArtistPage() {
             caption: (
               <Link
                 to={`/shows/${p.concert.id}`}
-                className="hover:text-accent transition-colors"
+                className="hover:text-primary transition-colors"
               >
                 {fmtDate(p.concert.date)}
                 {p.concert.venue && ` · ${p.concert.venue.name}`}

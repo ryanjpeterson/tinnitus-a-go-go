@@ -46,10 +46,10 @@ function YearBars({ byYear }: { byYear: DeepStatsResponse["byYear"] }) {
     <div className="space-y-1">
       {byYear.map((r) => (
         <Link key={r.year} to={`/year/${r.year}`} title={`${r.year} in review`}
-          className="group flex h-9 items-center gap-3 rounded-lg px-1 transition-colors hover:bg-surface-2/70">
-          <span className="w-11 shrink-0 text-right text-sm font-semibold text-text-muted group-hover:text-accent">{r.year}</span>
-          <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-            <span className="block h-full rounded-full bg-accent" style={{ width: `${(r.count / maxCount) * 100}%` }} />
+          className="group flex h-9 items-center gap-3 rounded-lg px-1 transition-colors hover:bg-muted/70">
+          <span className="w-11 shrink-0 text-right text-sm font-semibold text-muted-foreground group-hover:text-primary">{r.year}</span>
+          <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+            <span className="block h-full rounded-full bg-primary" style={{ width: `${(r.count / maxCount) * 100}%` }} />
           </span>
           <span className="w-8 shrink-0 text-right text-sm font-semibold">{r.count}</span>
         </Link>
@@ -79,7 +79,7 @@ export function MiniVBars({ data, labels, color = "rgb(var(--c-accent))" }: {
                 style={{ height: `${pct}%`, minHeight: val > 0 ? "2px" : "0", backgroundColor: color, opacity: val === 0 ? 0.15 : 1 }}
               />
             </div>
-            <span className="text-sm text-text-subtle leading-none">{labels[i]}</span>
+            <span className="text-sm text-subtle-foreground leading-none">{labels[i]}</span>
           </div>
         );
       })}
@@ -167,7 +167,7 @@ const fmtFull = (iso: string) =>
 // ─────────────────────────────────────────────────────────────────────────────
 
 function Milestones({ milestones }: { milestones: DeepStatsResponse["milestones"] }) {
-  if (milestones.length === 0) return <p className="p-4 text-sm text-text-subtle">No attended shows yet.</p>;
+  if (milestones.length === 0) return <p className="p-4 text-sm text-subtle-foreground">No attended shows yet.</p>;
 
   const ordinal = (n: number) => {
     if (n === 1) return "1st";
@@ -190,18 +190,18 @@ function Milestones({ milestones }: { milestones: DeepStatsResponse["milestones"
           const sub = showSubtitle(m.info);
           return (
             <Link key={m.n} to={`/shows/${m.concertId}`}
-              className="group relative flex min-h-[76px] items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-2/70">
-              <span className="z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/60 bg-surface-2 text-xs font-bold text-accent">
+              className="group relative flex min-h-[76px] items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/70">
+              <span className="z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/60 bg-muted text-xs font-bold text-primary">
                 {ordinal(m.n)}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-15 font-semibold leading-snug text-text-base group-hover:text-accent">
+                <p className="line-clamp-2 text-15 font-semibold leading-snug text-foreground group-hover:text-primary">
                   {showTitle(m.info, showName(m.headlinerHint, m.seriesName))}
                 </p>
-                {sub && <p className="truncate text-sm text-text-muted">{sub}</p>}
-                <p className="text-sm text-text-subtle">{fmtDate(m.date)}</p>
+                {sub && <p className="truncate text-sm text-muted-foreground">{sub}</p>}
+                <p className="text-sm text-subtle-foreground">{fmtDate(m.date)}</p>
               </div>
-              <Chevron className="text-text-subtle group-hover:text-accent" />
+              <Chevron className="text-subtle-foreground group-hover:text-primary" />
             </Link>
           );
         })}
@@ -323,18 +323,18 @@ export function StatsPage() {
       {/* ── Ticket prices ───────────────────────────────────────────────── */}
       {d.avgTicketCents != null && (
         <div className="grid sm:grid-cols-2 gap-3">
-          <div className="card p-4 sm:p-5">
+          <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
             <p className="eyebrow mb-1">Average ticket</p>
-            <p className="text-2xl font-bold text-accent">
+            <p className="text-2xl font-bold text-primary">
               ${(d.avgTicketCents / 100).toFixed(2)}
             </p>
           </div>
           {d.mostExpensiveShow && (
-            <div className="card p-4 sm:p-5">
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
               <p className="eyebrow mb-1">Most expensive</p>
               <p className="text-2xl font-bold text-highlight">
                 ${(d.mostExpensiveShow.amountCents / 100).toFixed(2)}{" "}
-                <span className="text-sm font-normal text-text-subtle">{d.mostExpensiveShow.currency}</span>
+                <span className="text-sm font-normal text-subtle-foreground">{d.mostExpensiveShow.currency}</span>
               </p>
               <Link
                 to={`/shows/${d.mostExpensiveShow.concertId}`}

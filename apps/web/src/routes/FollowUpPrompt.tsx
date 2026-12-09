@@ -64,11 +64,11 @@ function ConcertRow({
         </div>
         <Link
           to={`/shows/${concert.id}`}
-          className="block mt-0.5 text-sm font-display tracking-wide text-text-base hover:text-accent transition-colors truncate"
+          className="block mt-0.5 text-sm font-display tracking-wide text-foreground hover:text-primary transition-colors truncate"
         >
           {label}
         </Link>
-        <div className="text-sm text-text-subtle mt-0.5">
+        <div className="text-sm text-subtle-foreground mt-0.5">
           {fmtDate(concert.date)}
           {concert.venue && ` · ${concert.venue.name}`}
           {concert.venue?.city && `, ${concert.venue.city}`}
@@ -94,7 +94,7 @@ function ConcertRow({
         <button
           onClick={() => onSkip(concert.id)}
           disabled={resolving}
-          className="text-xs px-2 py-1 text-text-subtle hover:text-text-base transition-colors disabled:opacity-40"
+          className="text-xs px-2 py-1 text-subtle-foreground hover:text-foreground transition-colors disabled:opacity-40"
           title="Skip for now — will appear again tomorrow"
         >
           Skip
@@ -196,7 +196,7 @@ export function FollowUpPrompt() {
             />
           ))}
           {skipped.size > 0 && (
-            <p className="text-sm text-text-subtle py-2 italic">
+            <p className="text-sm text-subtle-foreground py-2 italic">
               {skipped.size} skipped — {skipped.size === 1 ? "it" : "they"} will appear again tomorrow.
             </p>
           )}
@@ -204,7 +204,7 @@ export function FollowUpPrompt() {
 
         {/* Footer */}
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-border">
-          <p className="text-sm text-text-subtle">
+          <p className="text-sm text-subtle-foreground">
             Tap a show name to open the full detail page.
           </p>
           <button

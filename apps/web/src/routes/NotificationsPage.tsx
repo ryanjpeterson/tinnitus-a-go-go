@@ -83,12 +83,12 @@ export function NotificationsPage() {
 
       {data && p && (
         <>
-          <section className="card space-y-3 p-4 sm:p-5">
+          <section className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
             <h2 className="h-section">Channels</h2>
             <div className="divide-etched overflow-hidden rounded-control border border-border">
               <KeyValue label="ntfy">
                 {ntfyOn && ch?.ntfy.subscribeUrl ? (
-                  <button type="button" onClick={() => void copy(ch.ntfy.subscribeUrl!)} className="break-all text-left text-accent underline-offset-2 hover:underline">
+                  <button type="button" onClick={() => void copy(ch.ntfy.subscribeUrl!)} className="break-all text-left text-primary underline-offset-2 hover:underline">
                     {copied ? "Copied" : ch.ntfy.subscribeUrl}
                   </button>
                 ) : "Not set up — NTFY_TOPIC"}
@@ -96,7 +96,7 @@ export function NotificationsPage() {
               <KeyValue label="Email">{emailOn ? (p.emailTo || data.accountEmail) : "Not set up — SMTP_HOST"}</KeyValue>
               {!ch && <KeyValue label="Worker">Hasn't checked in — restart it</KeyValue>}
             </div>
-            {ntfyOn && <p className="text-xs text-text-subtle">In the ntfy app: + → Subscribe to topic → Use another server, and paste the link above.</p>}
+            {ntfyOn && <p className="text-xs text-subtle-foreground">In the ntfy app: + → Subscribe to topic → Use another server, and paste the link above.</p>}
             <TextField
               label="Send emails to"
               type="email"
@@ -109,7 +109,7 @@ export function NotificationsPage() {
             />
           </section>
 
-          <section className="card space-y-3 p-4 sm:p-5">
+          <section className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
             <div>
               <h2 className="h-section">Show reminders</h2>
               <p className="meta mt-1">Before shows you're attending, at each of these.</p>
@@ -126,7 +126,7 @@ export function NotificationsPage() {
             </div>
           </section>
 
-          <section className="card space-y-3 p-4 sm:p-5">
+          <section className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
             <div>
               <h2 className="h-section">Weekly recap</h2>
               <p className="meta mt-1">Anniversaries of shows you went to that week, and what's coming up.</p>
@@ -143,7 +143,7 @@ export function NotificationsPage() {
             />
           </section>
 
-          <section className="card space-y-3 p-4 sm:p-5">
+          <section className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
             <h2 className="h-section">When</h2>
             <SelectField
               label="Send time"
@@ -151,7 +151,7 @@ export function NotificationsPage() {
               onChange={(v) => void save({ hour: Number(v) })}
               options={Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `Send at ${hourLabel(h)}` }))}
             />
-            {ch?.timezone && <p className="text-xs text-text-subtle">Reminders and the recap go out at this hour, {ch.timezone} time (TIMEZONE).</p>}
+            {ch?.timezone && <p className="text-xs text-subtle-foreground">Reminders and the recap go out at this hour, {ch.timezone} time (TIMEZONE).</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               <Button variant="secondary" loading={testing === "reminder"} disabled={testing !== null || (!ntfyOn && !emailOn)} onClick={() => void test("reminder")}>Send a test reminder</Button>
               <Button variant="secondary" loading={testing === "recap"} disabled={testing !== null || (!ntfyOn && !emailOn)} onClick={() => void test("recap")}>Send a test recap</Button>

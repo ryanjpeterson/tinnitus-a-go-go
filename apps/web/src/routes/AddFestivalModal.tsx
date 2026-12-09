@@ -15,7 +15,7 @@ import { VenueAutocomplete } from "@/components/VenueAutocomplete";
 const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = [
   { value: "attending",  label: "Attending",  active: "border-yellow-600  bg-yellow-950  text-yellow-400"  },
   { value: "interested", label: "Interested", active: "border-purple-700  bg-purple-950  text-purple-400"  },
-  { value: "attended",   label: "Attended",   active: "border-accent-700    bg-accent-950    text-accent"  },
+  { value: "attended",   label: "Attended",   active: "border-primary-700    bg-primary-950    text-primary"  },
   { value: "missed",     label: "Missed",     active: "border-red-700     bg-red-950     text-red-400"      },
 ];
 
@@ -287,7 +287,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
                     "min-w-[72px] px-3 py-1 rounded border text-xs  transition-colors text-center",
                     form.status === s.value
                       ? s.active
-                      : "border-border text-text-muted hover:border-accent",
+                      : "border-border text-muted-foreground hover:border-primary",
                   )}
                 >
                   {s.label}
@@ -300,7 +300,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => setShowLineup((v) => !v)}
-            className="text-xs text-text-subtle hover:text-text-muted transition-colors"
+            className="text-xs text-subtle-foreground hover:text-muted-foreground transition-colors"
           >
             {showLineup ? "▾ Hide lineup" : "▸ Add lineup (artists you saw)"}
           </button>
@@ -331,7 +331,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
                   <button
                     type="button"
                     onClick={() => removeArtist(i)}
-                    className="w-6 h-6 flex items-center justify-center text-text-subtle hover:text-highlight transition-colors shrink-0"
+                    className="w-6 h-6 flex items-center justify-center text-subtle-foreground hover:text-highlight transition-colors shrink-0"
                   >×</button>
                 </div>
               ))}
@@ -349,7 +349,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => setShowOptional((v) => !v)}
-            className="text-xs text-text-subtle hover:text-text-muted transition-colors"
+            className="text-xs text-subtle-foreground hover:text-muted-foreground transition-colors"
           >
             {showOptional ? "▾ Hide optional fields" : "▸ Optional fields (flyer, ticket price, notes)"}
           </button>
@@ -363,7 +363,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
                   <div className="flex items-center gap-2">
                     <label className={clsx(
                       "text-xs  px-3 py-1.5 rounded border cursor-pointer transition-colors shrink-0",
-                      "border-border text-text-muted hover:border-accent hover:text-accent",
+                      "border-border text-muted-foreground hover:border-primary hover:text-primary",
                       flyerUrl && "opacity-50 cursor-not-allowed",
                     )}>
                       {flyerFile ? "Change" : "Choose image"}
@@ -387,8 +387,8 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
                       className={clsx(
                         "text-xs  px-3 py-1.5 rounded border transition-colors shrink-0",
                         showFlyerUrlInput
-                          ? "border-accent text-accent"
-                          : "border-border text-text-muted hover:border-accent hover:text-accent",
+                          ? "border-primary text-primary"
+                          : "border-border text-muted-foreground hover:border-primary hover:text-primary",
                         flyerFile && "opacity-50 cursor-not-allowed",
                       )}
                     >
@@ -396,7 +396,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
                     </button>
                     {(flyerFile || flyerUrl) && (
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-xs text-text-base truncate">
+                        <span className="text-xs text-foreground truncate">
                           {flyerFile ? flyerFile.name : "URL set"}
                         </span>
                         <button
@@ -412,7 +412,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
                       </div>
                     )}
                     {!flyerFile && !flyerUrl && !showFlyerUrlInput && (
-                      <span className="text-sm text-text-subtle">No flyer selected</span>
+                      <span className="text-sm text-subtle-foreground">No flyer selected</span>
                     )}
                   </div>
                   {showFlyerUrlInput && (
@@ -487,7 +487,7 @@ export function AddFestivalModal({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={handleClose}
-              className="text-xs text-text-subtle hover:text-text-base transition-colors px-3 py-1.5"
+              className="text-xs text-subtle-foreground hover:text-foreground transition-colors px-3 py-1.5"
             >
               Cancel
             </button>

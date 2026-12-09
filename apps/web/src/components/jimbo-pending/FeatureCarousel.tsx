@@ -55,12 +55,12 @@ export interface FeatureCard {
 }
 
 const TONE = {
-  accent:    { text: "text-accent",    fill: "bg-accent",    on: "text-on-accent",    wash: "from-accent-900/90",
-               button: "border-accent text-accent hover:bg-accent hover:text-on-accent", card: "hover:border-accent" },
-  highlight: { text: "text-highlight", fill: "bg-highlight", on: "text-on-highlight", wash: "from-highlight-900/90",
-               button: "border-highlight text-highlight hover:bg-highlight hover:text-on-highlight", card: "hover:border-highlight" },
-  support:   { text: "text-support",   fill: "bg-support",   on: "text-on-support",   wash: "from-support-900/90",
-               button: "border-support text-support hover:bg-support hover:text-on-support", card: "hover:border-support" },
+  accent:    { text: "text-primary",    fill: "bg-primary",    on: "text-primary-foreground",    wash: "from-primary-900/90",
+               button: "border-primary text-primary hover:bg-primary hover:text-primary-foreground", card: "hover:border-primary" },
+  highlight: { text: "text-highlight", fill: "bg-highlight", on: "text-highlight-foreground", wash: "from-highlight-900/90",
+               button: "border-highlight text-highlight hover:bg-highlight hover:text-highlight-foreground", card: "hover:border-highlight" },
+  support:   { text: "text-support",   fill: "bg-support",   on: "text-support-foreground",   wash: "from-support-900/90",
+               button: "border-support text-support hover:bg-support hover:text-support-foreground", card: "hover:border-support" },
 } as const;
 
 export function FeatureCarousel({ slides, interval = 10_000, label = "Highlights", pattern = "ripples", pullUp = true }: {
@@ -96,7 +96,7 @@ export function FeatureCarousel({ slides, interval = 10_000, label = "Highlights
 
   if (!n) return null;
   const look = backdropCss({ ...theme, backdrop: { pattern, base: "glow", intensity: 0.9, scale: 0.8 } });
-  const arrow = "inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text-base transition-colors hover:border-accent active:scale-95";
+  const arrow = "inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary active:scale-95";
   const current = slides[i]!;
   const fade = "motion-safe:transition-opacity motion-safe:duration-700";
 
@@ -120,7 +120,7 @@ export function FeatureCarousel({ slides, interval = 10_000, label = "Highlights
           {slides.map((s, k) => s.image && (
             <img key={s.id} src={s.image} alt="" className={cn("absolute inset-0 h-full w-full scale-150 object-cover blur-3xl saturate-150", fade, k === i ? "opacity-100" : "opacity-0")} />
           ))}
-          <div className={cn("absolute inset-0 bg-bg/70 sm:[mask-image:linear-gradient(to_right,transparent,black_60%)]", fade, current.image ? "opacity-100" : "opacity-0")} />
+          <div className={cn("absolute inset-0 bg-background/70 sm:[mask-image:linear-gradient(to_right,transparent,black_60%)]", fade, current.image ? "opacity-100" : "opacity-0")} />
         </div>
 
         {n > 1 && interval > 0 && (
@@ -132,11 +132,11 @@ export function FeatureCarousel({ slides, interval = 10_000, label = "Highlights
         <div className="flex min-h-[52dvh] flex-col pb-8 pt-5 sm:min-h-[56dvh] sm:pb-10 sm:pt-6">
           {n > 1 && (
             <div className="flex items-center justify-end gap-2">
-              <p className="mr-2 text-sm tabular-nums text-text-muted">{i + 1} / {n}</p>
+              <p className="mr-2 text-sm tabular-nums text-muted-foreground">{i + 1} / {n}</p>
               <button type="button" className={arrow} onClick={() => go(i - 1)} aria-label="Previous"><Chevron dir="left" /></button>
               <button type="button" className={arrow} onClick={() => go(i + 1)} aria-label="Next"><Chevron /></button>
               {interval > 0 && (
-                <button type="button" className={cn(arrow, "text-text-muted")} onClick={() => setPaused((p) => !p)}
+                <button type="button" className={cn(arrow, "text-muted-foreground")} onClick={() => setPaused((p) => !p)}
                   aria-label={paused ? "Play" : "Pause"} aria-pressed={paused}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     {paused ? <path d="M8 5.5v13l11-6.5z" /> : <><rect x="6.5" y="5" width="3.5" height="14" rx="1" /><rect x="14" y="5" width="3.5" height="14" rx="1" /></>}
@@ -166,7 +166,7 @@ function Slide({ slide: s }: { slide: FeatureSlide }) {
   const tone = TONE[s.tone ?? "accent"];
   const button = s.to && (
     // The slide's one way on: a round button outlined in its colour, filling with it on hover.
-    <Link to={s.to} className={cn("mt-2 inline-flex h-11 w-fit items-center gap-1.5 rounded-full border-2 px-5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-bg", tone.button)}>
+    <Link to={s.to} className={cn("mt-2 inline-flex h-11 w-fit items-center gap-1.5 rounded-full border-2 px-5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background", tone.button)}>
       {s.linkLabel ?? "View more"}
       <Chevron className="size-4" />
     </Link>
@@ -180,13 +180,13 @@ function Slide({ slide: s }: { slide: FeatureSlide }) {
       <div className="flex min-w-0 flex-col gap-3">
         {s.eyebrow && <p className={cn("eyebrow", tone.text)}>{s.eyebrow}</p>}
         <SlideTitle slide={s} />
-        {s.children && <div className="max-w-xl text-17 text-text-muted">{s.children}</div>}
+        {s.children && <div className="max-w-xl text-17 text-muted-foreground">{s.children}</div>}
         {s.stats && s.stats.length > 0 && (
           <dl className="mt-1 flex flex-wrap gap-x-8 gap-y-3">
             {s.stats.slice(0, 4).map((st) => (
               <div key={st.label} className="min-w-0">
-                <dt className="eyebrow truncate text-text-subtle">{st.label}</dt>
-                <dd className="mt-1 truncate whitespace-nowrap font-display text-2xl leading-tight text-text-base">{st.value}</dd>
+                <dt className="eyebrow truncate text-subtle-foreground">{st.label}</dt>
+                <dd className="mt-1 truncate whitespace-nowrap font-display text-2xl leading-tight text-foreground">{st.value}</dd>
               </div>
             ))}
           </dl>
@@ -200,7 +200,7 @@ function Slide({ slide: s }: { slide: FeatureSlide }) {
 /** The title; it links too, for a tap — the button is the link keyboards and screen readers get. */
 function SlideTitle({ slide: s }: { slide: FeatureSlide }) {
   const h = (
-    <h2 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-text-base transition-colors group-hover/title:text-accent sm:text-5xl">{s.title}</h2>
+    <h2 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground transition-colors group-hover/title:text-primary sm:text-5xl">{s.title}</h2>
   );
   return s.to ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/title">{h}</Link> : h;
 }
@@ -212,7 +212,7 @@ function Picture({ slide: s, label }: { slide: FeatureSlide; label: string }) {
   const src = s.image && !failed ? s.image : null;
   const box = cn("w-36 shrink-0 overflow-hidden rounded-xl sm:w-full", s.square ? "aspect-square" : "aspect-[3/4]");
   return src ? (
-    <div className={cn(box, "border border-border bg-surface-2")}>
+    <div className={cn(box, "border border-border bg-muted")}>
       <img src={src} alt={s.imageAlt ?? ""} onError={() => setFailed(true)} className="h-full w-full object-cover transition-transform duration-500 group-hover/pic:scale-105" />
     </div>
   ) : (
@@ -229,23 +229,23 @@ function CardsSlide({ slide: s, button }: { slide: FeatureSlide; button: ReactNo
     <div className="flex min-w-0 flex-col gap-3">
       {s.eyebrow && <p className={cn("eyebrow", tone.text)}>{s.eyebrow}</p>}
       <SlideTitle slide={s} />
-      {s.children && <div className="max-w-xl text-17 text-text-muted">{s.children}</div>}
+      {s.children && <div className="max-w-xl text-17 text-muted-foreground">{s.children}</div>}
       <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {s.cards!.slice(0, 8).map((c, k) => {
           const ct = TONE[c.tone ?? s.tone ?? "accent"];
           const body = (
             <>
               <p className={cn("eyebrow truncate", ct.text)}>{c.label}</p>
-              <p className="mt-1.5 line-clamp-2 break-words font-display text-xl leading-tight text-text-base sm:truncate sm:text-28">{c.value}</p>
-              {c.sub && <p className="mt-0.5 truncate text-sm text-text-muted">{c.sub}</p>}
+              <p className="mt-1.5 line-clamp-2 break-words font-display text-xl leading-tight text-foreground sm:truncate sm:text-28">{c.value}</p>
+              {c.sub && <p className="mt-0.5 truncate text-sm text-muted-foreground">{c.sub}</p>}
             </>
           );
-          const cls = "block h-full min-w-0 rounded-xl border border-border bg-surface p-4";
+          const cls = "block h-full min-w-0 rounded-xl border border-border bg-card p-4";
           return (
             // Phones show six, so the slide stays about a screen tall.
             <li key={c.label} className={cn("min-w-0", k >= 6 && "max-sm:hidden")}>
               {c.to
-                ? <Link to={c.to} className={cn(cls, "transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent", ct.card)}>{body}</Link>
+                ? <Link to={c.to} className={cn(cls, "transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary", ct.card)}>{body}</Link>
                 : <div className={cls}>{body}</div>}
             </li>
           );

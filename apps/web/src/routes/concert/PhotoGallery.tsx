@@ -301,13 +301,13 @@ export function PhotoGallery({
     >
       {/* Drag-over overlay */}
       {isDragging && !isFutureEvent && (
-        <div className="absolute inset-0 z-20 rounded-lg border-2 border-dashed border-accent bg-accent/5 flex items-center justify-center pointer-events-none">
+        <div className="absolute inset-0 z-20 rounded-lg border-2 border-dashed border-primary bg-primary/5 flex items-center justify-center pointer-events-none">
           <div className="text-center">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" className="mx-auto text-accent mb-2">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" className="mx-auto text-primary mb-2">
               <path d="M12 2v13m0-13L8 6m4-4l4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
             </svg>
-            <span className="text-sm text-accent font-bold">Drop to upload</span>
+            <span className="text-sm text-primary font-bold">Drop to upload</span>
           </div>
         </div>
       )}
@@ -338,13 +338,13 @@ export function PhotoGallery({
                 )}
                 {isFutureEvent ? (
                   <span
-                    className="text-sm text-text-subtle border border-dashed border-border rounded px-3 py-1.5 cursor-not-allowed"
+                    className="text-sm text-subtle-foreground border border-dashed border-border rounded px-3 py-1.5 cursor-not-allowed"
                     title="Media can be added on or after the event date"
                   >
                     + Add media
                   </span>
                 ) : (
-                  <label className="cursor-pointer rounded border border-border px-3 py-1.5 text-xs text-text-muted transition-colors hover:border-accent hover:text-accent">
+                  <label className="cursor-pointer rounded border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary">
                     {uploading ? `+ Add media · ${pendingHere} uploading` : "+ Add media"}
                     <input
                       ref={fileRef}
@@ -388,11 +388,11 @@ export function PhotoGallery({
 
       {/* Tagging mode: artist selector + assign controls (admin only) */}
       {isAdmin && tagging && (
-        <div className="mb-4 rounded-lg border border-accent/30 bg-surface-2 p-3 space-y-3">
+        <div className="mb-4 rounded-lg border border-primary/30 bg-muted p-3 space-y-3">
           <p className="eyebrow">Tag artists in photos</p>
           <div className="flex gap-2 items-center flex-wrap">
             <div className="flex-1 min-w-[160px]">
-              <label className="text-xs text-text-subtle block mb-1">Tagging artist</label>
+              <label className="text-xs text-subtle-foreground block mb-1">Tagging artist</label>
               <select
                 value={tagArtistId}
                 onChange={(e) => {
@@ -421,9 +421,9 @@ export function PhotoGallery({
               </button>
             </div>
           </div>
-          {tagSaveMsg && <p className="text-sm text-accent">{tagSaveMsg}</p>}
+          {tagSaveMsg && <p className="text-sm text-primary">{tagSaveMsg}</p>}
           {tagError && <p className="text-sm text-highlight">{tagError}</p>}
-          <p className="text-sm text-text-subtle">
+          <p className="text-sm text-subtle-foreground">
             Tap photos to select • Click "Tag N photos" to assign • Switch artist to tag another pass
           </p>
         </div>
@@ -431,7 +431,7 @@ export function PhotoGallery({
 
       {/* Future event notice */}
       {isFutureEvent && (
-        <p className="text-sm text-text-subtle mb-3 italic">
+        <p className="text-sm text-subtle-foreground mb-3 italic">
           Media upload opens on the event date ({concertDate}).
         </p>
       )}
@@ -441,7 +441,7 @@ export function PhotoGallery({
       )}
 
       {displayPhotos.length === 0 ? (
-        <p className="text-sm text-text-subtle py-4 text-center border border-dashed border-border rounded-lg">
+        <p className="text-sm text-subtle-foreground py-4 text-center border border-dashed border-border rounded-lg">
           No media yet{isFutureEvent ? " — add it after the show." : " — drop a photo or video to get started."}
         </p>
       ) : (
@@ -459,26 +459,26 @@ export function PhotoGallery({
                     setLightboxIndex(photos.findIndex((ph) => ph.id === p.id));
                   }}
                   className={clsx(
-                    "w-full h-full rounded overflow-hidden bg-surface border transition-colors",
+                    "w-full h-full rounded overflow-hidden bg-card border transition-colors",
                     confirmDeleteId === p.id
                       ? "border-highlight"
                       : tagging
                         ? isSelected
-                          ? "border-accent ring-2 ring-accent/50 cursor-pointer"
-                          : "border-border hover:border-accent/50 cursor-pointer"
+                          ? "border-primary ring-2 ring-primary/50 cursor-pointer"
+                          : "border-border hover:border-primary/50 cursor-pointer"
                         : reordering
                           ? "border-border cursor-default"
-                          : "border-border hover:border-accent cursor-pointer",
+                          : "border-border hover:border-primary cursor-pointer",
                   )}
                 >
                   {p.processing ? (
-                    <div className="w-full h-full flex items-center justify-center text-text-subtle text-sm animate-pulse">…</div>
+                    <div className="w-full h-full flex items-center justify-center text-subtle-foreground text-sm animate-pulse">…</div>
                   ) : p.kind === "video" ? (
                     <>
                       {p.urls.thumb ? (
                         <img src={p.urls.thumb} alt="" className="w-full h-full object-cover" loading="lazy" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-text-subtle text-2xl">▶</div>
+                        <div className="w-full h-full flex items-center justify-center text-subtle-foreground text-2xl">▶</div>
                       )}
                       <div className="absolute bottom-1 right-1 bg-black/60 rounded text-white text-xs px-1">▶</div>
                     </>
@@ -494,9 +494,9 @@ export function PhotoGallery({
 
                 {/* Tagging: checkmark overlay when selected */}
                 {tagging && isSelected && (
-                  <div className="absolute inset-0 rounded bg-accent/20 pointer-events-none flex items-center justify-center">
-                    <div className="w-7 h-7 rounded-full bg-accent flex items-center justify-center shadow-lg">
-                      <span className="text-on-accent text-base leading-none font-bold">✓</span>
+                  <div className="absolute inset-0 rounded bg-primary/20 pointer-events-none flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center">
+                      <span className="text-primary-foreground text-base leading-none font-bold">✓</span>
                     </div>
                   </div>
                 )}
@@ -512,7 +512,7 @@ export function PhotoGallery({
                           key={artistId}
                           onClick={(e) => { e.stopPropagation(); void handleRemoveTagFromPhoto(p.id, artistId); }}
                           title={`Remove ${artist.name} tag`}
-                          className="text-xs bg-accent/80 text-on-accent rounded px-0.5 leading-4 hover:bg-highlight/80 hover:text-white transition-colors"
+                          className="text-xs bg-primary/80 text-primary-foreground rounded px-0.5 leading-4 hover:bg-highlight/80 hover:text-white transition-colors"
                         >
                           {initials(artist.name)}
                         </button>
@@ -551,7 +551,7 @@ export function PhotoGallery({
                     className={clsx(
                       "absolute bottom-1 left-1 z-10 flex h-7 items-center rounded-control px-1.5 text-sm transition-opacity",
                       p.kind === "ticket"
-                        ? "bg-accent text-on-accent opacity-100"
+                        ? "bg-primary text-primary-foreground opacity-100"
                         : "bg-black/60 text-white opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-70",
                     )}
                     title={p.kind === "ticket" ? (isAdmin ? "Ticket stub — tap to make it a photo" : "Ticket stub") : "Mark as ticket stub"}
@@ -673,8 +673,8 @@ function ArtistUploadZone({
       className={clsx(
         "relative rounded-lg border-2 border-dashed p-3 text-center transition-colors cursor-pointer",
         isDragging
-          ? "border-accent bg-accent/5"
-          : "border-border hover:border-accent/50",
+          ? "border-primary bg-primary/5"
+          : "border-border hover:border-primary/50",
         isFutureEvent && "opacity-40 cursor-not-allowed",
       )}
       onDragEnter={(e) => { e.preventDefault(); dragCounterRef.current++; if (dragCounterRef.current === 1) setIsDragging(true); }}
@@ -697,13 +697,13 @@ function ArtistUploadZone({
         disabled={isFutureEvent}
         onChange={(e) => void handleUpload(e.target.files)}
       />
-      <p className="text-sm font-medium text-text-muted truncate leading-tight mb-0.5">{artist.name}</p>
+      <p className="text-sm font-medium text-muted-foreground truncate leading-tight mb-0.5">{artist.name}</p>
       {pending > 0 ? (
-        <p className="text-sm text-accent animate-pulse">{pending} uploading…</p>
+        <p className="text-sm text-primary animate-pulse">{pending} uploading…</p>
       ) : added > 0 ? (
-        <p className="text-sm text-accent">+{added} tagged</p>
+        <p className="text-sm text-primary">+{added} tagged</p>
       ) : (
-        <p className="text-sm text-text-subtle">Drop or click</p>
+        <p className="text-sm text-subtle-foreground">Drop or click</p>
       )}
     </div>
   );

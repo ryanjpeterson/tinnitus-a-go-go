@@ -99,7 +99,7 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
   };
 
   return (
-    <div className="card p-4 sm:p-5">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between mb-3">
         <span className="h-section">Concert info</span>
         {!editing ? (
@@ -114,7 +114,7 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
             {saveError && <span className="text-sm text-highlight">{saveError}</span>}
             <button
               onClick={() => setEditing(false)}
-              className="text-xs text-text-subtle hover:text-text-base transition-colors"
+              className="text-xs text-subtle-foreground hover:text-foreground transition-colors"
             >
               Cancel
             </button>
@@ -133,51 +133,51 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
         /* ── Read mode ── */
         <dl className="space-y-1.5 text-sm">
           <div className="flex items-baseline gap-2">
-            <dt className="text-xs text-text-subtle w-16 shrink-0">Date</dt>
-            <dd className="text-text-base">
+            <dt className="text-xs text-subtle-foreground w-16 shrink-0">Date</dt>
+            <dd className="text-foreground">
               {fmtDate(concert.date)}
               {concert.dateIsApproximate && (
-                <span className="ml-2 text-sm text-text-subtle">(approx.)</span>
+                <span className="ml-2 text-sm text-subtle-foreground">(approx.)</span>
               )}
             </dd>
           </div>
           <div className="flex items-baseline gap-2">
-            <dt className="text-xs text-text-subtle w-16 shrink-0">Type</dt>
+            <dt className="text-xs text-subtle-foreground w-16 shrink-0">Type</dt>
             <dd>
-              <span className="text-sm px-1.5 py-0.5 rounded border border-border text-text-muted">
+              <span className="text-sm px-1.5 py-0.5 rounded border border-border text-muted-foreground">
                 {concert.type === "festival_day" ? "Festival day" : "Concert"}
               </span>
             </dd>
           </div>
           {concert.venue && (
             <div className="flex items-baseline gap-2">
-              <dt className="text-xs text-text-subtle w-16 shrink-0">Venue</dt>
-              <dd className="text-text-base">
+              <dt className="text-xs text-subtle-foreground w-16 shrink-0">Venue</dt>
+              <dd className="text-foreground">
                 {concert.venue.name}
-                {concert.venue.city && <span className="text-text-subtle"> · {concert.venue.city}</span>}
-                {concert.venue.region && <span className="text-text-subtle">, {concert.venue.region}</span>}
+                {concert.venue.city && <span className="text-subtle-foreground"> · {concert.venue.city}</span>}
+                {concert.venue.region && <span className="text-subtle-foreground">, {concert.venue.region}</span>}
               </dd>
             </div>
           )}
           {concert.eventSeries && (
             <div className="flex items-baseline gap-2">
-              <dt className="text-xs text-text-subtle w-16 shrink-0">
+              <dt className="text-xs text-subtle-foreground w-16 shrink-0">
                 {concert.type === "festival_day" ? "Festival" : "Tour"}
               </dt>
-              <dd className="text-text-base">
+              <dd className="text-foreground">
                 {concert.eventSeries.name}
               </dd>
             </div>
           )}
           {concert.eventNotes && (
             <div className="flex items-baseline gap-2">
-              <dt className="text-xs text-text-subtle w-16 shrink-0">Notes</dt>
-              <dd className="text-text-base italic text-sm">{concert.eventNotes}</dd>
+              <dt className="text-xs text-subtle-foreground w-16 shrink-0">Notes</dt>
+              <dd className="text-foreground italic text-sm">{concert.eventNotes}</dd>
             </div>
           )}
           {concert.sourceUrl && (
             <div className="flex items-baseline gap-2">
-              <dt className="text-xs text-text-subtle w-16 shrink-0">Source</dt>
+              <dt className="text-xs text-subtle-foreground w-16 shrink-0">Source</dt>
               <dd>
                 <a
                   href={concert.sourceUrl}
@@ -210,9 +210,9 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
                 type="checkbox"
                 checked={form.dateIsApproximate}
                 onChange={(e) => setField("dateIsApproximate", e.target.checked)}
-                className="accent-accent"
+                className="accent-primary"
               />
-              <span className="text-sm text-text-muted">Approximate</span>
+              <span className="text-sm text-muted-foreground">Approximate</span>
             </label>
           </div>
 
@@ -228,8 +228,8 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
                   className={clsx(
                     "px-3 py-1.5 text-xs  transition-colors",
                     form.type === t
-                      ? "bg-accent text-on-accent font-bold"
-                      : "bg-surface-2 text-text-muted hover:text-text-base",
+                      ? "bg-primary text-primary-foreground font-bold"
+                      : "bg-muted text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {t === "concert" ? "Concert" : "Festival day"}

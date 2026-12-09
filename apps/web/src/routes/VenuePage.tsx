@@ -58,8 +58,8 @@ function VenueEditForm({ venue, onCancel, onSaved }: VenueEditFormProps) {
   });
 
   return (
-    <div className="rounded-lg border border-accent/30 bg-surface p-5 mb-6">
-      <h2 className="font-display text-sm text-accent tracking-widest mb-4">Edit Venue</h2>
+    <div className="rounded-lg border border-primary/30 bg-card p-5 mb-6">
+      <h2 className="font-display text-sm text-primary tracking-widest mb-4">Edit Venue</h2>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -174,7 +174,7 @@ function AliasesSection({
   });
 
   return (
-    <div className="card p-4 sm:p-5">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between mb-3">
         <h2 className="h-section">
           Also known as
@@ -188,7 +188,7 @@ function AliasesSection({
       </div>
 
       {aliases.length === 0 && !adding && (
-        <p className="text-sm text-text-subtle">No aliases recorded.</p>
+        <p className="text-sm text-subtle-foreground">No aliases recorded.</p>
       )}
 
       {aliases.length > 0 && (
@@ -196,14 +196,14 @@ function AliasesSection({
           {aliases.map((a) => (
             <li key={a.id} className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <span className="text-sm text-text-base">{a.name}</span>
+                <span className="text-sm text-foreground">{a.name}</span>
                 {(a.activeFrom || a.activeUntil) && (
-                  <span className="ml-2 text-sm text-text-subtle">
+                  <span className="ml-2 text-sm text-subtle-foreground">
                     {a.activeFrom ?? "?"} – {a.activeUntil ?? "present"}
                   </span>
                 )}
                 {a.notes && (
-                  <p className="text-sm text-text-subtle italic mt-0.5">{a.notes}</p>
+                  <p className="text-sm text-subtle-foreground italic mt-0.5">{a.notes}</p>
                 )}
               </div>
               {isAdmin && (deletingId === a.id ? (
@@ -251,7 +251,7 @@ function AliasesSection({
             </div>
           </div>
           <div>
-            <label className="block mb-1 label">Notes <span className="text-text-subtle">(optional)</span></label>
+            <label className="block mb-1 label">Notes <span className="text-subtle-foreground">(optional)</span></label>
             <input value={aliasNotes} onChange={(e) => setAliasNotes(e.target.value)}
               placeholder="e.g. former name before 2018 renovation"
               className="w-full field h-11" />
@@ -373,21 +373,21 @@ export function VenuePage() {
           actions={isAdmin && (
             <>
               <Button variant="secondary" onClick={() => setEditing(true)}>Edit venue</Button>
-              <label className={`inline-flex h-10 cursor-pointer items-center rounded-control border border-border bg-surface-2 px-4 text-sm font-semibold transition-colors hover:bg-surface ${busy ? "pointer-events-none opacity-50" : ""}`}>
+              <label className={`inline-flex h-10 cursor-pointer items-center rounded-control border border-border bg-muted px-4 text-sm font-semibold transition-colors hover:bg-card ${busy ? "pointer-events-none opacity-50" : ""}`}>
                 {uploadingPhoto ? "Uploading…" : venue.imageUrl ? "Replace photo" : "Upload photo"}
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
                   onChange={(e) => void handlePhotoUpload(e)} disabled={busy} />
               </label>
               <Button variant="ghost" disabled={busy} onClick={() => setShowPhotoUrlInput((v) => !v)}>Photo URL</Button>
               {venue.imageUrl && (
-                <Button variant="ghost" className="text-text-muted hover:text-highlight" disabled={busy} onClick={() => void handleDeletePhoto()}>
+                <Button variant="ghost" className="text-muted-foreground hover:text-highlight" disabled={busy} onClick={() => void handleDeletePhoto()}>
                   Remove photo
                 </Button>
               )}
             </>
           )}
         >
-          {place && <p className="font-semibold text-text-base">{place}</p>}
+          {place && <p className="font-semibold text-foreground">{place}</p>}
           <p>
             {plural(stats.total, "show")}
             {stats.firstVisit && <> · first visit {fmtDate(stats.firstVisit)}</>}
@@ -435,7 +435,7 @@ export function VenuePage() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="h-section px-0.5">Shows here<span className="ml-2 text-sm font-body font-medium text-text-subtle">{concerts.length}</span></h2>
+        <h2 className="h-section px-0.5">Shows here<span className="ml-2 text-sm font-body font-medium text-subtle-foreground">{concerts.length}</span></h2>
         {concerts.length === 0 ? (
           <EmptyState title="No shows logged." />
         ) : (
@@ -467,7 +467,7 @@ export function VenuePage() {
           <div className="flex items-end justify-between gap-3 px-0.5">
             <h2 className="h-section">Location</h2>
             <a href={`https://www.openstreetmap.org/?mlat=${venue.lat}&mlon=${venue.lng}#map=16/${venue.lat}/${venue.lng}`}
-              target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-text-muted hover:text-accent">
+              target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-muted-foreground hover:text-primary">
               Open map ↗
             </a>
           </div>

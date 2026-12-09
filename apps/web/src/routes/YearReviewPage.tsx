@@ -75,7 +75,7 @@ function YearPicker({ years, current }: { years: YearReviewResponse["years"]; cu
           return (
             <Link key={y.year} to={`/year/${y.year}`} title={`${y.count} show${y.count === 1 ? "" : "s"}`}
               className={`h-9 rounded-full border px-3.5 text-sm font-semibold leading-9 transition-colors ${
-                active ? "border-accent bg-accent text-on-accent" : "border-border text-text-muted hover:border-text-subtle hover:text-text-base"
+                active ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-subtle-foreground hover:text-foreground"
               }`}>
               {y.year}
             </Link>
@@ -136,14 +136,14 @@ function FlyerWall({ shows }: { shows: YearReviewResponse["shows"] }) {
         <Link
           key={t.key}
           to={t.to}
-          className="group relative aspect-3/4 overflow-hidden rounded-lg border border-border bg-surface-2 transition-colors hover:border-accent"
+          className="group relative aspect-3/4 overflow-hidden rounded-lg border border-border bg-muted transition-colors hover:border-primary"
           title={`${t.name} · ${fmtMonthDay(t.date)}`}
         >
           {t.flyerUrl ? (
             <img src={t.flyerUrl} alt={t.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <div className={`absolute inset-0 flex items-center justify-center p-2 pb-6 text-center ${t.festival ? "bg-yellow-950/60" : "bg-accent-950/40"}`}>
-              <span className="line-clamp-4 wrap-break-word font-display text-sm leading-tight text-text-muted">{t.name}</span>
+            <div className={`absolute inset-0 flex items-center justify-center p-2 pb-6 text-center ${t.festival ? "bg-yellow-950/60" : "bg-primary-950/40"}`}>
+              <span className="line-clamp-4 wrap-break-word font-display text-sm leading-tight text-muted-foreground">{t.name}</span>
             </div>
           )}
           <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-2 pb-1.5 pt-5">
@@ -212,8 +212,8 @@ export function YearReviewPage() {
     >
       <div className="space-y-4 pb-6 pt-6 sm:pb-8 sm:pt-10">
         <div>
-          <p className="eyebrow mb-1 text-text-muted">Year in review{isCurrentYear ? " · so far" : ""}</p>
-          <h1 className="font-display text-7xl leading-[0.9] text-accent sm:text-9xl">{year}</h1>
+          <p className="eyebrow mb-1 text-muted-foreground">Year in review{isCurrentYear ? " · so far" : ""}</p>
+          <h1 className="font-display text-7xl leading-[0.9] text-primary sm:text-9xl">{year}</h1>
         </div>
         {d.years.length > 1 && <YearPicker years={d.years} current={year} />}
         {d.totalShows > 0 && (
@@ -342,14 +342,14 @@ export function YearReviewPage() {
               <Link
                 key={a.artistId}
                 to={`/artists/${a.slug}`}
-                className="rounded-control border border-border bg-surface-2 px-3.5 py-2 text-sm font-medium text-text-muted transition-colors hover:border-accent/50 hover:text-accent"
+                className="rounded-control border border-border bg-muted px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
                 title={`First seen ${fmtMonthDay(a.firstSeen)}`}
               >
                 {a.name}
               </Link>
             ))}
             {d.newArtistCount > d.newArtists.length && (
-              <span className="px-3 py-2 text-sm text-text-subtle">
+              <span className="px-3 py-2 text-sm text-subtle-foreground">
                 +{d.newArtistCount - d.newArtists.length} more
               </span>
             )}
@@ -369,11 +369,11 @@ export function YearReviewPage() {
               <Link
                 key={f.seriesId}
                 to={`/festivals/${f.slug}`}
-                className="group flex min-h-[64px] items-center justify-between gap-3 rounded-xl border border-border bg-surface-2 p-3.5 transition-colors hover:border-yellow-500/60"
+                className="group flex min-h-[64px] items-center justify-between gap-3 rounded-xl border border-border bg-muted p-3.5 transition-colors hover:border-yellow-500/60"
               >
                 <div className="min-w-0">
                   <p className="truncate text-15 font-semibold transition-colors group-hover:text-yellow-400">{f.name}</p>
-                  <p className="text-sm text-text-subtle">{fmtMonthDay(f.startDate)}</p>
+                  <p className="text-sm text-subtle-foreground">{fmtMonthDay(f.startDate)}</p>
                 </div>
                 <span className="shrink-0 text-sm font-semibold text-yellow-400">{plural(f.days, "day")}</span>
               </Link>
@@ -389,31 +389,31 @@ export function YearReviewPage() {
             <ol className="space-y-1.5">
               {d.topSongs.map((s, i) => (
                 <li key={`${s.song}-${s.artistSlug ?? i}`} className="flex items-baseline gap-3 text-15">
-                  <span className="w-5 shrink-0 text-right text-sm text-text-subtle">{i + 1}</span>
+                  <span className="w-5 shrink-0 text-right text-sm text-subtle-foreground">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate">
                     {s.song}
                     {s.artistName && (
-                      <span className="text-text-subtle">
+                      <span className="text-subtle-foreground">
                         {" · "}
                         {s.artistSlug ? (
-                          <Link to={`/artists/${s.artistSlug}`} className="hover:text-accent transition-colors">{s.artistName}</Link>
+                          <Link to={`/artists/${s.artistSlug}`} className="hover:text-primary transition-colors">{s.artistName}</Link>
                         ) : s.artistName}
                       </span>
                     )}
                   </span>
-                  <span className="shrink-0 text-sm text-accent">{s.count}×</span>
+                  <span className="shrink-0 text-sm text-primary">{s.count}×</span>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-text-subtle">No song came up more than once — every set was a one-off.</p>
+            <p className="text-sm text-subtle-foreground">No song came up more than once — every set was a one-off.</p>
           )}
         </Section>
       )}
 
       {/* ── The receipts ─────────────────────────────────────────────────── */}
       <Section title="Every show" count={d.totalShows}
-        action={d.photos + d.videos > 0 ? <span className="text-sm text-text-subtle">{plural(d.photos, "photo")} · {plural(d.videos, "video")}</span> : undefined}>
+        action={d.photos + d.videos > 0 ? <span className="text-sm text-subtle-foreground">{plural(d.photos, "photo")} · {plural(d.videos, "video")}</span> : undefined}>
         <FlyerWall shows={d.shows} />
       </Section>
 
@@ -426,11 +426,11 @@ export function YearReviewPage() {
 }
 
 function YearArrow({ to, dir }: { to: number | undefined; dir: "left" | "right" }) {
-  const cls = "flex h-10 w-10 items-center justify-center rounded-full border bg-black/35 backdrop-blur-md transition-colors";
-  if (to == null) return <span className={`${cls} border-border text-text-subtle opacity-30`}><Chevron dir={dir} /></span>;
+  const cls = "flex h-10 w-10 items-center justify-center rounded-full border bg-black/35 transition-colors";
+  if (to == null) return <span className={`${cls} border-border text-subtle-foreground opacity-30`}><Chevron dir={dir} /></span>;
   return (
     <Link to={`/year/${to}`} aria-label={String(to)} title={String(to)}
-      className={`${cls} border-border text-text-muted hover:border-accent hover:text-accent`}>
+      className={`${cls} border-border text-muted-foreground hover:border-primary hover:text-primary`}>
       <Chevron dir={dir} />
     </Link>
   );

@@ -11,11 +11,9 @@
  * All panels stay mounted and share one draft, so an unsaved look follows you
  * from Looks through Colours, Type, Backdrop and the motif into the Style guide; the save
  * bar floats over every tab.
- *
- * Tinnitus's copy of jimbo.ui's reference. Its own part: the Brand tab shows
- * the TINNITUS / a-go-go logo and takes a logo upload as well as a favicon.
  */
 
+import { Button } from "@/components/ui/button";
 import { useState, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -23,10 +21,10 @@ import { api } from "@/lib/api";
 import { BRAND } from "@/lib/brand.config";
 import { JIMBO_APP, JIMBO_UI } from "@/lib/jimbo";
 import { useBrand } from "@/lib/useBrand";
-import { Wordmark } from "@/components/Wordmark";
 import { useUrlState } from "@/lib/useUrlState";
+import { Wordmark } from "@/components/Wordmark";
 import { Badge, LinkCard, PageHeader, PillTabs } from "@/components/ui/kit";
-import { BackdropPanel, ColoursPanel, LooksPanel, MotifPanel, ThemeSaveBar, TypePanel, useThemeDraft, type ThemeDraft } from "./config/ThemePanel";
+import { BackdropPanel, ColoursPanel, GridColumnsPanel, LooksPanel, MotifPanel, ThemeSaveBar, TypePanel, useThemeDraft, type ThemeDraft } from "./config/ThemePanel";
 import { StyleGuidePanel } from "./config/StyleGuidePanel";
 import { JimboUpdates, useJimboUpdates } from "./config/UpdatesPanel";
 
@@ -46,8 +44,9 @@ function ConfigSection({ app }: { app?: { label?: string; content: ReactNode } }
   ];
   // The tab (and each tab's own choices) live in the URL, so a refresh or a link opens the same view.
   const [tab, setTab] = useUrlState<Tab>("tab", "theme", tabs.map((t) => t.value));
+  // The full page column, like its header: grids add columns as it widens.
   return (
-    <div className="mx-auto max-w-3xl space-y-6 pb-24">
+    <div className="w-full space-y-6 pb-24">
       <PageHeader eyebrow="Settings" title="jimbo-ui config" />
       <PillTabs scroll value={tab} onChange={setTab} options={tabs} />
       <div hidden={tab !== "theme"}><LooksPanel d={draft} /></div>
@@ -76,7 +75,7 @@ export function JimboConfigLink({ canConfigure }: { canConfigure: boolean }) {
   );
 }
 
-/** Brand: the name as header text, the motif (part of the theme draft, so the save bar covers it) and the favicon. */
+/** Brand: the name as header text, the motif and desktop grid columns (part of the theme draft, so the save bar covers it) and the favicon. */
 function BrandPanel({ d }: { d: ThemeDraft }) {
   const brand = useBrand();
   const qc = useQueryClient();
@@ -87,13 +86,14 @@ function BrandPanel({ d }: { d: ThemeDraft }) {
           <h2 className="h-section">Name</h2>
           <p className="meta mt-1">The TINNITUS / a-go-go logo in the accent and highlight, or your upload below.</p>
         </div>
-        <div className="card space-y-4 p-5">
+        <div className="rounded-xl border border-border bg-card space-y-4 p-5">
           {(["sm", "md", "lg"] as const).map((s) => <div key={s}><Wordmark size={s} /></div>)}
           <p className="meta">{BRAND.name}</p>
         </div>
       </section>
-      <BrandAssets logoUrl={brand.logoUrl} faviconUrl={brand.faviconUrl} onChange={() => qc.invalidateQueries({ queryKey: ["brand"] })} />
       <MotifPanel d={d} />
+      <GridColumnsPanel d={d} />
+      <BrandAssets logoUrl={brand.logoUrl} faviconUrl={brand.faviconUrl} onChange={() => qc.invalidateQueries({ queryKey: ["brand"] })} />
     </div>
   );
 }
@@ -114,24 +114,24 @@ function AboutPanel() {
   return (
     <div className="space-y-4">
       <JimboUpdates releases={releases} />
-      <div className="card divide-y divide-border">
+      <div className="rounded-xl border border-border bg-card divide-y divide-border">
         {rows.map(([k, v]) => (
           <p key={k} className="flex min-h-[56px] items-center justify-between gap-4 px-4 py-3">
-            <span className="text-15 font-semibold">{k}</span><span className="text-right text-sm text-text-muted">{v}</span>
+            <span className="text-15 font-semibold">{k}</span><span className="text-right text-sm text-muted-foreground">{v}</span>
           </p>
         ))}
       </div>
-      <a href={JIMBO_UI.showcase} target="_blank" rel="noreferrer" className="card flex items-center justify-between gap-3 p-4 hover:border-accent">
+      <a href={JIMBO_UI.showcase} target="_blank" rel="noreferrer" className="rounded-xl border border-border bg-card flex items-center justify-between gap-3 p-4 hover:border-primary">
         <span><span className="eyebrow block">Showcase</span><span className="mt-0.5 block text-15 font-semibold">See this release in action</span></span>
-        <span className="text-text-subtle">›</span>
+        <span className="text-subtle-foreground">›</span>
       </a>
     </div>
   );
 }
 
-/** Upload or remove a custom logo and favicon. */
+/** Upload or remove a custom logo and favicon (Tinnitus: the logo can be replaced too). */
 function BrandAssets({ logoUrl, faviconUrl, onChange }: { logoUrl: string | null; faviconUrl: string | null; onChange: () => Promise<unknown> }) {
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<"logo" | "favicon" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const upload = async (asset: "logo" | "favicon", file: File | undefined) => {
@@ -150,17 +150,19 @@ function BrandAssets({ logoUrl, faviconUrl, onChange }: { logoUrl: string | null
 
   const row = (asset: "logo" | "favicon", label: string, hint: string, url: string | null, preview: ReactNode) => (
     <div className="flex items-center gap-4">
-      <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface-2 p-2">{preview}</div>
+      <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted p-2">{preview}</div>
       <div className="min-w-0 flex-1">
-        <p className="text-15 font-semibold">{label}</p>
-        <p className="text-xs text-text-subtle">{url ? "Custom upload" : hint}</p>
+        <p className="truncate text-15 font-semibold">{label}</p>
+        <p className="truncate text-xs text-subtle-foreground">{url ? "Custom upload" : hint}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <label className={`btn btn-sm btn-secondary cursor-pointer ${busy === asset ? "pointer-events-none opacity-50" : ""}`}>
-            {busy === asset ? "Uploading…" : url ? "Replace" : "Upload"}
-            <input type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" className="sr-only"
-              onChange={(e) => { void upload(asset, e.target.files?.[0]); e.target.value = ""; }} />
-          </label>
-          {url && <button onClick={() => void remove(asset)} className="btn btn-sm btn-ghost">Use built-in</button>}
+          <Button asChild size="sm" variant="secondary" className={busy === asset ? "pointer-events-none opacity-50" : undefined}>
+            <label className="cursor-pointer">
+              {busy === asset ? "Uploading…" : url ? "Replace" : "Upload"}
+              <input type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" className="sr-only"
+                onChange={(e) => { void upload(asset, e.target.files?.[0]); e.target.value = ""; }} />
+            </label>
+          </Button>
+          {url && <Button size="sm" variant="ghost" onClick={() => void remove(asset)}>Use built-in</Button>}
         </div>
       </div>
     </div>
@@ -172,7 +174,7 @@ function BrandAssets({ logoUrl, faviconUrl, onChange }: { logoUrl: string | null
         <h2 className="h-section">Logo & favicon</h2>
         <p className="meta mt-1">The built-in ones follow your colours (the favicon is your motif). Upload SVG, PNG or WebP (under 1 MB) to replace either.</p>
       </div>
-      <div className="card space-y-4 p-4 sm:p-5">
+      <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
         {row("logo", "Logo", "Built-in — accent + highlight colours", logoUrl,
           logoUrl ? <img src={logoUrl} alt="" className="max-h-full max-w-full object-contain" /> : <Wordmark size="sm" />)}
         {row("favicon", "Favicon", "Built-in — your motif in the accent", faviconUrl,

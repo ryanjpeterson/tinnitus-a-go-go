@@ -197,6 +197,7 @@ export function YearReviewPage() {
           <p className="eyebrow mb-1 text-muted-foreground">Year in review{isCurrentYear ? " · so far" : ""}</p>
           <h1 className="font-display text-7xl leading-[0.9] text-primary sm:text-9xl">{year}</h1>
         </div>
+        <div className="controls flex flex-wrap items-center gap-2">
         {d.years.length > 1 && <YearPicker years={d.years} current={year} />}
         {d.totalShows > 0 && (
           <ShareButton card={() => ({
@@ -215,6 +216,7 @@ export function YearReviewPage() {
             fileName: `year-in-review-${year}`,
           })} />
         )}
+        </div>
       </div>
     </Banner>
   );

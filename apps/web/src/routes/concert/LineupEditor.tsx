@@ -400,12 +400,12 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
                 return (
                   <li key={a.id}>
                     <Link to={`/artists/${a.slug}`}
-                      className="group flex min-h-[56px] items-center gap-3 rounded-xl px-2 transition-colors hover:bg-white/4">
+                      className="group flex min-h-[56px] items-center gap-3 rounded-xl px-2 transition-colors hover:bg-accent">
                       <span className={clsx(
                         "flex shrink-0 items-center justify-center rounded-full font-display",
                         top
                           ? "h-11 w-11 bg-primary/15 text-base text-primary ring-1 ring-primary/40"
-                          : "h-9 w-9 bg-muted text-sm text-subtle-foreground ring-1 ring-white/5",
+                          : "h-9 w-9 bg-muted text-sm text-subtle-foreground",
                       )}>
                         {initials(a.name)}
                       </span>

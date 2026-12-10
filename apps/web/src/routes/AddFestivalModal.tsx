@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
 import { api } from "@/lib/api";
 import type { AttendanceStatus } from "@tagg/shared";
-import { Sheet } from "@/components/ui/kit";
+import { Sheet, STATUS } from "@/components/ui/kit";
 import { ArtistAutocomplete } from "@/components/ArtistAutocomplete";
 import { VenueAutocomplete } from "@/components/VenueAutocomplete";
 import { Button } from "@/components/ui/button";
@@ -17,12 +17,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SelectField } from "@/components/ui/kit";
 
-const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = [
-  { value: "attending",  label: "Attending",  active: "border-yellow-600  bg-yellow-950  text-yellow-400"  },
-  { value: "interested", label: "Interested", active: "border-purple-700  bg-purple-950  text-purple-400"  },
-  { value: "attended",   label: "Attended",   active: "border-primary-700    bg-primary-950    text-primary"  },
-  { value: "missed",     label: "Missed",     active: "border-red-700     bg-red-950     text-red-400"      },
-];
+const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = (["attending", "interested", "attended", "missed"] as const)
+  .map((value) => ({ value, label: STATUS[value].label, active: STATUS[value].chip }));
 
 interface ArtistRow {
   name: string;

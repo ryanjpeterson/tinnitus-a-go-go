@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 const STATUS_COLORS: Record<ImportRow["status"], string> = {
   queued: "text-muted-foreground",
   running: "text-primary",
-  completed: "text-emerald-400",
+  completed: "text-primary",
   failed: "text-highlight",
 };
 
@@ -64,7 +64,7 @@ export function ImportsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Admin" title="Import & export" />
+      <PageHeader pattern="hexagons" tone="highlight" eyebrow="Admin" title="Import & export" />
 
       <ExportSection />
 

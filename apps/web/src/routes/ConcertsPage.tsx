@@ -173,7 +173,7 @@ export function ConcertsPage() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader pattern="ripples" tone="accent"
         title="Shows"
         count={total}
         actions={isAdmin && (

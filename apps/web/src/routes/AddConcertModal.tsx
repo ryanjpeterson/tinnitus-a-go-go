@@ -13,7 +13,7 @@ import { api, type ArtistListItem, type SetlistfmResult, type SetlistfmError, ty
 import { closestByName, searchStem } from "@/lib/fuzzy";
 import { VenueAutocomplete } from "@/components/VenueAutocomplete";
 import type { AttendanceStatus } from "@tagg/shared";
-import { Sheet } from "@/components/ui/kit";
+import { Sheet, STATUS } from "@/components/ui/kit";
 import { Tabs } from "@/components/ui/jimbo-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,12 +38,8 @@ type When = "future" | "past";
 const PAST_STATUSES: AttendanceStatus[] = ["attended", "missed"];
 const whenOf = (status: AttendanceStatus): When => (PAST_STATUSES.includes(status) ? "past" : "future");
 
-const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = [
-  { value: "attending",  label: "Attending",  active: "border-yellow-600  bg-yellow-950  text-yellow-400"  },
-  { value: "interested", label: "Interested", active: "border-purple-700  bg-purple-950  text-purple-400"  },
-  { value: "attended",   label: "Attended",   active: "border-primary-700    bg-primary-950    text-primary"  },
-  { value: "missed",     label: "Missed",     active: "border-red-700     bg-red-950     text-red-400"      },
-];
+const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = (["attending", "interested", "attended", "missed"] as const)
+  .map((value) => ({ value, label: STATUS[value].label, active: STATUS[value].chip }));
 
 interface ArtistRow {
   name: string;
@@ -892,8 +888,8 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
 
           {/* Possible duplicates */}
           {similar && (
-            <div className="space-y-3 rounded-xl border border-yellow-700 bg-yellow-950/30 p-4">
-              <p className="text-15 font-semibold text-yellow-300">Already in your log?</p>
+            <div className="space-y-3 rounded-xl border border-highlight-700 bg-highlight-950 p-4">
+              <p className="text-15 font-semibold text-highlight">Already in your log?</p>
               {similar.map((w) => (
                 <div key={String(w.field)} className="flex items-center justify-between gap-3">
                   <p className="min-w-0 text-sm text-muted-foreground">

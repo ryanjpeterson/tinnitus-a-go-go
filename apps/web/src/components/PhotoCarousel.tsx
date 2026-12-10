@@ -111,7 +111,7 @@ export function PhotoCarousel({ items, initialIndex = 0, onClose }: PhotoCarouse
       role="dialog"
       aria-modal="true"
       aria-label="Photos"
-      className="fixed inset-0 z-200 flex h-dvh select-none flex-col overscroll-none bg-black pb-(--safe-bottom) pt-(--safe-top)"
+      className="fixed inset-0 z-200 flex h-dvh select-none flex-col overscroll-none bg-background pb-(--safe-bottom) pt-(--safe-top)"
       style={{ backgroundColor: `rgba(0,0,0,${fade})` }}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
@@ -120,11 +120,11 @@ export function PhotoCarousel({ items, initialIndex = 0, onClose }: PhotoCarouse
     >
       {/* Header bar: counter left, close right — clear of the notch / status bar */}
       <div className="flex shrink-0 items-center justify-between px-3 py-2" style={{ opacity: fade }}>
-        <span className="pl-1 text-sm font-medium text-white/60">
+        <span className="pl-1 text-sm font-medium text-muted-foreground">
           {items.length > 1 ? `${activeIndex + 1} / ${items.length}` : ""}
         </span>
         <button
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white active:scale-95"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-card text-foreground active:scale-95"
           onClick={onClose}
           aria-label="Close"
         >
@@ -183,7 +183,7 @@ export function PhotoCarousel({ items, initialIndex = 0, onClose }: PhotoCarouse
                   />
                 )}
                 {item.caption && (
-                  <div className="max-w-md text-center text-xs text-white/60">
+                  <div className="max-w-md text-center text-xs text-muted-foreground">
                     {item.caption}
                   </div>
                 )}

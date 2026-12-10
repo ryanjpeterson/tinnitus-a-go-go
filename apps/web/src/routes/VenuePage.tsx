@@ -211,7 +211,7 @@ function AliasesSection({
               {isAdmin && (deletingId === a.id ? (
                 <div className="flex gap-1 shrink-0">
                   <button onClick={() => deleteMutation.mutate(a.id)} disabled={deleteMutation.isPending}
-                    className="text-xs px-2 py-0.5 rounded bg-highlight text-white hover:opacity-90 disabled:opacity-50">
+                    className="text-xs px-2 py-0.5 rounded bg-highlight text-highlight-foreground hover:opacity-90 disabled:opacity-50">
                     {deleteMutation.isPending ? "…" : "Remove"}
                   </button>
                   <Button variant="secondary" size="sm" onClick={() => setDeletingId(null)}

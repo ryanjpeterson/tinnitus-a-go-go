@@ -25,7 +25,7 @@ export function ArtistsPage() {
 
   return (
     <div>
-      <PageHeader title="Artists" count={total} />
+      <PageHeader pattern="waves" tone="highlight" title="Artists" count={total} />
       <div className="mb-5">
         <SearchField value={inputQ} onChange={onSearch} placeholder="Search artists" />
       </div>

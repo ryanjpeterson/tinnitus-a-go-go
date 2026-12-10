@@ -165,7 +165,7 @@ function Check({ check }: { check: HealthCheck }) {
           <p className="text-15 font-semibold">{check.title}</p>
           <p className="meta">{check.description}</p>
         </div>
-        <span className={`mt-0.5 shrink-0 rounded-md px-2.5 py-0.5 text-sm font-semibold ${n > 0 ? "bg-yellow-950 text-yellow-300" : "bg-primary-950 text-primary"}`}>
+        <span className={`mt-0.5 shrink-0 rounded-md px-2.5 py-0.5 text-sm font-semibold ${n > 0 ? "bg-highlight-950 text-highlight" : "bg-primary-950 text-primary"}`}>
           {n > 0 ? n : "✓"}
         </span>
       </div>
@@ -412,7 +412,7 @@ export function DataCleanupPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Admin" title="Data cleanup" />
+      <PageHeader pattern="hexagons" tone="highlight" eyebrow="Admin" title="Data cleanup" />
       <Tabs value={view} options={VIEWS}
         onChange={(v) => setParams(v === "duplicates" ? {} : { tab: v }, { replace: true })} />
       {view === "duplicates" ? <Duplicates /> : view === "festivals" ? <FestivalSuggestions /> : view === "health" ? <Health /> : <History />}

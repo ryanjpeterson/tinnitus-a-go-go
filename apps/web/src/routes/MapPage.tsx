@@ -344,7 +344,7 @@ export function MapPage() {
   if (!API_KEY) {
     return (
       <div>
-        <PageHeader title="Map" />
+        <PageHeader pattern="grid" tone="support" title="Map" />
         <div className="rounded-xl border border-border bg-card p-8 text-center">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" className="mx-auto mb-4 text-highlight">
             <path
@@ -369,7 +369,7 @@ export function MapPage() {
   if (venues.length === 0) {
     return (
       <div>
-        <PageHeader title="Map" />
+        <PageHeader pattern="grid" tone="support" title="Map" />
         <EmptyState title="No venues with a location yet." body="Add coordinates to a venue to see it on the map." />
       </div>
     );

@@ -24,8 +24,8 @@ function buildServices(isDev: boolean): ServiceEntry[] {
       name:  "API",
       url:   "/api/health",
       desc:  "Fastify · health check",
-      color: "text-emerald-400",
-      dot:   "bg-emerald-400",
+      color: "text-primary",
+      dot:   "bg-primary",
     },
   ];
 
@@ -82,8 +82,8 @@ export function ServicesPanel() {
         <div className="eyebrow">
           {isDev ? "Dev services" : "Services"}
         </div>
-        <div className={`ml-auto flex items-center gap-1.5 text-xs  ${apiUp ? "text-emerald-400" : apiChecking ? "text-subtle-foreground" : "text-highlight"}`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${apiUp ? "bg-emerald-400" : apiChecking ? "bg-subtle-foreground animate-pulse" : "bg-highlight"}`} />
+        <div className={`ml-auto flex items-center gap-1.5 text-xs  ${apiUp ? "text-primary" : apiChecking ? "text-subtle-foreground" : "text-highlight"}`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${apiUp ? "bg-primary" : apiChecking ? "bg-subtle-foreground animate-pulse" : "bg-highlight"}`} />
           {apiUp ? "API up" : apiChecking ? "checking…" : "API down"}
         </div>
       </div>

@@ -19,7 +19,7 @@ export function TicketsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Your collection" title="Ticket stubs" count={tickets.length} />
+      <PageHeader pattern="panels" tone="highlight" eyebrow="Your collection" title="Ticket stubs" count={tickets.length} />
       {tickets.length === 0 ? (
         <EmptyState title="No ticket stubs yet."
           body="On a show's photos, tap 🎟 on a picture of your ticket to add it here." />

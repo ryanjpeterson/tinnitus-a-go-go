@@ -7,16 +7,17 @@
  */
 
 import { useMemo } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api, type YearReviewResponse } from "@/lib/api";
 import {
-  Banner, Chevron, EmptyState, LinkCard, Loading, RankedList, Section, SelectField, StatGrid, StatTile, type RankedItem,
+  Banner, Chevron, EmptyState, LinkCard, Loading, RankedList, Section, StatGrid, StatTile, type RankedItem,
   ShareButton,
 } from "@/components/ui/kit";
 import { MiniVBars } from "./StatsPage";
 import { dayLabel, showTitle } from "@/lib/showTitle";
 import { plural } from "@/lib/format";
+import { JumpMenu, type JumpItem } from "@/components/ui/overlays";
 
 const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MONTH_LONG  = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -55,35 +56,16 @@ export function YearReviewIndex() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Year picker — a select on phones (no sideways scrolling), wrapped pills on desktop
+// Year picker — every year one tap away (N7)
 // ─────────────────────────────────────────────────────────────────────────────
 
 function YearPicker({ years, current }: { years: YearReviewResponse["years"]; current: number }) {
-  const navigate = useNavigate();
   const ordered = useMemo(() => [...years].sort((a, b) => b.year - a.year), [years]);
-  const options = ordered.map((y) => ({ value: String(y.year), label: `${y.year} · ${y.count} show${y.count === 1 ? "" : "s"}` }));
-  // A year with no shows (typed into the URL) still needs an option to display.
-  if (!ordered.some((y) => y.year === current)) options.unshift({ value: String(current), label: String(current) });
-
-  return (
-    <>
-      <SelectField label="Year" className="sm:hidden" value={String(current)} options={options}
-        onChange={(v) => navigate(`/year/${v}`)} />
-      <div className="hidden flex-wrap gap-2 sm:flex">
-        {[...ordered].reverse().map((y) => {
-          const active = y.year === current;
-          return (
-            <Link key={y.year} to={`/year/${y.year}`} title={`${y.count} show${y.count === 1 ? "" : "s"}`}
-              className={`h-9 rounded-full border px-3.5 text-sm font-semibold leading-9 transition-colors ${
-                active ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-subtle-foreground hover:text-foreground"
-              }`}>
-              {y.year}
-            </Link>
-          );
-        })}
-      </div>
-    </>
-  );
+  const items: JumpItem[] = ordered.map((y) => ({
+    label: String(y.year), to: `/year/${y.year}`, current: y.year === current,
+    hint: `${y.count} show${y.count === 1 ? "" : "s"}`,
+  }));
+  return <JumpMenu label="Year" value={String(current)} items={items} />;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -142,14 +124,14 @@ function FlyerWall({ shows }: { shows: YearReviewResponse["shows"] }) {
           {t.flyerUrl ? (
             <img src={t.flyerUrl} alt={t.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <div className={`absolute inset-0 flex items-center justify-center p-2 pb-6 text-center ${t.festival ? "bg-yellow-950/60" : "bg-primary-950/40"}`}>
+            <div className={`absolute inset-0 flex items-center justify-center p-2 pb-6 text-center ${t.festival ? "bg-highlight-950" : "bg-primary-950/40"}`}>
               <span className="line-clamp-4 wrap-break-word font-display text-sm leading-tight text-muted-foreground">{t.name}</span>
             </div>
           )}
-          <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-2 pb-1.5 pt-5">
-            <p className="truncate text-11 font-semibold leading-tight text-white/90">
+          <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-background to-transparent px-2 pb-1.5 pt-5">
+            <p className="truncate text-11 font-semibold leading-tight text-muted-foreground">
               {fmtMonthDay(t.date)}
-              {t.festival && <span className="text-yellow-300"> · {t.days > 1 ? `${t.days} days` : "festival"}</span>}
+              {t.festival && <span className="text-highlight"> · {t.days > 1 ? `${t.days} days` : "festival"}</span>}
             </p>
           </div>
         </Link>
@@ -369,13 +351,13 @@ export function YearReviewPage() {
               <Link
                 key={f.seriesId}
                 to={`/festivals/${f.slug}`}
-                className="group flex min-h-[64px] items-center justify-between gap-3 rounded-xl border border-border bg-muted p-3.5 transition-colors hover:border-yellow-500/60"
+                className="group flex min-h-[64px] items-center justify-between gap-3 rounded-xl border border-border bg-muted p-3.5 transition-colors hover:border-highlight-700"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-15 font-semibold transition-colors group-hover:text-yellow-400">{f.name}</p>
+                  <p className="truncate text-15 font-semibold transition-colors group-hover:text-highlight">{f.name}</p>
                   <p className="text-sm text-subtle-foreground">{fmtMonthDay(f.startDate)}</p>
                 </div>
-                <span className="shrink-0 text-sm font-semibold text-yellow-400">{plural(f.days, "day")}</span>
+                <span className="shrink-0 text-sm font-semibold text-highlight">{plural(f.days, "day")}</span>
               </Link>
             ))}
           </div>
@@ -426,7 +408,7 @@ export function YearReviewPage() {
 }
 
 function YearArrow({ to, dir }: { to: number | undefined; dir: "left" | "right" }) {
-  const cls = "flex h-10 w-10 items-center justify-center rounded-full border bg-black/35 transition-colors";
+  const cls = "flex h-10 w-10 items-center justify-center rounded-full border bg-background transition-colors";
   if (to == null) return <span className={`${cls} border-border text-subtle-foreground opacity-30`}><Chevron dir={dir} /></span>;
   return (
     <Link to={`/year/${to}`} aria-label={String(to)} title={String(to)}

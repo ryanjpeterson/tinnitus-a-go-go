@@ -101,7 +101,7 @@ export function UploadIndicator() {
         className="relative flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card transition-transform active:scale-95"
       >
         <svg width="56" height="56" viewBox="0 0 56 56" className="absolute inset-0 -rotate-90">
-          <circle cx="28" cy="28" r={R} fill="none" stroke="currentColor" strokeWidth="4" className="text-white/10" />
+          <circle cx="28" cy="28" r={R} fill="none" stroke="currentColor" strokeWidth="4" className="text-muted" />
           {/* Overall progress */}
           <circle cx="28" cy="28" r={R} fill="none" strokeWidth="4" strokeLinecap="round"
             className={failed.length > 0 && active.length === 0 ? "stroke-highlight" : "stroke-primary"}

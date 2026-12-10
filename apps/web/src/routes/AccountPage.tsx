@@ -48,7 +48,7 @@ export function AccountPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <PageHeader eyebrow={`@${user?.username ?? ""}`} title="Account" />
+      <PageHeader pattern="geometry" tone="support" eyebrow={`@${user?.username ?? ""}`} title="Account" />
 
       {/* Profile info — read-only */}
       <div className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">

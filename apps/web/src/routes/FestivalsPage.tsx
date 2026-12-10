@@ -81,7 +81,7 @@ export function FestivalsPage() {
     <div>
       {addOpen && <AddFestivalModal onClose={() => setAddOpen(false)} />}
 
-      <PageHeader
+      <PageHeader pattern="confetti" tone="support"
         title="Festivals"
         count={total}
         actions={canAddNew && (

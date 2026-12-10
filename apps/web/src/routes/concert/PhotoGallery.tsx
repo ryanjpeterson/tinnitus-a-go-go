@@ -476,7 +476,7 @@ export function PhotoGallery({
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-subtle-foreground text-2xl">▶</div>
                       )}
-                      <div className="absolute bottom-1 right-1 bg-black/60 rounded text-white text-xs px-1">▶</div>
+                      <div className="absolute bottom-1 right-1 bg-background rounded text-foreground text-xs px-1">▶</div>
                     </>
                   ) : (
                     <img
@@ -499,7 +499,7 @@ export function PhotoGallery({
 
                 {/* Tagging: artist tag badges at bottom */}
                 {tagging && currentPhotoTags.length > 0 && (
-                  <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-0.5 p-1 bg-black/60 rounded-b pointer-events-auto">
+                  <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-0.5 p-1 bg-background rounded-b pointer-events-auto">
                     {currentPhotoTags.map((artistId) => {
                       const artist = concertArtists.find((a) => a.id === artistId);
                       if (!artist) return null;
@@ -508,7 +508,7 @@ export function PhotoGallery({
                           key={artistId}
                           onClick={(e) => { e.stopPropagation(); void handleRemoveTagFromPhoto(p.id, artistId); }}
                           title={`Remove ${artist.name} tag`}
-                          className="text-xs bg-primary/80 text-primary-foreground rounded px-0.5 leading-4 hover:bg-highlight/80 hover:text-white transition-colors"
+                          className="text-xs bg-primary text-primary-foreground rounded px-0.5 leading-4 hover:bg-highlight hover:text-highlight-foreground transition-colors"
                         >
                           {initials(artist.name)}
                         </button>
@@ -519,13 +519,13 @@ export function PhotoGallery({
 
                 {/* Confirm-delete overlay */}
                 {!tagging && confirmDeleteId === p.id && (
-                  <div className="absolute inset-0 rounded bg-black/75 flex flex-col items-center justify-center gap-1.5 z-10">
-                    <span className="text-xs text-white">Delete?</span>
+                  <div className="absolute inset-0 rounded bg-background flex flex-col items-center justify-center gap-1.5 z-10">
+                    <span className="text-xs text-foreground">Delete?</span>
                     <div className="flex gap-1">
                       <button
                         onClick={() => void handleDelete(p.id)}
                         disabled={deleting}
-                        className="text-xs px-2 py-0.5 rounded bg-highlight text-white hover:opacity-90 disabled:opacity-50"
+                        className="text-xs px-2 py-0.5 rounded bg-highlight text-highlight-foreground hover:opacity-90 disabled:opacity-50"
                       >
                         {deleting ? "…" : "Yes"}
                       </button>
@@ -548,7 +548,7 @@ export function PhotoGallery({
                       "absolute bottom-1 left-1 z-10 flex h-7 items-center rounded-control px-1.5 text-sm transition-opacity",
                       p.kind === "ticket"
                         ? "bg-primary text-primary-foreground opacity-100"
-                        : "bg-black/60 text-white opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-70",
+                        : "bg-background text-foreground opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-70",
                     )}
                     title={p.kind === "ticket" ? (isAdmin ? "Ticket stub — tap to make it a photo" : "Ticket stub") : "Mark as ticket stub"}
                     aria-label={p.kind === "ticket" ? "Ticket stub" : "Mark as ticket stub"}
@@ -561,7 +561,7 @@ export function PhotoGallery({
                 {isAdmin && !reordering && !tagging && confirmDeleteId !== p.id && !p.processing && (
                   <button
                     onClick={() => setConfirmDeleteId(p.id)}
-                    className="absolute top-1 right-1 w-6 h-6 rounded bg-black/60 text-white text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-70 transition-opacity hover:bg-highlight z-10"
+                    className="absolute top-1 right-1 w-6 h-6 rounded bg-background text-foreground text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-70 transition-opacity hover:bg-highlight z-10"
                     title="Delete photo"
                   >
                     ✕
@@ -570,14 +570,14 @@ export function PhotoGallery({
 
                 {/* Reorder controls */}
                 {reordering && (
-                  <div className="absolute inset-x-0 bottom-0 flex justify-between items-center px-1 py-0.5 bg-black/60 rounded-b">
+                  <div className="absolute inset-x-0 bottom-0 flex justify-between items-center px-1 py-0.5 bg-background rounded-b">
                     <button
                       onClick={() => movePhoto(p.id, -1)}
                       disabled={idx === 0}
                       className="w-5 h-5 link-action"
                       title="Move left"
                     >←</button>
-                    <span className="text-white text-xs opacity-50">{idx + 1}</span>
+                    <span className="text-foreground text-xs opacity-50">{idx + 1}</span>
                     <button
                       onClick={() => movePhoto(p.id, 1)}
                       disabled={idx === displayPhotos.length - 1}

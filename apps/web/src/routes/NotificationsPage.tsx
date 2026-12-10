@@ -74,7 +74,7 @@ export function NotificationsPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <PageHeader eyebrow="Settings" title="Notifications" />
+      <PageHeader pattern="geometry" tone="support" eyebrow="Settings" title="Notifications" />
       <p className="meta -mt-3">
         A nudge before each show you're going to, and a weekly recap: anniversaries this week and what's coming up. By ntfy push, email, or both.
       </p>

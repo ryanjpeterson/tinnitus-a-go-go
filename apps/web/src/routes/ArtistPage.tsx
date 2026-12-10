@@ -172,7 +172,7 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
                 <button
                   type="button"
                   onClick={() => void handleDeleteImage()}
-                  className="absolute top-1 right-1 w-5 h-5 rounded bg-black/60 text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                  className="absolute top-1 right-1 w-5 h-5 rounded bg-background text-foreground text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                   title="Remove image"
                 >×</button>
               </>
@@ -186,8 +186,8 @@ function ArtistEditForm({ artist, onCancel, onSaved }: ArtistEditFormProps) {
               </div>
             )}
             {(imageMutation.isPending || imageUrlImporting) && (
-              <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                <span className="text-xs text-white animate-pulse">
+              <div className="absolute inset-0 bg-background flex items-center justify-center">
+                <span className="text-xs text-foreground animate-pulse">
                   {imageUrlImporting ? "…" : "…"}
                 </span>
               </div>
@@ -421,7 +421,7 @@ export function ArtistPage() {
             </p>
           )}
           {stats.upcomingShow && (
-            <p className="text-yellow-400">
+            <p className="text-highlight">
               Next: {stats.upcomingShow.eventSeries?.name ?? stats.upcomingShow.venue?.name ?? "TBD"} · {fmtDate(stats.upcomingShow.date)}
             </p>
           )}

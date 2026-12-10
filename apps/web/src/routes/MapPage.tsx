@@ -14,6 +14,7 @@ import { mapStyles, markerIcon } from "@/lib/theme";
 import { useBrand } from "@/lib/useBrand";
 import { useUrlState } from "@/lib/useUrlState";
 import { Chevron, EmptyState, Loading, PageHeader, SearchField, VenueViewSwitch } from "@/components/ui/kit";
+import { Button } from "@/components/ui/button";
 
 const API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) ?? "";
 
@@ -33,30 +34,30 @@ function VenuePopup({ venue, here, onSelect, onClose }: {
 }) {
   return (
     <div className="absolute bottom-[calc(6rem+var(--safe-bottom))] left-4 right-4 z-10 sm:bottom-4 sm:left-auto sm:right-4 sm:w-80">
-      <div className="card p-4 shadow-2xl shadow-black/60">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <Link
               to={`/venues/${venue.slug}`}
-              className="font-display text-xl hover:text-accent transition-colors block truncate"
+              className="font-display text-xl hover:text-primary transition-colors block truncate"
             >
               {venue.name}
             </Link>
             {(venue.city || venue.region) && (
-              <p className="text-sm text-text-muted mt-0.5">
+              <p className="text-sm text-muted-foreground mt-0.5">
                 {[venue.city, venue.region].filter(Boolean).join(", ")}
               </p>
             )}
-            <p className="text-sm text-text-subtle mt-1">
+            <p className="text-sm text-subtle-foreground mt-1">
               {venue.showCount} {venue.showCount === 1 ? "show" : "shows"}
             </p>
             {here.length > 1 && (
-              <p className="mt-2 text-sm text-text-muted">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Also here:{" "}
                 {here.filter((v) => v.id !== venue.id).map((v, i) => (
                   <span key={v.id}>
                     {i > 0 && ", "}
-                    <button onClick={() => onSelect(v)} className="font-semibold text-text-base underline-offset-2 hover:text-accent hover:underline">{v.name}</button>
+                    <button onClick={() => onSelect(v)} className="font-semibold text-foreground underline-offset-2 hover:text-primary hover:underline">{v.name}</button>
                   </span>
                 ))}
               </p>
@@ -64,7 +65,7 @@ function VenuePopup({ venue, here, onSelect, onClose }: {
           </div>
           <button
             onClick={onClose}
-            className="-mr-2 -mt-2 flex h-10 w-10 items-center justify-center rounded-full text-text-subtle transition-colors hover:text-text-base"
+            className="-mr-2 -mt-2 flex h-10 w-10 items-center justify-center rounded-full text-subtle-foreground transition-colors hover:text-foreground"
             aria-label="Close"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
@@ -72,12 +73,9 @@ function VenuePopup({ venue, here, onSelect, onClose }: {
             </svg>
           </button>
         </div>
-        <Link
-          to={`/venues/${venue.slug}`}
-          className="mt-3 h-11 btn btn-primary"
-        >
-          View venue
-        </Link>
+        <Button asChild className="mt-3">
+          <Link to={`/venues/${venue.slug}`}>View venue</Link>
+        </Button>
       </div>
     </div>
   );
@@ -217,21 +215,21 @@ function VenuePanel({ venues, selected, onCity, onVenue, onAll }: {
   if (!open) {
     return (
       <button onClick={() => setOpen(true)}
-        className="pointer-events-auto absolute left-4 top-4 flex h-11 items-center gap-2 rounded-control border border-border bg-bg/95 px-4 text-15 font-semibold shadow-xl backdrop-blur-md">
-        Venues <span className="text-text-subtle">{venues.length}</span>
+        className="pointer-events-auto absolute left-4 top-4 flex h-11 items-center gap-2 rounded-control border border-border bg-card px-4 text-15 font-semibold">
+        Venues <span className="text-subtle-foreground">{venues.length}</span>
       </button>
     );
   }
 
   return (
-    <div className="absolute inset-x-3 top-16 flex max-h-[60%] flex-col overflow-hidden rounded-2xl border border-white/10 bg-bg/90 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-6 sm:left-6 sm:top-6 sm:max-h-none sm:w-80">
+    <div className="absolute inset-x-3 top-16 flex max-h-[60%] flex-col overflow-hidden rounded-2xl border border-border bg-card sm:inset-x-auto sm:bottom-6 sm:left-6 sm:top-6 sm:max-h-none sm:w-80">
       <div className="space-y-3 border-b border-border p-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="font-display text-xl leading-none">Venues <span className="font-body text-sm font-medium text-text-subtle">{venues.length}</span></p>
+          <p className="font-display text-xl leading-none">Venues <span className="font-body text-sm font-medium text-subtle-foreground">{venues.length}</span></p>
           <div className="flex items-center gap-1">
             <button onClick={() => { onAll(); setOpenCity(null); }} className="link-action px-2">All</button>
             <button onClick={() => setOpen(false)} aria-label="Hide venues"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-text-muted hover:bg-surface-2">
+              className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted">
               <Chevron dir="down" className="rotate-180" />
             </button>
           </div>
@@ -239,33 +237,33 @@ function VenuePanel({ venues, selected, onCity, onVenue, onAll }: {
         <SearchField value={q} onChange={setQ} placeholder="Search venues or cities" />
       </div>
       <div className="flex-1 overflow-y-auto overscroll-contain">
-        {groups.length === 0 && <p className="p-4 text-sm text-text-subtle">No venues match.</p>}
+        {groups.length === 0 && <p className="p-4 text-sm text-subtle-foreground">No venues match.</p>}
         {groups.map((g) => {
           const expanded = query.length > 0 || openCity === g.key;
           return (
             <div key={g.key} className="border-b border-border last:border-b-0">
               <button
                 onClick={() => { setOpenCity(expanded && !query ? null : g.key); onCity(g); }}
-                className="flex min-h-[52px] w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-surface-2/70"
+                className="flex min-h-[52px] w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-accent"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-15 font-semibold">{g.label}</span>
-                  <span className="block text-xs text-text-subtle">
+                  <span className="block text-xs text-subtle-foreground">
                     {g.venues.length} venue{g.venues.length === 1 ? "" : "s"} · {g.shows} show{g.shows === 1 ? "" : "s"}
                   </span>
                 </span>
-                <Chevron dir={expanded ? "down" : "right"} className="text-text-subtle" />
+                <Chevron dir={expanded ? "down" : "right"} className="text-subtle-foreground" />
               </button>
               {expanded && (
                 <div className="pb-1">
                   {g.venues.map((v) => (
                     <button key={v.id} onClick={() => onVenue(v)}
-                      className={`flex min-h-[44px] w-full items-center justify-between gap-3 py-2 pl-6 pr-3 text-left transition-colors hover:bg-surface-2/70 ${selected?.id === v.id ? "bg-highlight-950/30" : ""}`}>
+                      className={`flex min-h-[44px] w-full items-center justify-between gap-3 py-2 pl-6 pr-3 text-left transition-colors hover:bg-accent ${selected?.id === v.id ? "bg-highlight-950" : ""}`}>
                       <span className="flex min-w-0 items-center gap-2">
                         <span className={`h-2 w-2 shrink-0 rounded-full ${selected?.id === v.id ? "bg-highlight" : "bg-highlight/50"}`} />
                         <span className="truncate text-sm">{v.name}</span>
                       </span>
-                      <span className="shrink-0 text-xs text-text-subtle">{v.showCount}</span>
+                      <span className="shrink-0 text-xs text-subtle-foreground">{v.showCount}</span>
                     </button>
                   ))}
                 </div>
@@ -346,8 +344,8 @@ export function MapPage() {
   if (!API_KEY) {
     return (
       <div>
-        <PageHeader title="Map" />
-        <div className="card p-8 text-center">
+        <PageHeader pattern="grid" tone="support" title="Map" />
+        <div className="rounded-xl border border-border bg-card p-8 text-center">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" className="mx-auto mb-4 text-highlight">
             <path
               d="M12 2C8.134 2 5 5.134 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7z"
@@ -355,11 +353,11 @@ export function MapPage() {
             />
             <circle cx="12" cy="9" r="2.5" fill="white" />
           </svg>
-          <p className="text-text-muted text-sm mb-2">
+          <p className="text-muted-foreground text-sm mb-2">
             Map requires Google Maps API key
           </p>
-          <p className="text-text-subtle text-sm">
-            Set <code className="bg-surface-2 px-1 rounded">VITE_GOOGLE_MAPS_API_KEY</code> in your environment
+          <p className="text-subtle-foreground text-sm">
+            Set <code className="bg-muted px-1 rounded">VITE_GOOGLE_MAPS_API_KEY</code> in your environment
           </p>
         </div>
       </div>
@@ -371,7 +369,7 @@ export function MapPage() {
   if (venues.length === 0) {
     return (
       <div>
-        <PageHeader title="Map" />
+        <PageHeader pattern="grid" tone="support" title="Map" />
         <EmptyState title="No venues with a location yet." body="Add coordinates to a venue to see it on the map." />
       </div>
     );

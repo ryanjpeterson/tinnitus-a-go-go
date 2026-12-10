@@ -13,6 +13,7 @@
 
 - **2026-05-27, ddda3e9:** first commit.
 - **2026-10-23:** jimbo.ui split out of this app.
+- **2026-12-10:** jimbo.ui 0.14.4 → 0.18.3: React 19 and shadcn/ui primitives, flat surfaces, a hero on every page.
 - **2026-11-03, v2026.11.0:** first tagged release.
 - **2026-11-04, 1043208:** iOS app.
 

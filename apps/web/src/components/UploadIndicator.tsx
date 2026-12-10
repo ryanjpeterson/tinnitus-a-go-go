@@ -10,6 +10,7 @@ import { clsx } from "clsx";
 import {
   cancelUploads, clearFinished, isActive, pauseUploads, resumeUploads, retryFailed, useUploads, type UploadJob,
 } from "@/lib/uploads";
+import { Button } from "@/components/ui/button";
 
 const R = 24;
 const C = 2 * Math.PI * R;
@@ -50,14 +51,14 @@ export function UploadIndicator() {
   return (
     <div className="fixed right-4 z-45 flex flex-col items-end gap-2 bottom-(--above-dock) sm:right-6">
       {open && (
-        <div className="w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-surface/95 shadow-2xl shadow-black/60 backdrop-blur-xl">
+        <div className="w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-card">
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <p className="text-sm font-semibold">
               {active.length > 0
                 ? `${paused ? "Paused" : "Uploading"} · ${active.length} left`
                 : failed.length > 0 ? `${failed.length} failed` : "All uploaded"}
             </p>
-            <button onClick={() => setOpen(false)} aria-label="Hide uploads" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-full text-text-muted hover:bg-surface-2">
+            <button onClick={() => setOpen(false)} aria-label="Hide uploads" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 9l6 6 6-6" /></svg>
             </button>
           </div>
@@ -66,15 +67,15 @@ export function UploadIndicator() {
               <li key={j.id} className="flex items-center gap-3 px-4 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{j.file.name}</p>
-                  <Link to={`/shows/${j.concertId}`} onClick={() => setOpen(false)} className="block truncate text-xs text-text-subtle hover:text-accent">{j.label}</Link>
+                  <Link to={`/shows/${j.concertId}`} onClick={() => setOpen(false)} className="block truncate text-xs text-subtle-foreground hover:text-primary">{j.label}</Link>
                   {j.status === "uploading" && (
-                    <div className="mt-1 h-1 overflow-hidden rounded-full bg-surface-2">
-                      <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${j.progress}%` }} />
+                    <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${j.progress}%` }} />
                     </div>
                   )}
                 </div>
                 <span className={clsx("shrink-0 text-xs font-semibold",
-                  j.status === "failed" ? "text-highlight" : j.status === "done" ? "text-accent" : "text-text-muted")}>
+                  j.status === "failed" ? "text-highlight" : j.status === "done" ? "text-primary" : "text-muted-foreground")}>
                   {statusText(j, paused)}
                 </span>
               </li>
@@ -82,14 +83,14 @@ export function UploadIndicator() {
           </ul>
           <div className="flex flex-wrap gap-2 border-t border-border p-3">
             {active.length > 0 && (paused
-              ? <button onClick={resumeUploads} className="btn btn-sm btn-primary">Resume</button>
-              : <button onClick={pauseUploads} className="btn btn-sm btn-secondary">Pause</button>)}
-            {failed.length > 0 && <button onClick={retryFailed} className="btn btn-sm btn-secondary">Retry failed</button>}
+              ? <Button size="sm" onClick={resumeUploads}>Resume</Button>
+              : <Button variant="secondary" size="sm" onClick={pauseUploads}>Pause</Button>)}
+            {failed.length > 0 && <Button variant="secondary" size="sm" onClick={retryFailed}>Retry failed</Button>}
             {active.length > 0 && (
-              <button onClick={() => { if (window.confirm(`Cancel ${active.length} upload${active.length === 1 ? "" : "s"}?`)) cancelUploads(); }}
-                className="btn btn-sm btn-ghost">Cancel</button>
+              <Button variant="ghost" size="sm" onClick={() => { if (window.confirm(`Cancel ${active.length} upload${active.length === 1 ? "" : "s"}?`)) cancelUploads(); }}
+>Cancel</Button>
             )}
-            {active.length === 0 && <button onClick={() => { clearFinished(); if (failed.length === 0) setOpen(false); }} className="btn btn-sm btn-ghost">Clear</button>}
+            {active.length === 0 && <Button variant="ghost" size="sm" onClick={() => { clearFinished(); if (failed.length === 0) setOpen(false); }}>Clear</Button>}
           </div>
         </div>
       )}
@@ -97,20 +98,20 @@ export function UploadIndicator() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={`Uploads: ${active.length} left${paused ? ", paused" : ""}`}
-        className="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-surface/90 shadow-xl shadow-black/50 backdrop-blur-xl transition-transform active:scale-95"
+        className="relative flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card transition-transform active:scale-95"
       >
         <svg width="56" height="56" viewBox="0 0 56 56" className="absolute inset-0 -rotate-90">
-          <circle cx="28" cy="28" r={R} fill="none" stroke="currentColor" strokeWidth="4" className="text-white/10" />
+          <circle cx="28" cy="28" r={R} fill="none" stroke="currentColor" strokeWidth="4" className="text-muted" />
           {/* Overall progress */}
           <circle cx="28" cy="28" r={R} fill="none" strokeWidth="4" strokeLinecap="round"
-            className={failed.length > 0 && active.length === 0 ? "stroke-highlight" : "stroke-accent"}
+            className={failed.length > 0 && active.length === 0 ? "stroke-highlight" : "stroke-primary"}
             strokeDasharray={C} strokeDashoffset={C * (1 - overall)} style={{ transition: "stroke-dashoffset 300ms ease" }} />
         </svg>
         {/* The swirl while working */}
         {working && (
           <svg width="56" height="56" viewBox="0 0 56 56" className="absolute inset-0 animate-spin [animation-duration:1.2s]">
             <circle cx="28" cy="28" r={R - 7} fill="none" strokeWidth="2.5" strokeLinecap="round"
-              className="stroke-accent/70" strokeDasharray={`${(R - 7) * 2.2} ${(R - 7) * 6}`} />
+              className="stroke-primary/70" strokeDasharray={`${(R - 7) * 2.2} ${(R - 7) * 6}`} />
           </svg>
         )}
         <span className="relative text-13 font-bold tabular-nums">
@@ -120,7 +121,7 @@ export function UploadIndicator() {
               : active.length)
             : failed.length > 0
               ? <span className="text-highlight">!</span>
-              : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-accent" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
+              : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-primary" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
         </span>
       </button>
     </div>

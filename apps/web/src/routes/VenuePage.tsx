@@ -12,6 +12,8 @@ import { fmtDate, plural } from "@/lib/format";
 import { showSubtitle, showTitle } from "@/lib/showTitle";
 import { Button } from "@/components/ui/button";
 import { EmptyState, EventRow, Hero, List, Loading, RankedList, Section, StatTile } from "@/components/ui/kit";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Venue edit form
@@ -58,69 +60,69 @@ function VenueEditForm({ venue, onCancel, onSaved }: VenueEditFormProps) {
   });
 
   return (
-    <div className="rounded-lg border border-accent/30 bg-surface p-5 mb-6">
-      <h2 className="font-display text-sm text-accent tracking-widest mb-4">Edit Venue</h2>
+    <div className="rounded-lg border border-primary/30 bg-card p-5 mb-6">
+      <h2 className="font-display text-sm text-primary tracking-widest mb-4">Edit Venue</h2>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="block mb-1 label">Name</label>
-          <input value={name} onChange={(e) => setName(e.target.value)}
-            className="w-full field h-11" />
+          <Label className="mb-1">Name</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)}
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">City</label>
-          <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Toronto"
-            className="w-full field h-11" />
+          <Label className="mb-1">City</Label>
+          <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Toronto"
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">State / Province</label>
-          <input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="e.g. ON"
-            className="w-full field h-11" />
+          <Label className="mb-1">State / Province</Label>
+          <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="e.g. ON"
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">Country</label>
-          <input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="e.g. Canada"
-            className="w-full field h-11" />
+          <Label className="mb-1">Country</Label>
+          <Input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="e.g. Canada"
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">Capacity</label>
-          <input value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="e.g. 19800"
+          <Label className="mb-1">Capacity</Label>
+          <Input value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="e.g. 19800"
             type="number" min="1"
-            className="w-full field h-11" />
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">Latitude</label>
-          <input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="e.g. 43.6435"
+          <Label className="mb-1">Latitude</Label>
+          <Input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="e.g. 43.6435"
             type="number" step="any"
-            className="w-full field h-11" />
+            className="w-full" />
         </div>
 
         <div>
-          <label className="block mb-1 label">Longitude</label>
-          <input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="e.g. -79.3791"
+          <Label className="mb-1">Longitude</Label>
+          <Input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="e.g. -79.3791"
             type="number" step="any"
-            className="w-full field h-11" />
+            className="w-full" />
         </div>
       </div>
 
       <div className="flex items-center gap-2 mt-4">
         {saveError && <span className="text-sm text-highlight">{saveError}</span>}
         <div className="ml-auto flex gap-2">
-          <button type="button" onClick={onCancel} disabled={patchMutation.isPending}
-            className="btn btn-sm btn-secondary">
+          <Button variant="secondary" size="sm" type="button" onClick={onCancel} disabled={patchMutation.isPending}
+>
             Cancel
-          </button>
-          <button type="button"
+          </Button>
+          <Button size="sm" type="button"
             onClick={() => { setSaveError(null); patchMutation.mutate(); }}
             disabled={patchMutation.isPending || !name.trim()}
-            className="btn btn-sm btn-primary">
+>
             {patchMutation.isPending ? "Saving…" : "Save changes"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -174,7 +176,7 @@ function AliasesSection({
   });
 
   return (
-    <div className="card p-4 sm:p-5">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between mb-3">
         <h2 className="h-section">
           Also known as
@@ -188,7 +190,7 @@ function AliasesSection({
       </div>
 
       {aliases.length === 0 && !adding && (
-        <p className="text-sm text-text-subtle">No aliases recorded.</p>
+        <p className="text-sm text-subtle-foreground">No aliases recorded.</p>
       )}
 
       {aliases.length > 0 && (
@@ -196,26 +198,26 @@ function AliasesSection({
           {aliases.map((a) => (
             <li key={a.id} className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <span className="text-sm text-text-base">{a.name}</span>
+                <span className="text-sm text-foreground">{a.name}</span>
                 {(a.activeFrom || a.activeUntil) && (
-                  <span className="ml-2 text-sm text-text-subtle">
+                  <span className="ml-2 text-sm text-subtle-foreground">
                     {a.activeFrom ?? "?"} – {a.activeUntil ?? "present"}
                   </span>
                 )}
                 {a.notes && (
-                  <p className="text-sm text-text-subtle italic mt-0.5">{a.notes}</p>
+                  <p className="text-sm text-subtle-foreground italic mt-0.5">{a.notes}</p>
                 )}
               </div>
               {isAdmin && (deletingId === a.id ? (
                 <div className="flex gap-1 shrink-0">
                   <button onClick={() => deleteMutation.mutate(a.id)} disabled={deleteMutation.isPending}
-                    className="text-xs px-2 py-0.5 rounded bg-highlight text-white hover:opacity-90 disabled:opacity-50">
+                    className="text-xs px-2 py-0.5 rounded bg-highlight text-highlight-foreground hover:opacity-90 disabled:opacity-50">
                     {deleteMutation.isPending ? "…" : "Remove"}
                   </button>
-                  <button onClick={() => setDeletingId(null)}
-                    className="btn btn-sm btn-secondary">
+                  <Button variant="secondary" size="sm" onClick={() => setDeletingId(null)}
+>
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <button onClick={() => setDeletingId(a.id)}
@@ -231,42 +233,42 @@ function AliasesSection({
       {isAdmin && adding && (
         <div className="border-t border-border pt-3 mt-2 space-y-2">
           <div>
-            <label className="block mb-1 label">Alias name</label>
-            <input value={aliasName} onChange={(e) => setAliasName(e.target.value)}
+            <Label className="mb-1">Alias name</Label>
+            <Input value={aliasName} onChange={(e) => setAliasName(e.target.value)}
               placeholder="e.g. Air Canada Centre"
-              className="w-full field h-11" />
+              className="w-full" />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block mb-1 label">Used from</label>
-              <input value={aliasFrom} onChange={(e) => setAliasFrom(e.target.value)}
+              <Label className="mb-1">Used from</Label>
+              <Input value={aliasFrom} onChange={(e) => setAliasFrom(e.target.value)}
                 type="date"
-                className="w-full field h-11" />
+                className="w-full" />
             </div>
             <div>
-              <label className="block mb-1 label">Used until</label>
-              <input value={aliasUntil} onChange={(e) => setAliasUntil(e.target.value)}
+              <Label className="mb-1">Used until</Label>
+              <Input value={aliasUntil} onChange={(e) => setAliasUntil(e.target.value)}
                 type="date"
-                className="w-full field h-11" />
+                className="w-full" />
             </div>
           </div>
           <div>
-            <label className="block mb-1 label">Notes <span className="text-text-subtle">(optional)</span></label>
-            <input value={aliasNotes} onChange={(e) => setAliasNotes(e.target.value)}
+            <Label className="mb-1">Notes <span className="text-subtle-foreground">(optional)</span></Label>
+            <Input value={aliasNotes} onChange={(e) => setAliasNotes(e.target.value)}
               placeholder="e.g. former name before 2018 renovation"
-              className="w-full field h-11" />
+              className="w-full" />
           </div>
           {addError && <p className="text-sm text-highlight">{addError}</p>}
           <div className="flex gap-2 justify-end pt-1">
-            <button onClick={() => { setAdding(false); setAddError(null); }}
-              className="btn btn-sm btn-secondary">
+            <Button variant="secondary" size="sm" onClick={() => { setAdding(false); setAddError(null); }}
+>
               Cancel
-            </button>
-            <button onClick={() => { setAddError(null); addMutation.mutate(); }}
+            </Button>
+            <Button size="sm" onClick={() => { setAddError(null); addMutation.mutate(); }}
               disabled={addMutation.isPending || !aliasName.trim()}
-              className="btn btn-sm btn-primary">
+>
               {addMutation.isPending ? "Saving…" : "Add alias"}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -373,21 +375,21 @@ export function VenuePage() {
           actions={isAdmin && (
             <>
               <Button variant="secondary" onClick={() => setEditing(true)}>Edit venue</Button>
-              <label className={`inline-flex h-10 cursor-pointer items-center rounded-control border border-border bg-surface-2 px-4 text-sm font-semibold transition-colors hover:bg-surface ${busy ? "pointer-events-none opacity-50" : ""}`}>
+              <label className={`inline-flex h-10 cursor-pointer items-center rounded-control border border-border bg-muted px-4 text-sm font-semibold transition-colors hover:bg-card ${busy ? "pointer-events-none opacity-50" : ""}`}>
                 {uploadingPhoto ? "Uploading…" : venue.imageUrl ? "Replace photo" : "Upload photo"}
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
                   onChange={(e) => void handlePhotoUpload(e)} disabled={busy} />
               </label>
               <Button variant="ghost" disabled={busy} onClick={() => setShowPhotoUrlInput((v) => !v)}>Photo URL</Button>
               {venue.imageUrl && (
-                <Button variant="ghost" className="text-text-muted hover:text-highlight" disabled={busy} onClick={() => void handleDeletePhoto()}>
+                <Button variant="ghost" className="text-muted-foreground hover:text-highlight" disabled={busy} onClick={() => void handleDeletePhoto()}>
                   Remove photo
                 </Button>
               )}
             </>
           )}
         >
-          {place && <p className="font-semibold text-text-base">{place}</p>}
+          {place && <p className="font-semibold text-foreground">{place}</p>}
           <p>
             {plural(stats.total, "show")}
             {stats.firstVisit && <> · first visit {fmtDate(stats.firstVisit)}</>}
@@ -400,10 +402,10 @@ export function VenuePage() {
         <div className="space-y-2">
           {showPhotoUrlInput && (
             <div className="flex gap-2">
-              <input type="url" placeholder="Paste image URL" value={photoUrlInput}
+              <Input type="url" placeholder="Paste image URL" value={photoUrlInput}
                 onChange={(e) => setPhotoUrlInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void handlePhotoUrlImport()}
-                disabled={photoUrlImporting} className="field h-12 flex-1 sm:h-11" />
+                disabled={photoUrlImporting} className="flex-1" />
               <Button onClick={() => void handlePhotoUrlImport()} disabled={photoUrlImporting || !photoUrlInput.trim()} className="h-12 sm:h-11">
                 {photoUrlImporting ? "Importing…" : "Import"}
               </Button>
@@ -435,7 +437,7 @@ export function VenuePage() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="h-section px-0.5">Shows here<span className="ml-2 text-sm font-body font-medium text-text-subtle">{concerts.length}</span></h2>
+        <h2 className="h-section px-0.5">Shows here<span className="ml-2 text-sm font-body font-medium text-subtle-foreground">{concerts.length}</span></h2>
         {concerts.length === 0 ? (
           <EmptyState title="No shows logged." />
         ) : (
@@ -467,7 +469,7 @@ export function VenuePage() {
           <div className="flex items-end justify-between gap-3 px-0.5">
             <h2 className="h-section">Location</h2>
             <a href={`https://www.openstreetmap.org/?mlat=${venue.lat}&mlon=${venue.lng}#map=16/${venue.lat}/${venue.lng}`}
-              target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-text-muted hover:text-accent">
+              target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-muted-foreground hover:text-primary">
               Open map ↗
             </a>
           </div>

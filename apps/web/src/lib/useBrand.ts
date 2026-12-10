@@ -1,5 +1,5 @@
 /**
- * The brand theme from the server (colours, fonts, logo, favicon), applied to the
+ * The brand theme from the server (colours, favicon), applied to the
  * page as it changes. Starts from the copy cached in localStorage so there's
  * no flash of the default colours, and works offline from that copy.
  */
@@ -10,9 +10,9 @@ import { api } from "./api";
 import { applyFavicon, applyTheme, DEFAULT_THEME, fullTheme, ownColours, THEME_STORAGE_KEY, type FullTheme, type SavedTheme, type Theme } from "./theme";
 import { BRAND } from "./brand.config";
 
-// The app's API client provides getTheme(): { theme: { accent, highlight,
-// background, support, fonts } (null = default), logoUrl, faviconUrl } — see the
-// guide. Tinnitus adds logoUrl: its own logo can be replaced by an upload.
+// The app's API client provides getTheme(): { theme: the saved theme — accent,
+// background, and any of highlight, support, fonts, backdrop, motif… (null =
+// default), faviconUrl } — see the guide.
 // Highlight and support may be missing (left to inference, or saved before 0.5).
 const BRAND_CACHE_KEY = `${BRAND.storagePrefix}.brand`;
 

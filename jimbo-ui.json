@@ -1,7 +1,6 @@
 {
-  "version": "0.14.4",
-  "commit": "92bacca",
-  "note": "jimbo.ui 0.14.4 (92bacca).",
+  "version": "0.18.3",
+  "note": "jimbo.ui 0.18.3 (update in progress on feat/jimbo-ui-0.18.3).",
   "webRoot": "apps/web",
   "auth": "admin",
   "reference": {
@@ -79,7 +78,11 @@
       "key-value",
       "text-field",
       "command-palette",
-      "search-trigger"
+      "search-trigger",
+      "feature-carousel",
+      "timeline",
+      "jump-menu",
+      "avatar"
     ],
     "local": [
       {
@@ -87,24 +90,6 @@
         "path": "apps/web/src/components/Wordmark.tsx",
         "kind": "domain",
         "matches": "header-title"
-      },
-      {
-        "name": "Card, CardHeader, CardContent, CardFooter",
-        "path": "apps/web/src/components/ui/card.tsx",
-        "kind": "candidate",
-        "matches": "card"
-      },
-      {
-        "name": "Input",
-        "path": "apps/web/src/components/ui/input.tsx",
-        "kind": "candidate",
-        "matches": "field"
-      },
-      {
-        "name": "Label",
-        "path": "apps/web/src/components/ui/label.tsx",
-        "kind": "candidate",
-        "matches": "label"
       },
       {
         "name": "PhotoCarousel",
@@ -159,12 +144,6 @@
         "path": "apps/web/src/components/UploadIndicator.tsx",
         "kind": "candidate",
         "matches": "background-work"
-      },
-      {
-        "name": "OfflineBanner",
-        "path": "apps/web/src/routes/AppShell.tsx",
-        "kind": "candidate",
-        "matches": "offline-banner"
       },
       {
         "name": "YearBars, MiniVBars",
@@ -257,7 +236,7 @@
         "matches": null
       },
       {
-        "name": "Notification emails (wordmark, ticket, pill, stat tiles \u2014 email-safe HTML)",
+        "name": "Notification emails (wordmark, ticket, pill, stat tiles — email-safe HTML)",
         "path": "apps/worker/src/notify/templates.ts",
         "kind": "domain",
         "matches": null
@@ -277,7 +256,7 @@
       {
         "id": "view-switch",
         "path": "apps/web/src/components/ui/kit.tsx",
-        "why": "VenueViewSwitch: the Venues list \u21c4 map"
+        "why": "VenueViewSwitch: the Venues list ⇄ map"
       },
       {
         "id": "jimbo-config",
@@ -285,13 +264,6 @@
         "why": "Brand tab shows the TINNITUS / a-go-go logo and takes a logo upload"
       }
     ],
-    "pending": [
-      {
-        "name": "FeatureCarousel",
-        "path": "apps/web/src/components/jimbo-pending/FeatureCarousel.tsx",
-        "pr": "https://github.com/ryanjpeterson/jimbo-ui/pull/10",
-        "replaces": "feature-carousel"
-      }
-    ]
+    "pending": []
   }
 }

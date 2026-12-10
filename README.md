@@ -227,7 +227,7 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:3000/auth/me
 | Object store   | MinIO (S3-compatible, swappable for real S3)                         |
 | Auth           | Hand-rolled sessions + `@node-rs/argon2`                             |
 | Validation     | Zod (shared between API and web)                                     |
-| Frontend       | React 18 + Vite + Tailwind CSS 4 + TanStack Query                    |
+| Frontend       | React 19 + Vite + Tailwind CSS 4 + shadcn/ui (via jimbo-ui) + TanStack Query |
 | Routing        | React Router v6                                                      |
 | Home screen    | Web app manifest + iOS meta tags (no service worker)                 |
 | Photo viewer   | Swiper                                                               |
@@ -298,7 +298,7 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:3000/auth/me
 │   │       └── scripts/              set-password, import-csv (direct to DB), cache-setlists (backfill),
 │   │                                 requeue-stuck-photos, seed-dev
 │   │
-│   ├── web/                      Vite + React 18 + Tailwind, add to Home Screen
+│   ├── web/                      Vite + React 19 + Tailwind, add to Home Screen
 │   │   ├── nginx.conf            production web server (the Dockerfile's prod stage): SPA, /api and
 │   │   │                         /tagg-media proxies, large uploads, no-cache app shell
 │   │   ├── public/               favicon, logo, app icons + iPhone splash screens, manifest.webmanifest,

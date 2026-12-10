@@ -7,7 +7,7 @@
 
 import { useState, type ComponentProps } from "react";
 import type { AttendanceStatus } from "@tagg/shared";
-import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/button";
 import { Badge, EventRow as JimboEventRow, TONES, ViewSwitch, type RowStatus, type Tone } from "./jimbo-kit";
 
 export * from "./jimbo-kit";
@@ -60,7 +60,7 @@ export function VenueViewSwitch({ view, floating = false }: { view: "list" | "ma
 export function ShareButton({ card, className }: { card: () => import("@/lib/shareCard").ShareCard; className?: string }) {
   const [busy, setBusy] = useState(false);
   return (
-    <button
+    <Button size="sm" variant="secondary"
       disabled={busy}
       onClick={async () => {
         setBusy(true);
@@ -71,12 +71,12 @@ export function ShareButton({ card, className }: { card: () => import("@/lib/sha
           setBusy(false);
         }
       }}
-      className={cn("btn btn-sm btn-secondary h-10", className)}
+      className={className}
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
       </svg>
       {busy ? "Making image…" : "Share"}
-    </button>
+    </Button>
   );
 }

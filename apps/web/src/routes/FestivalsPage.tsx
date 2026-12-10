@@ -81,11 +81,11 @@ export function FestivalsPage() {
     <div>
       {addOpen && <AddFestivalModal onClose={() => setAddOpen(false)} />}
 
-      <PageHeader
+      <PageHeader pattern="confetti" tone="support"
         title="Festivals"
         count={total}
         actions={canAddNew && (
-          <Button size="md" onClick={() => setAddOpen(true)}>+ Add festival</Button>
+          <Button onClick={() => setAddOpen(true)}>+ Add festival</Button>
         )}
       />
 

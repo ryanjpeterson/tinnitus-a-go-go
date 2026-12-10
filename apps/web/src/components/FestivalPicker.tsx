@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Chevron, SearchField, Sheet } from "@/components/ui/kit";
+import { Input } from "@/components/ui/input";
 
 export function FestivalPicker({ concertIds, suggestedName, onClose, onDone }: {
   concertIds: string[];
@@ -60,36 +61,36 @@ export function FestivalPicker({ concertIds, suggestedName, onClose, onDone }: {
         <section className="space-y-2">
           <p className="eyebrow">New festival</p>
           <div className="flex gap-2">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Bluesfest 2026"
-              className="field h-12 min-w-0 flex-1 sm:h-11" />
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Bluesfest 2026"
+              className="min-w-0 flex-1" />
             <Button disabled={busy || !name.trim()} className="h-12 sm:h-11"
               onClick={() => void run(async () => (await api.groupIntoFestival(name.trim(), concertIds)).slug)}>
               Create
             </Button>
           </div>
-          <p className="text-xs text-text-subtle">Its dates and venue come from the shows. A festival with this name already? They join it.</p>
+          <p className="text-xs text-subtle-foreground">Its dates and venue come from the shows. A festival with this name already? They join it.</p>
         </section>
 
         <section className="space-y-2">
           <p className="eyebrow">Or an existing festival</p>
           <SearchField value={q} onChange={setQ} placeholder="Search festivals" />
-          <div className="card divide-etched overflow-hidden">
+          <div className="rounded-xl border border-border bg-card divide-etched overflow-hidden">
             {(festivals.data?.festivals ?? []).map((f) => (
               <button key={f.id} disabled={busy}
                 onClick={() => void run(async () => { await api.addShowsToFestival(f.slug, concertIds); return f.slug; })}
-                className="group flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2/70 disabled:opacity-60">
-                <div className="h-11 w-9 shrink-0 overflow-hidden rounded-md bg-surface-2">
+                className="group flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-accent disabled:opacity-60">
+                <div className="h-11 w-9 shrink-0 overflow-hidden rounded-md bg-muted">
                   {f.flyerUrl && <img src={f.flyerUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-15 font-semibold group-hover:text-accent">{f.name}</p>
-                  <p className="truncate text-sm text-text-muted">{[f.venue?.name, f.startDate?.slice(0, 4)].filter(Boolean).join(" · ")}</p>
+                  <p className="truncate text-15 font-semibold group-hover:text-primary">{f.name}</p>
+                  <p className="truncate text-sm text-muted-foreground">{[f.venue?.name, f.startDate?.slice(0, 4)].filter(Boolean).join(" · ")}</p>
                 </div>
-                <Chevron className="text-text-subtle" />
+                <Chevron className="text-subtle-foreground" />
               </button>
             ))}
             {festivals.data && festivals.data.festivals.length === 0 && (
-              <p className="p-4 text-sm text-text-subtle">No festivals match.</p>
+              <p className="p-4 text-sm text-subtle-foreground">No festivals match.</p>
             )}
           </div>
         </section>

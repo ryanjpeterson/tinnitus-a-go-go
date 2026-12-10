@@ -1,0 +1,58 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "jimbo-ui-showcase",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../jimbo-ui/showcase",
+        "run",
+        "dev"
+      ],
+      "port": 4455
+    },
+    {
+      "name": "web-local",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "apps/web",
+        "exec",
+        "vite",
+        "--port",
+        "4446",
+        "--strictPort"
+      ],
+      "env": {
+        "VITE_API_URL": "http://localhost:3000"
+      },
+      "port": 4446
+    },
+    {
+      "name": "email-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4477",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/private/tmp/claude-501/-Users-ryanpeterson--claude-spares-spare-LIotpy/a1927e27-2a31-4e86-a9be-18a29a37dae4/scratchpad"
+      ],
+      "port": 4477
+    },
+    {
+      "name": "plex-dj-web",
+      "runtimeExecutable": "/Users/ryanpeterson/Development/plex-dj/web/node_modules/.bin/vite",
+      "runtimeArgs": [
+        "/Users/ryanpeterson/Development/plex-dj/web",
+        "--port",
+        "5188",
+        "--strictPort"
+      ],
+      "port": 5188
+    }
+  ]
+}

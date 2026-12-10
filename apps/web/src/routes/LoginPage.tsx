@@ -87,12 +87,12 @@ export function LoginPage() {
               </div>
 
               {error && (
-                <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+                <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                   {error}
                 </div>
               )}
 
-              <Button type="submit" loading={submitting} className="w-full" size="lg">
+              <Button type="submit" loading={submitting} className="w-full">
                 I was there
               </Button>
             </form>

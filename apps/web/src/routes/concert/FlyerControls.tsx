@@ -2,6 +2,8 @@
 import { useState, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, type ConcertDetail } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Flyer section
@@ -96,26 +98,26 @@ export function FlyerControls({ concert }: { concert: ConcertDetail }) {
 
   return (
     <>
-      <label className={`btn btn-secondary cursor-pointer ${busy ? "pointer-events-none opacity-50" : ""}`}>
+      <Button asChild variant="secondary" className={busy ? "pointer-events-none opacity-50" : undefined}><label className="cursor-pointer">
         {uploading ? "Uploading…" : hasFlyer ? "Replace flyer" : "Upload flyer"}
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="sr-only"
           onChange={(e) => void handleUpload(e.target.files)} disabled={busy} />
-      </label>
-      <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setShowUrlInput((v) => !v)}>
+      </label></Button>
+      <Button variant="ghost" type="button" disabled={busy} onClick={() => setShowUrlInput((v) => !v)}>
         Flyer URL
-      </button>
+      </Button>
       {hasFlyer && (
-        <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void handleRemove()}>
+        <Button variant="destructive" type="button" disabled={busy} onClick={() => void handleRemove()}>
           Remove flyer
-        </button>
+        </Button>
       )}
       {showUrlInput && (
         <div className="flex w-full gap-2">
-          <input type="url" placeholder="Paste image URL" value={urlInput} onChange={(e) => setUrlInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && void handleUrlImport()} disabled={urlImporting} className="field h-11 flex-1" />
-          <button type="button" className="btn btn-primary" disabled={urlImporting || !urlInput.trim()} onClick={() => void handleUrlImport()}>
+          <Input type="url" placeholder="Paste image URL" value={urlInput} onChange={(e) => setUrlInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && void handleUrlImport()} disabled={urlImporting} className="flex-1" />
+          <Button type="button" disabled={urlImporting || !urlInput.trim()} onClick={() => void handleUrlImport()}>
             {urlImporting ? "Importing…" : "Import"}
-          </button>
+          </Button>
         </div>
       )}
       {error && <p className="w-full text-sm text-highlight">{error}</p>}

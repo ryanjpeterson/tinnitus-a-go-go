@@ -69,22 +69,22 @@ function DuplicateGroup({ type, group }: { type: DataEntityType; group: DupGroup
   });
 
   return (
-    <div className="card overflow-hidden">
-      <p className="border-b border-border px-4 py-2.5 text-sm font-semibold text-text-muted">{REASON_LABEL[group.reason]}</p>
+    <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <p className="border-b border-border px-4 py-2.5 text-sm font-semibold text-muted-foreground">{REASON_LABEL[group.reason]}</p>
       <div className="divide-etched">
         {group.records.map((r) => {
           const href = `/${type === "venue" ? "venues" : "artists"}/${r.slug}`;
           return (
-            <label key={r.id} className="flex min-h-[64px] cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-2/60">
+            <label key={r.id} className="flex min-h-[64px] cursor-pointer items-center gap-3 px-4 py-3 hover:bg-accent">
               <input type="radio" name={`keep-${group.records[0]!.id}`} checked={r.id === keepId}
-                onChange={() => setKeepId(r.id)} className="h-5 w-5 shrink-0 accent-[rgb(var(--c-accent))]" />
+                onChange={() => setKeepId(r.id)} className="h-5 w-5 shrink-0 accent-primary" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-15 font-semibold">{r.name}</span>
                 <span className="meta block truncate">
                   {[r.sub, plural(r.showCount, "show"), years(r.firstDate, r.lastDate)].filter(Boolean).join(" · ")}
                 </span>
               </span>
-              {r.id === keepId && <span className="shrink-0 text-xs font-semibold text-accent">Keep</span>}
+              {r.id === keepId && <span className="shrink-0 text-xs font-semibold text-primary">Keep</span>}
               <Link to={href} className="link-action shrink-0" onClick={(e) => e.stopPropagation()}>View</Link>
             </label>
           );
@@ -105,7 +105,7 @@ function DuplicateGroup({ type, group }: { type: DataEntityType; group: DupGroup
           subtitle={`${plural(previews.length, type)} will be removed. You can undo this from History.`}>
           <div className="space-y-4 p-5">
             {previews.map((p) => (
-              <div key={p.remove.id} className="rounded-xl bg-surface-2 p-4">
+              <div key={p.remove.id} className="rounded-xl bg-muted p-4">
                 <p className="text-15 font-semibold">{p.remove.name} → {p.keep.name}</p>
                 <p className="meta mt-1">
                   {p.moves.length > 0 ? `Moves ${p.moves.map((m) => `${m.count} ${m.label}`).join(", ")}.` : "Nothing to move."}
@@ -159,13 +159,13 @@ function Check({ check }: { check: HealthCheck }) {
   const shown = open ? check.items : check.items.slice(0, 5);
 
   return (
-    <div className="card overflow-hidden">
+    <div className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="flex items-start justify-between gap-3 px-4 py-3.5">
         <div className="min-w-0">
           <p className="text-15 font-semibold">{check.title}</p>
           <p className="meta">{check.description}</p>
         </div>
-        <span className={`mt-0.5 shrink-0 rounded-md px-2.5 py-0.5 text-sm font-semibold ${n > 0 ? "bg-yellow-950 text-yellow-300" : "bg-accent-950 text-accent"}`}>
+        <span className={`mt-0.5 shrink-0 rounded-md px-2.5 py-0.5 text-sm font-semibold ${n > 0 ? "bg-highlight-950 text-highlight" : "bg-primary-950 text-primary"}`}>
           {n > 0 ? n : "✓"}
         </span>
       </div>
@@ -178,7 +178,7 @@ function Check({ check }: { check: HealthCheck }) {
               {g.spellings.map((sp) => (
                 <Button key={sp.city} size="sm" variant="secondary" disabled={fix.isPending}
                   onClick={() => fix.mutate({ value: sp.city, to: sp.city })}>
-                  {sp.city} <span className="text-text-subtle">({sp.venues})</span>
+                  {sp.city} <span className="text-subtle-foreground">({sp.venues})</span>
                 </Button>
               ))}
             </div>
@@ -190,7 +190,7 @@ function Check({ check }: { check: HealthCheck }) {
         <div className="divide-etched border-t border-border">
           {shown.map((it) => (
             it.href ? (
-              <Link key={it.id} to={it.href} className="flex min-h-[48px] items-center justify-between gap-3 px-4 py-2 hover:bg-surface-2/60">
+              <Link key={it.id} to={it.href} className="flex min-h-[48px] items-center justify-between gap-3 px-4 py-2 hover:bg-accent">
                 <span className="truncate text-15">{it.label}</span>
                 {it.sub && <span className="meta shrink-0">{it.sub}</span>}
               </Link>
@@ -208,7 +208,7 @@ function Check({ check }: { check: HealthCheck }) {
 
       {check.fix && n > 0 && (
         <div className="flex items-center gap-3 border-t border-border px-4 py-3">
-          <Button size="sm" variant={check.id.startsWith("orphan") ? "danger" : "secondary"} disabled={fix.isPending}
+          <Button size="sm" variant={check.id.startsWith("orphan") ? "destructive" : "secondary"} disabled={fix.isPending}
             onClick={() => { if (window.confirm(check.fix!.confirm)) fix.mutate({}); }}>
             {fix.isPending ? "Working…" : check.fix.label}
           </Button>
@@ -235,7 +235,7 @@ function SetlistFinder() {
   if (!d) return null;
 
   return (
-    <div className="card p-4 sm:p-5">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-15 font-semibold">Setlist finder</p>
@@ -258,7 +258,7 @@ function SetlistFinder() {
           ["Not on setlist.fm yet", d.notOnSetlistfm],
           ["Still to check", d.stillToCheck],
         ].map(([label, value]) => (
-          <div key={String(label)} className="rounded-xl bg-surface-2 px-3 py-2.5">
+          <div key={String(label)} className="rounded-xl bg-muted px-3 py-2.5">
             <dt className="eyebrow">{label}</dt>
             <dd className="font-display text-2xl">{value}</dd>
           </div>
@@ -308,7 +308,7 @@ function History() {
         {q.data!.merges.map((m) => (
           <div key={m.id} className="flex min-h-[64px] items-center gap-3 px-4 py-3">
             <div className="min-w-0 flex-1">
-              <p className={`truncate text-15 font-semibold ${m.undoneAt ? "text-text-subtle line-through" : ""}`}>
+              <p className={`truncate text-15 font-semibold ${m.undoneAt ? "text-subtle-foreground line-through" : ""}`}>
                 {m.removedName} → {m.keptName}
               </p>
               <p className="meta">
@@ -363,18 +363,18 @@ function FestivalSuggestions() {
       {list.map((s) => {
         const key = s.key.join();
         return (
-          <div key={key} className="card space-y-3 p-4 sm:p-5">
+          <div key={key} className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
             <div>
               <p className="eyebrow">{s.kind === "join" ? "Part of a festival?" : "A festival?"}</p>
               <h3 className="mt-1 text-17 font-semibold">
-                {s.kind === "join" ? <>Add to <Link to={`/festivals/${s.festival!.slug}`} className="hover:text-accent">{s.festival!.name}</Link></> : `${plural(s.shows.length, "show")} at ${s.venue ?? "one venue"}`}
+                {s.kind === "join" ? <>Add to <Link to={`/festivals/${s.festival!.slug}`} className="hover:text-primary">{s.festival!.name}</Link></> : `${plural(s.shows.length, "show")} at ${s.venue ?? "one venue"}`}
               </h3>
               <p className="meta mt-0.5">{fmtDate(s.shows[0]!.date)}{s.shows.length > 1 && ` – ${fmtDate(s.shows[s.shows.length - 1]!.date)}`}</p>
             </div>
             <List>
               {s.shows.map((sh) => (
-                <Link key={sh.id} to={`/shows/${sh.slug}`} className="flex min-h-[48px] items-center gap-3 px-4 py-2 text-sm hover:bg-surface-2/70">
-                  <span className="w-24 shrink-0 text-text-subtle">{fmtDate(sh.date)}</span>
+                <Link key={sh.id} to={`/shows/${sh.slug}`} className="flex min-h-[48px] items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
+                  <span className="w-24 shrink-0 text-subtle-foreground">{fmtDate(sh.date)}</span>
                   <span className="min-w-0 flex-1 truncate font-medium">{sh.title ?? "Show"}</span>
                 </Link>
               ))}
@@ -412,7 +412,7 @@ export function DataCleanupPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Admin" title="Data cleanup" />
+      <PageHeader pattern="hexagons" tone="highlight" eyebrow="Admin" title="Data cleanup" />
       <Tabs value={view} options={VIEWS}
         onChange={(v) => setParams(v === "duplicates" ? {} : { tab: v }, { replace: true })} />
       {view === "duplicates" ? <Duplicates /> : view === "festivals" ? <FestivalSuggestions /> : view === "health" ? <Health /> : <History />}

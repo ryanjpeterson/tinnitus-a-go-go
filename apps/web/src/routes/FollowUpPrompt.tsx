@@ -13,8 +13,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
 import { api, type ConcertListItem } from "@/lib/api";
 import type { AttendanceStatus } from "@tagg/shared";
-import { Sheet } from "@/components/ui/kit";
+import { Sheet, STATUS } from "@/components/ui/kit";
 import { fmtDate } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -54,9 +55,7 @@ function ConcertRow({
           <span
             className={clsx(
               "shrink-0 text-xs  px-1.5 py-0.5 rounded border",
-              wasAttending
-                ? "bg-yellow-950 text-yellow-400 border-yellow-700"
-                : "bg-purple-950 text-purple-400 border-purple-800",
+              STATUS[wasAttending ? "attending" : "interested"].chip,
             )}
           >
             {wasAttending ? "was attending" : "was interested"}
@@ -64,11 +63,11 @@ function ConcertRow({
         </div>
         <Link
           to={`/shows/${concert.id}`}
-          className="block mt-0.5 text-sm font-display tracking-wide text-text-base hover:text-accent transition-colors truncate"
+          className="block mt-0.5 text-sm font-display tracking-wide text-foreground hover:text-primary transition-colors truncate"
         >
           {label}
         </Link>
-        <div className="text-sm text-text-subtle mt-0.5">
+        <div className="text-sm text-subtle-foreground mt-0.5">
           {fmtDate(concert.date)}
           {concert.venue && ` · ${concert.venue.name}`}
           {concert.venue?.city && `, ${concert.venue.city}`}
@@ -77,24 +76,24 @@ function ConcertRow({
 
       {/* Quick actions */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <button
+        <Button variant="secondary" size="sm"
           onClick={() => onResolve(concert.id, "attended")}
           disabled={resolving}
-          className="btn btn-sm btn-secondary"
+
         >
           ✓ Attended
-        </button>
-        <button
+        </Button>
+        <Button variant="secondary" size="sm"
           onClick={() => onResolve(concert.id, "missed")}
           disabled={resolving}
-          className="btn btn-sm btn-secondary"
+
         >
           Missed
-        </button>
+        </Button>
         <button
           onClick={() => onSkip(concert.id)}
           disabled={resolving}
-          className="text-xs px-2 py-1 text-text-subtle hover:text-text-base transition-colors disabled:opacity-40"
+          className="text-xs px-2 py-1 text-subtle-foreground hover:text-foreground transition-colors disabled:opacity-40"
           title="Skip for now — will appear again tomorrow"
         >
           Skip
@@ -196,7 +195,7 @@ export function FollowUpPrompt() {
             />
           ))}
           {skipped.size > 0 && (
-            <p className="text-sm text-text-subtle py-2 italic">
+            <p className="text-sm text-subtle-foreground py-2 italic">
               {skipped.size} skipped — {skipped.size === 1 ? "it" : "they"} will appear again tomorrow.
             </p>
           )}
@@ -204,15 +203,15 @@ export function FollowUpPrompt() {
 
         {/* Footer */}
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-border">
-          <p className="text-sm text-text-subtle">
+          <p className="text-sm text-subtle-foreground">
             Tap a show name to open the full detail page.
           </p>
-          <button
+          <Button size="sm"
             onClick={dismissForToday}
-            className="shrink-0 btn btn-sm btn-primary"
+            className="shrink-0"
           >
             Done for today
-          </button>
+          </Button>
         </div>
     </Sheet>
   );

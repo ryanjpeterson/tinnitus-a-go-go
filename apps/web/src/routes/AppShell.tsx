@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { MenuIcon, PlusIcon } from "lucide-react";
 import { Link, Routes, Route, NavLink, useLocation, Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePullToRefresh } from "@/lib/gestures";
@@ -7,7 +8,11 @@ import { UploadIndicator } from "@/components/UploadIndicator";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/Wordmark";
-import { Toaster } from "@/components/ui/feedback";
+import { OfflineBanner, Toaster } from "@/components/ui/feedback";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { useRememberPages } from "@/components/ui/kit";
+import { cn } from "@/lib/cn";
 import { api } from "@/lib/api";
 import { ConcertsPage } from "./ConcertsPage";
 import { ConcertDetailPage } from "./ConcertDetailPage";
@@ -28,7 +33,7 @@ import { RequireAdmin } from "./RequireAdmin";
 import { RequireAuth } from "./RequireAuth";
 import { YearReviewIndex, YearReviewPage } from "./YearReviewPage";
 import { Spotlight } from "./Spotlight";
-import { SearchIcon, useSpotlight } from "@/components/ui/overlays";
+import { JumpMenu, SearchIcon, useSpotlight, type JumpItem } from "@/components/ui/overlays";
 import { TicketsPage } from "./TicketsPage";
 import { JimboConfigPage } from "./JimboConfigPage";
 import { NotificationsPage } from "./NotificationsPage";
@@ -40,6 +45,7 @@ import { NotificationsPage } from "./NotificationsPage";
 export function AppShell() {
   const { user, signOut } = useAuth();
   const location = useLocation();
+  useRememberPages(); // so Back lands on a page as it was left (BackButton)
   const [globalAddOpen, setGlobalAddOpen] = useState(false);
 
   const isAdmin = user?.isAdmin ?? false;
@@ -92,6 +98,10 @@ export function AppShell() {
   const refresh = useCallback(() => qc.refetchQueries({ type: "active" }), [qc]);
   const { pull, refreshing } = usePullToRefresh(refresh);
 
+  // Edits made offline, still waiting to send (shown in the offline banner).
+  const [waiting, setWaiting] = useState(() => outboxCount());
+  useEffect(() => onOutboxChange(setWaiting), []);
+
   // "/" opens search from anywhere (outside inputs), like most web apps.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -106,8 +116,19 @@ export function AppShell() {
     return () => document.removeEventListener("keydown", handler);
   }, []);
 
+  // Data pages the dock doesn't reach, one tap away from the top bar (N7).
+  const jumpItems: JumpItem[] = [
+    { heading: "Tabs" },
+    ...navLinks.map((l) => ({ label: l.label, to: l.to, current: inTab(l) && !["/year", "/tickets", "/map"].some((p) => location.pathname.startsWith(p)) })),
+    { heading: "More" },
+    { label: "Year in review", to: "/year", current: location.pathname.startsWith("/year") },
+    { label: "Tickets", to: "/tickets", current: location.pathname.startsWith("/tickets") },
+    { label: "Map", to: "/map", current: location.pathname.startsWith("/map") },
+  ];
+
   return (
-    <div className="min-h-dvh overflow-x-clip">
+    // A column at least the screen's height, so main (and a Page in it) can fill what's left
+    <div className="flex min-h-dvh flex-col overflow-x-clip" style={{ "--page-max": "64rem" } as CSSProperties}>
       {/* Global "Add show" modal — triggered by N shortcut from any page (admin only) */}
       {isAdmin && globalAddOpen && <AddConcertModal onClose={() => setGlobalAddOpen(false)} />}
 
@@ -118,13 +139,13 @@ export function AppShell() {
 
       <Toaster />
 
-      {/* Sticky app bar. Top padding clears the iOS status bar / notch in
+      {/* Sticky, solid app bar (S6). Top padding clears the iOS status bar / notch in
           standalone mode (black-translucent). */}
-      <header className="sticky top-0 z-40 border-b border-border bg-bg/90 pt-(--safe-top) backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border bg-background pt-(--safe-top)">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
-          <div className="flex h-full items-center gap-8">
+          <div className="flex h-full min-w-0 items-center gap-8">
             <Link to="/" aria-label="Home">
-              <Wordmark size="sm" svg />
+              <Wordmark size="sm" />
             </Link>
             {/* Desktop nav — bold links with an accent underline on the active one */}
             <nav className="hidden h-full items-stretch gap-6 sm:flex">
@@ -132,19 +153,14 @@ export function AppShell() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  className={() =>
-                    `relative flex items-center text-15 font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:transition-colors ${
-                      inTab(link)
-                        ? "text-text-base after:bg-accent"
-                        : "text-text-muted hover:text-text-base after:bg-transparent"
-                    }`
-                  }
+                  className={cn(
+                    "relative flex items-center text-15 font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:transition-colors",
+                    inTab(link) ? "text-foreground after:bg-primary" : "text-muted-foreground hover:text-foreground after:bg-transparent",
+                  )}
                 >
                   {link.label}
                   {link.to === "/shows" && followupCount > 0 && isAdmin && (
-                    <span className="ml-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-highlight px-1.5 text-11 font-bold leading-none text-on-highlight">
-                      {followupCount}
-                    </span>
+                    <Badge variant="highlight" className="ml-1.5">{followupCount}</Badge>
                   )}
                 </NavLink>
               ))}
@@ -152,54 +168,40 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search"
-              title="Search ( / or ⌘K )"
-              className="glass flex h-10 w-10 items-center justify-center rounded-full text-text-muted transition-[color,border-color,transform] hover:border-accent hover:text-text-base active:scale-95"
-            >
+            <JumpMenu label="Pages" items={jumpItems} align="end"
+              trigger={(p) => <TopBarButton {...p} label="All pages"><MenuIcon size={18} /></TopBarButton>} />
+            <TopBarButton label="Search" title="Search ( / or ⌘K )" onClick={() => setSearchOpen(true)}>
               <SearchIcon />
-            </button>
+            </TopBarButton>
             {isAdmin && (
-              <button
-                onClick={() => setGlobalAddOpen(true)}
-                aria-label="Add show"
-                title="Add show ( N )"
-                className="lit-accent flex h-10 w-10 items-center justify-center rounded-full transition-transform hover:bg-accent-hover active:scale-95"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </button>
+              <TopBarButton primary label="Add show" title="Add show ( N )" onClick={() => setGlobalAddOpen(true)}>
+                <PlusIcon size={18} strokeWidth={2.75} />
+              </TopBarButton>
             )}
             {isAdmin ? (
               <>
-                <Link
-                  to="/account"
-                  aria-label="Account"
-                  className="flex h-10 items-center gap-2 rounded-full border border-border pl-1 pr-1 transition-colors hover:border-accent sm:pr-3.5"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent font-display text-sm text-on-accent">
-                    {(user?.username ?? "?").slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="hidden text-sm font-semibold sm:inline">{user?.username}</span>
-                </Link>
+                <Button asChild variant="ghost">
+                  <Link to="/account" aria-label="Account">
+                    <Avatar>
+                      <AvatarFallback>{(user?.username ?? "?").slice(0, 1).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    <span className="hidden max-w-32 truncate text-sm font-semibold sm:inline">{user?.username}</span>
+                  </Link>
+                </Button>
                 <Button variant="ghost" size="sm" onClick={signOut} className="hidden sm:inline-flex">
                   Sign out
                 </Button>
               </>
             ) : (
-              <Link to="/login">
-                <Button variant="secondary" size="sm" className="h-10 rounded-control px-4">
-                  Log in
-                </Button>
-              </Link>
+              <Button asChild variant="secondary" size="sm">
+                <Link to="/login">Log in</Link>
+              </Button>
             )}
           </div>
         </div>
       </header>
 
-      <OfflineBanner />
+      <OfflineBanner pending={waiting} />
 
       {/* Background uploads — a progress ring in the corner while files send */}
       <UploadIndicator />
@@ -208,10 +210,10 @@ export function AppShell() {
       {(pull > 0 || refreshing) && (
         <div aria-hidden className="pointer-events-none fixed inset-x-0 z-30 flex justify-center"
           style={{ top: `calc(var(--top-bar) + ${Math.round(Math.min(pull, 1) * 56)}px - 40px)` }}>
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface shadow-xl"
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card"
             style={{ opacity: Math.min(pull, 1) }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-              className={refreshing ? "animate-spin text-accent" : pull >= 1 ? "text-accent" : "text-text-muted"}
+              className={refreshing ? "animate-spin text-primary" : pull >= 1 ? "text-primary" : "text-muted-foreground"}
               style={refreshing ? undefined : { transform: `rotate(${pull * 270}deg)` }}>
               <path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" />
             </svg>
@@ -219,7 +221,7 @@ export function AppShell() {
         </div>
       )}
 
-      <main className="mx-auto max-w-5xl px-4 pt-6 pb-(--dock-space) sm:px-6 sm:pt-8">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-(--dock-space) sm:px-6 sm:pt-8">
         <Routes>
           {/* Handle legacy /app/* and /concerts routes with redirects */}
           <Route path="/app/concerts" element={<Navigate to="/shows" replace />} />
@@ -264,16 +266,16 @@ export function AppShell() {
         </Routes>
       </main>
 
-      {/* Mobile tab bar — a floating, frosted dock above the home indicator.
+      {/* Mobile tab bar — a floating, solid dock above the home indicator.
           Content scrolls under it (and fades out behind it). */}
       {location.pathname !== "/map" && (
-        <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6rem+var(--safe-bottom))] bg-linear-to-t from-bg via-bg/70 to-transparent sm:hidden" />
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6rem+var(--safe-bottom))] bg-linear-to-t from-background via-background/70 to-transparent sm:hidden" />
       )}
       <nav
         aria-label="Main"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 select-none pb-[calc(0.75rem+var(--safe-bottom))] pl-[calc(0.75rem+var(--safe-left))] pr-[calc(0.75rem+var(--safe-right))] sm:hidden"
       >
-        <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 gap-1 rounded-[20px] border border-border bg-surface/95 p-1.5 shadow-[0_10px_40px_-8px_rgba(0,0,0,0.75)] ring-1 ring-black/30 backdrop-blur-md">
+        <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 gap-1 rounded-2xl border border-border bg-card p-1.5">
           {navLinks.map((link) => {
             const isActive = inTab(link);
             return (
@@ -289,25 +291,42 @@ export function AppShell() {
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }
                 }}
-                className={`relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl transition-[background-color,color,transform] duration-200 active:scale-[0.92] ${
-                  isActive ? "lit-accent" : "text-text-muted active:bg-surface-2"
-                }`}
+                className={cn(
+                  "relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl transition-[background-color,color,transform] duration-200 active:scale-[0.92]",
+                  isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground active:bg-accent",
+                )}
               >
                 <span className="relative">
                   <BottomNavIcon name={link.label} active={isActive} />
                   {link.to === "/shows" && followupCount > 0 && isAdmin && (
-                    <span className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-highlight px-1 text-10 font-bold leading-none text-on-highlight ring-2 ring-surface">
-                      {followupCount > 9 ? "9+" : followupCount}
-                    </span>
+                    <Badge variant="highlight" className="absolute -right-3 -top-1.5">{followupCount > 9 ? "9+" : followupCount}</Badge>
                   )}
                 </span>
-                <span className={`text-10.5 tracking-wide ${isActive ? "font-bold" : "font-semibold"}`}>{link.label}</span>
+                <span className={cn("text-10.5 tracking-wide", isActive ? "font-bold" : "font-semibold")}>{link.label}</span>
               </NavLink>
             );
           })}
         </div>
       </nav>
     </div>
+  );
+}
+
+/**
+ * A top-bar icon button (jimbo.ui reference AppShell's TopBarButton): secondary
+ * on the bar, or the primary fill for the main action. Takes a trigger's props
+ * (the ☰ JumpMenu) and forwards its ref.
+ */
+function TopBarButton({ label, primary = false, children, ...props }: Omit<ComponentProps<typeof Button>, "variant" | "size"> & {
+  label: string;
+  primary?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Button variant={primary ? "default" : "secondary"} size="icon" aria-label={label} title={props.title ?? label}
+      className={primary ? undefined : "bg-card text-muted-foreground hover:text-foreground"} {...props}>
+      {children}
+    </Button>
   );
 }
 
@@ -361,27 +380,4 @@ function BottomNavIcon({ name, active = false }: { name: string; active?: boolea
     default:
       return null;
   }
-}
-
-/** Shown while the device is offline, and while edits made offline are waiting to be sent. */
-function OfflineBanner() {
-  const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && !navigator.onLine);
-  const [waiting, setWaiting] = useState(() => outboxCount());
-  useEffect(() => {
-    const on = () => setOffline(false);
-    const off = () => setOffline(true);
-    window.addEventListener("online", on);
-    window.addEventListener("offline", off);
-    const unsub = onOutboxChange(setWaiting);
-    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); unsub(); };
-  }, []);
-  if (!offline && waiting === 0) return null;
-  const changes = `${waiting} change${waiting === 1 ? "" : "s"}`;
-  return (
-    <div className="sticky top-(--top-bar) z-30 border-b border-yellow-800/60 bg-yellow-950/95 px-4 py-2 text-center text-sm font-semibold text-yellow-200 backdrop-blur-sm">
-      {offline
-        ? <>Offline — showing what's saved on this device.{waiting > 0 ? ` ${changes} will sync when you're back online.` : " Attendance changes will sync later."}</>
-        : <>Syncing {changes} made offline…</>}
-    </div>
-  );
 }

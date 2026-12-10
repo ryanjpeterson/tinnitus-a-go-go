@@ -26,7 +26,7 @@ export function VenuesPage() {
 
   return (
     <div>
-      <PageHeader title="Venues" count={total} actions={<VenueViewSwitch view="list" />} />
+      <PageHeader pattern="contours" tone="accent" title="Venues" count={total} actions={<VenueViewSwitch view="list" />} />
       <div className="mb-5">
         <SearchField value={inputQ} onChange={onSearch} placeholder="Search venues or cities" />
       </div>

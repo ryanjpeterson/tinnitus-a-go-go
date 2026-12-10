@@ -106,7 +106,7 @@ export function SetupPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
-                <p className="mt-1.5 text-xs text-text-muted">Show reminders and the weekly recap go here.</p>
+                <p className="mt-1.5 text-xs text-muted-foreground">Show reminders and the weekly recap go here.</p>
               </div>
               <div>
                 <Label htmlFor="password">Password</Label>
@@ -123,7 +123,7 @@ export function SetupPage() {
                   <p
                     className={
                       "mt-1.5 text-xs " +
-                      (passwordStrength.tone === "ok" ? "text-accent" : "text-text-muted")
+                      (passwordStrength.tone === "ok" ? "text-primary" : "text-muted-foreground")
                     }
                   >
                     {passwordStrength.msg}
@@ -132,12 +132,12 @@ export function SetupPage() {
               </div>
 
               {error && (
-                <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+                <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                   {error}
                 </div>
               )}
 
-              <Button type="submit" loading={submitting} className="w-full" size="lg">
+              <Button type="submit" loading={submitting} className="w-full">
                 Open the doors
               </Button>
             </form>

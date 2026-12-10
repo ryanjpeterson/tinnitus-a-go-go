@@ -293,7 +293,7 @@ function Preview({ image, round, title, lines, children }: {
       )}
       <div className="min-w-0 space-y-1">
         <p className="font-display text-lg leading-tight">{title}</p>
-        {lines.filter(Boolean).map((l) => <p key={l} className="text-sm text-text-muted">{l}</p>)}
+        {lines.filter(Boolean).map((l) => <p key={l} className="text-sm text-muted-foreground">{l}</p>)}
         {children}
       </div>
     </div>

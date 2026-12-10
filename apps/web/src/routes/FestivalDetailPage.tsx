@@ -18,15 +18,12 @@ import { billLine } from "@/lib/showTitle";
 import type { AttendanceStatus } from "@tagg/shared";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
-import { Chevron, DateBlock, EmptyState, EventRow, Hero, Loading, PillTabs, SelectField, ShareButton, Sheet, StatTile, StatusBadge } from "@/components/ui/kit";
+import { Chevron, DateBlock, EmptyState, EventRow, Hero, Loading, PillTabs, SelectField, ShareButton, Sheet, StatTile, StatusBadge, STATUS } from "@/components/ui/kit";
 import { ArtistAutocomplete } from "@/components/ArtistAutocomplete";
+import { Input } from "@/components/ui/input";
 
-const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = [
-  { value: "attended",   label: "Attended",   active: "border-accent-700    bg-accent-950    text-accent"  },
-  { value: "attending",  label: "Attending",  active: "border-yellow-600  bg-yellow-950  text-yellow-400"  },
-  { value: "interested", label: "Interested", active: "border-purple-700  bg-purple-950  text-purple-400"  },
-  { value: "missed",     label: "Missed",     active: "border-red-700     bg-red-950     text-red-400"      },
-];
+const STATUSES: { value: AttendanceStatus; label: string; active: string }[] = (["attended", "attending", "interested", "missed"] as const)
+  .map((value) => ({ value, label: STATUS[value].label, active: STATUS[value].chip }));
 
 export function FestivalDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -334,7 +331,7 @@ export function FestivalDetailPage() {
           <>
             {isAdmin && !editing && <Button variant="secondary" onClick={startEdit}>Edit festival</Button>}
             {isAdmin && (
-              <label className={`inline-flex h-10 cursor-pointer items-center rounded-control border border-border bg-surface-2 px-4 text-sm font-semibold transition-colors hover:bg-surface ${flyerBusy ? "pointer-events-none opacity-50" : ""}`}>
+              <label className={`inline-flex h-10 cursor-pointer items-center rounded-control border border-border bg-muted px-4 text-sm font-semibold transition-colors hover:bg-card ${flyerBusy ? "pointer-events-none opacity-50" : ""}`}>
                 {uploadingFlyer ? "Uploading…" : festival.flyerUrl ? "Replace flyer" : "Upload flyer"}
                 <input ref={flyerFileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
                   onChange={(e) => void handleFlyerUpload(e)} disabled={flyerBusy} />
@@ -342,7 +339,7 @@ export function FestivalDetailPage() {
             )}
             {isAdmin && <Button variant="ghost" disabled={flyerBusy} onClick={() => setShowFlyerUrlInput((v) => !v)}>Flyer URL</Button>}
             {isAdmin && festival.flyerUrl && (
-              <Button variant="ghost" className="text-text-muted hover:text-highlight" disabled={flyerBusy} onClick={handleDeleteFlyer}>Remove flyer</Button>
+              <Button variant="ghost" className="text-muted-foreground hover:text-highlight" disabled={flyerBusy} onClick={handleDeleteFlyer}>Remove flyer</Button>
             )}
             {festival.sourceUrl && (
               <a href={festival.sourceUrl} target="_blank" rel="noopener noreferrer">
@@ -366,11 +363,11 @@ export function FestivalDetailPage() {
           </>
         }
       >
-        {dateRange && <p className="font-semibold text-text-base">{dateRange}</p>}
+        {dateRange && <p className="font-semibold text-foreground">{dateRange}</p>}
         {festival.venue && (
           <p>
-            <Link to={`/venues/${festival.venue.slug}`} className="hover:text-accent">{festival.venue.name}</Link>
-            {festival.venue.city && <span className="text-text-subtle"> · {festival.venue.city}{festival.venue.region && `, ${festival.venue.region}`}</span>}
+            <Link to={`/venues/${festival.venue.slug}`} className="hover:text-primary">{festival.venue.name}</Link>
+            {festival.venue.city && <span className="text-subtle-foreground"> · {festival.venue.city}{festival.venue.region && `, ${festival.venue.region}`}</span>}
           </p>
         )}
       </Hero>
@@ -379,10 +376,10 @@ export function FestivalDetailPage() {
         <div className="space-y-2">
           {showFlyerUrlInput && (
             <div className="flex gap-2">
-              <input type="url" placeholder="Paste image URL" value={flyerUrlInput}
+              <Input type="url" placeholder="Paste image URL" value={flyerUrlInput}
                 onChange={(e) => setFlyerUrlInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void handleFlyerUrlImport()}
-                disabled={flyerUrlImporting} className="field h-12 flex-1 sm:h-11" />
+                disabled={flyerUrlImporting} className="flex-1" />
               <Button onClick={() => void handleFlyerUrlImport()} disabled={flyerUrlImporting || !flyerUrlInput.trim()} className="h-12 sm:h-11">
                 {flyerUrlImporting ? "Importing…" : "Import"}
               </Button>
@@ -394,28 +391,28 @@ export function FestivalDetailPage() {
 
       {/* Edit form (admin only) */}
       {isAdmin && editing && (
-        <div className="card space-y-4 p-4 sm:p-5">
+        <div className="rounded-xl border border-border bg-card space-y-4 p-4 sm:p-5">
           <h2 className="h-section">Edit festival</h2>
           <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-text-muted">Name</span>
-            <input value={editName} onChange={(e) => setEditName(e.target.value)} className="field h-12 w-full sm:h-11" />
+            <span className="mb-1.5 block text-sm font-semibold text-muted-foreground">Name</span>
+            <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full" />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-text-muted">Festival across years</span>
-            <input value={editBrand} onChange={(e) => setEditBrand(e.target.value)} placeholder="e.g. Bluesfest"
-              className="field h-12 w-full sm:h-11" />
-            <span className="mt-1 block text-xs text-text-subtle">Festivals with the same name here are linked as other years. Leave empty to use the name without its year.</span>
+            <span className="mb-1.5 block text-sm font-semibold text-muted-foreground">Festival across years</span>
+            <Input value={editBrand} onChange={(e) => setEditBrand(e.target.value)} placeholder="e.g. Bluesfest"
+              className="w-full" />
+            <span className="mt-1 block text-xs text-subtle-foreground">Festivals with the same name here are linked as other years. Leave empty to use the name without its year.</span>
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-text-muted">Start date</span>
-              <input type="date" value={editStartDate} onChange={(e) => setEditStartDate(e.target.value)}
-                className="field h-12 w-full scheme-dark sm:h-11" />
+              <span className="mb-1.5 block text-sm font-semibold text-muted-foreground">Start date</span>
+              <Input type="date" value={editStartDate} onChange={(e) => setEditStartDate(e.target.value)}
+                className="w-full" />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-text-muted">End date</span>
-              <input type="date" value={editEndDate} min={editStartDate || undefined} onChange={(e) => setEditEndDate(e.target.value)}
-                className="field h-12 w-full scheme-dark sm:h-11" />
+              <span className="mb-1.5 block text-sm font-semibold text-muted-foreground">End date</span>
+              <Input type="date" value={editEndDate} min={editStartDate || undefined} onChange={(e) => setEditEndDate(e.target.value)}
+                className="w-full" />
             </label>
           </div>
           {saveError && <p className="text-sm text-highlight">{saveError}</p>}
@@ -438,7 +435,7 @@ export function FestivalDetailPage() {
 
       {/* Attendance lives on each day; this sets them all at once (admin only) */}
       {isAdmin && stats.loggedDays > 0 && (
-        <div className="card space-y-3 p-4 sm:p-5">
+        <div className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
           <div>
             <h2 className="h-section">Attendance</h2>
             <p className="meta mt-1">
@@ -457,7 +454,7 @@ export function FestivalDetailPage() {
                   onClick={() => void setEveryDay(st.value)}
                   className={clsx(
                     "h-10 min-w-[96px] rounded-control border px-4 text-sm font-semibold transition-colors disabled:opacity-60",
-                    all ? st.active : "border-border text-text-muted hover:border-accent",
+                    all ? st.active : "border-border text-muted-foreground hover:border-primary",
                   )}
                 >
                   {savingAttendance === st.value ? "Saving…" : st.label}
@@ -470,9 +467,9 @@ export function FestivalDetailPage() {
 
       {/* Event notes */}
       {festival.eventNotes && (
-        <div className="card p-4 sm:p-5">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
           <h2 className="h-section mb-2">Notes</h2>
-          <p className="text-sm text-text-base whitespace-pre-wrap">{festival.eventNotes}</p>
+          <p className="text-sm text-foreground whitespace-pre-wrap">{festival.eventNotes}</p>
         </div>
       )}
 
@@ -503,22 +500,22 @@ export function FestivalDetailPage() {
                   onChange={(v) => updateLineupSet(i, { artistName: v })}
                   onSelect={(name) => updateLineupSet(i, { artistName: name })}
                 />
-                <input
+                <Input
                   type="date"
                   value={set.performanceDate}
                   onChange={(e) => updateLineupSet(i, { performanceDate: e.target.value })}
-                  className="w-36 scheme-dark field h-11"
+                  className="w-36"
                 />
-                <input
+                <Input
                   type="text"
                   placeholder="Stage"
                   value={set.stageName}
                   onChange={(e) => updateLineupSet(i, { stageName: e.target.value })}
-                  className="w-28 field h-11"
+                  className="w-28"
                 />
                 <button
                   onClick={() => removeLineupSet(i)}
-                  className="w-6 h-6 flex items-center justify-center text-text-subtle hover:text-highlight transition-colors shrink-0"
+                  className="w-6 h-6 flex items-center justify-center text-subtle-foreground hover:text-highlight transition-colors shrink-0"
                 >×</button>
               </div>
             ))}
@@ -529,20 +526,20 @@ export function FestivalDetailPage() {
               + Add artist
             </button>
             <div className="flex gap-2 pt-2">
-              <button
+              <Button size="sm"
                 onClick={() => void saveLineup()}
                 disabled={savingLineup}
-                className="btn btn-sm btn-primary"
+
               >
                 {savingLineup ? "Saving…" : "Save lineup"}
-              </button>
-              <button
+              </Button>
+              <Button variant="secondary" size="sm"
                 onClick={() => setEditingLineup(false)}
                 disabled={savingLineup}
-                className="btn btn-sm btn-secondary"
+
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         ) : dayEntries.length > 0 ? (
@@ -557,7 +554,7 @@ export function FestivalDetailPage() {
             )}
 
             {lineupView === "lineup" && (
-              <div className="card p-4 sm:p-5">
+              <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
                 <div className="flex flex-wrap gap-2">
                   {fullLineup.map(({ set, day }) => (
                     <Link
@@ -567,12 +564,12 @@ export function FestivalDetailPage() {
                       className={clsx(
                         "inline-flex items-center gap-2 rounded-control border px-3.5 py-2 text-sm font-medium transition-all scroll-mt-24",
                         highlightedSet === `set-${set.artist.slug}`
-                          ? "border-accent bg-accent-950 text-accent ring-2 ring-accent/50"
-                          : "border-border bg-surface-2 text-text-muted hover:border-accent hover:text-accent",
+                          ? "border-primary bg-primary-950 text-primary ring-2 ring-primary/50"
+                          : "border-border bg-muted text-muted-foreground hover:border-primary hover:text-primary",
                       )}
                     >
                       {set.artist.name}
-                      <span className="text-sm text-text-subtle">D{day}</span>
+                      <span className="text-sm text-subtle-foreground">D{day}</span>
                     </Link>
                   ))}
                 </div>
@@ -597,28 +594,28 @@ export function FestivalDetailPage() {
                         className={clsx(
                           "rounded-control border px-3.5 py-2 text-sm font-medium transition-all scroll-mt-24",
                           highlightedSet === `set-${set.artist.slug}`
-                            ? "border-accent bg-accent-950 text-accent ring-2 ring-accent/50"
-                            : "border-border bg-surface-2 text-text-muted hover:border-accent hover:text-accent",
+                            ? "border-primary bg-primary-950 text-primary ring-2 ring-primary/50"
+                            : "border-border bg-muted text-muted-foreground hover:border-primary hover:text-primary",
                         )}
                       >
                         {set.artist.name}
-                        {set.stageName && <span className="ml-1.5 text-text-subtle">· {set.stageName}</span>}
+                        {set.stageName && <span className="ml-1.5 text-subtle-foreground">· {set.stageName}</span>}
                       </Link>
                     ))}
-                    {showSets.length === 0 && <p className="text-sm text-text-subtle">No artists added yet.</p>}
+                    {showSets.length === 0 && <p className="text-sm text-subtle-foreground">No artists added yet.</p>}
                     {trailing && <span className="ml-auto">{trailing}</span>}
                   </div>
                 );
               };
               const removeButton = (show: (typeof shows)[number]) => isAdmin && (
                 <button onClick={() => void removeShow(show.id)}
-                  className="shrink-0 rounded-control px-2.5 py-1 text-xs font-semibold text-text-subtle hover:bg-surface-2 hover:text-highlight">
+                  className="shrink-0 rounded-control px-2.5 py-1 text-xs font-semibold text-subtle-foreground hover:bg-muted hover:text-highlight">
                   Remove
                 </button>
               );
 
               return (
-                <div key={date} className="card overflow-hidden">
+                <div key={date} className="rounded-xl border border-border bg-card overflow-hidden">
                   {several ? (
                     <>
                       {/* A day with several sets: the day, then each set (its own show) */}
@@ -626,7 +623,7 @@ export function FestivalDetailPage() {
                         <DateBlock date={date} />
                         <span className="flex-1 text-15 font-semibold">
                           Day {dayNumber(date, dayIdx)}
-                          <span className="block text-sm font-normal text-text-subtle">{shows.length} sets</span>
+                          <span className="block text-sm font-normal text-subtle-foreground">{shows.length} sets</span>
                         </span>
                       </div>
                       <div className="divide-etched">
@@ -634,9 +631,9 @@ export function FestivalDetailPage() {
                           <div key={show.id}>
                             <div className="flex items-center gap-2 pl-4 pr-2 pt-3">
                               <Link to={`/shows/${show.slug}`} className="group flex min-w-0 flex-1 items-center gap-2">
-                                <span className="truncate text-sm font-semibold group-hover:text-accent">{show.artists[0] ?? "Set"}</span>
+                                <span className="truncate text-sm font-semibold group-hover:text-primary">{show.artists[0] ?? "Set"}</span>
                                 {show.status && <StatusBadge status={show.status} />}
-                                <Chevron className="text-text-subtle group-hover:text-accent" />
+                                <Chevron className="text-subtle-foreground group-hover:text-primary" />
                               </Link>
                               {removeButton(show)}
                             </div>
@@ -649,16 +646,16 @@ export function FestivalDetailPage() {
                     <>
                       {/* Day header — a ticket-style row linking to that day's show */}
                       <div className="border-b border-border">
-                        <Link to={`/shows/${shows[0]!.slug}`} className="group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2/70">
+                        <Link to={`/shows/${shows[0]!.slug}`} className="group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-colors hover:bg-accent">
                           <DateBlock date={date} />
-                          <span className="flex-1 text-15 font-semibold group-hover:text-accent">
+                          <span className="flex-1 text-15 font-semibold group-hover:text-primary">
                             Day {dayNumber(date, dayIdx)}
-                            <span className="block text-sm font-normal text-text-subtle">Open this day</span>
+                            <span className="block text-sm font-normal text-subtle-foreground">Open this day</span>
                           </span>
                           {shows[0]!.status
                             ? <StatusBadge status={shows[0]!.status} />
-                            : <span className="text-sm text-text-subtle">{plural(shows[0]!.artists.length, "artist")}</span>}
-                          <Chevron className="text-text-subtle group-hover:text-accent" />
+                            : <span className="text-sm text-subtle-foreground">{plural(shows[0]!.artists.length, "artist")}</span>}
+                          <Chevron className="text-subtle-foreground group-hover:text-primary" />
                         </Link>
                       </div>
                       {chips(shows[0]!.id, removeButton(shows[0]!))}
@@ -669,7 +666,7 @@ export function FestivalDetailPage() {
             })}
           </div>
         ) : (
-          <p className="text-sm text-text-subtle">No artists added yet.</p>
+          <p className="text-sm text-subtle-foreground">No artists added yet.</p>
         )}
       </div>
 
@@ -682,17 +679,17 @@ export function FestivalDetailPage() {
         <section className="space-y-3">
           <h2 className="h-section px-0.5">
             {festival.brand ? `More ${festival.brand}` : "Other years"}
-            <span className="ml-2 font-body text-sm font-medium text-text-subtle">{otherYears.length + 1} years</span>
+            <span className="ml-2 font-body text-sm font-medium text-subtle-foreground">{otherYears.length + 1} years</span>
           </h2>
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
             {otherYears.map((o) => (
               <Link key={o.slug} to={`/festivals/${o.slug}`} className="group">
-                <div className="aspect-3/4 overflow-hidden rounded-xl border border-border bg-surface-2 transition-colors group-hover:border-accent">
+                <div className="aspect-3/4 overflow-hidden rounded-xl border border-border bg-muted transition-colors group-hover:border-primary">
                   {o.flyerUrl
                     ? <img src={o.flyerUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-                    : <div className="flex h-full items-center justify-center font-display text-2xl text-text-subtle">{o.year ?? "?"}</div>}
+                    : <div className="flex h-full items-center justify-center font-display text-2xl text-subtle-foreground">{o.year ?? "?"}</div>}
                 </div>
-                <p className="mt-1.5 truncate text-sm font-semibold group-hover:text-accent">{o.year ?? o.name}</p>
+                <p className="mt-1.5 truncate text-sm font-semibold group-hover:text-primary">{o.year ?? o.name}</p>
               </Link>
             ))}
           </div>
@@ -704,11 +701,11 @@ export function FestivalDetailPage() {
         <div className="border-t border-border pt-6 mt-8">
           <button
             onClick={() => void handleDeleteFestival()}
-            className="text-sm font-semibold text-text-subtle hover:text-highlight transition-colors"
+            className="text-sm font-semibold text-subtle-foreground hover:text-highlight transition-colors"
           >
             Ungroup festival
           </button>
-          <p className="mt-1 text-xs text-text-subtle">Its shows stay as ordinary shows. A festival whose last show is removed goes on its own.</p>
+          <p className="mt-1 text-xs text-subtle-foreground">Its shows stay as ordinary shows. A festival whose last show is removed goes on its own.</p>
         </div>
       )}
     </div>
@@ -759,9 +756,9 @@ function AddShowsSheet({ festival, onClose }: { festival: FestivalDetail; onClos
     <Sheet title="Add shows" subtitle={from ? "Standalone shows from a week either side of the festival." : "Standalone shows from the festival's year."} onClose={onClose}>
       <div className="space-y-4 p-4 sm:p-5">
         {q.isLoading ? <Loading /> : candidates.length === 0 ? (
-          <p className="py-6 text-center text-sm text-text-subtle">No standalone shows around these dates.</p>
+          <p className="py-6 text-center text-sm text-subtle-foreground">No standalone shows around these dates.</p>
         ) : (
-          <div className="card divide-etched overflow-hidden">
+          <div className="rounded-xl border border-border bg-card divide-etched overflow-hidden">
             {candidates.map((c) => (
               <EventRow
                 key={c.id}

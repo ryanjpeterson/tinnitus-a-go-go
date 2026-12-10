@@ -20,9 +20,10 @@
  * `-size` (an em multiple every text size follows: headings and body each ±);
  * and tune colour vibrancy and layer contrast with two sliders.
  *
- * Tokens are CSS variables holding "R G B" channels, so Tailwind classes keep
- * their opacity modifiers (`bg-accent/15`). The defaults live in
- * globals.css too, so the app looks right before any script runs; index.html
+ * Tokens are CSS variables holding "R G B" channels (--c-bg, --c-accent…).
+ * globals.css maps them once onto shadcn's variable names (--background,
+ * --primary…), which every class uses (`bg-primary/15`). The defaults live
+ * in tokens.css, so the app looks right before any script runs; index.html
  * applies the last-used theme from localStorage before first paint.
  *
  * Part of jimbo-ui (foundation — don't edit here; change jimbo-ui and update).
@@ -63,11 +64,21 @@ export interface Theme {
    * for a simple one-colour scheme.
    */
   infer?: "contrast" | "tonal";
+  /**
+   * Columns in a tile grid on desktop (from 1024 px): `MediaGrid`, `List`
+   * tiles. 3–8; left out, each grid uses its own count. A grid's own
+   * `columns` (its desktop picker) overrides it. Not part of a look: picking
+   * a look keeps it.
+   */
+  gridColumns?: number;
 }
+
+/** The desktop grid column counts a theme or a grid can pick. */
+export const GRID_COLUMNS = [3, 4, 5, 6, 7, 8] as const;
 
 /** A theme as a server or cache returns it: anything may be missing or null. */
 export type SavedTheme = { [K in "accent" | "background" | "highlight" | "support"]?: string | null }
-  & { fonts?: Theme["fonts"] | null; infer?: Theme["infer"] | null; vibrancy?: number | null; contrast?: number | null; backdrop?: Backdrop | null; motif?: MotifKey | null };
+  & { fonts?: Theme["fonts"] | null; infer?: Theme["infer"] | null; vibrancy?: number | null; contrast?: number | null; backdrop?: Backdrop | null; motif?: MotifKey | null; gridColumns?: number | null };
 
 /**
  * The fonts a theme can use. `css` is the font stack; `google` the Google Fonts
@@ -88,6 +99,7 @@ export const FONTS: Record<string, FontDef> = {
   "plus-jakarta": { label: "Plus Jakarta", group: "Sans", css: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Plus+Jakarta+Sans:wght@300..800", weights: [300, 800] },
   // Avenir Next / Avenir where the device has them (Apple), Nunito Sans (the nearest Google font) elsewhere.
   avenir:         { label: "Avenir", group: "Sans", css: "'Avenir Next', 'Avenir', 'Nunito Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Nunito+Sans:wght@300..900", weights: [300, 900] },
+  "fira-sans":    { label: "Fira Sans", group: "Sans", css: "'Fira Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Fira+Sans:wght@300;400;500;600;700;800", weights: [300, 800] },
   figtree:        { label: "Figtree", group: "Sans", css: "'Figtree', ui-sans-serif, system-ui, sans-serif", google: "family=Figtree:wght@300..900", weights: [300, 900] },
   newsreader:     { label: "Newsreader", group: "Serif", css: "'Newsreader', ui-serif, Georgia, serif", google: "family=Newsreader:opsz,wght@6..72,300..800", weights: [300, 800] },
   "source-serif": { label: "Source Serif", group: "Serif", css: "'Source Serif 4', ui-serif, Georgia, serif", google: "family=Source+Serif+4:opsz,wght@8..60,300..900", weights: [300, 900] },
@@ -340,7 +352,7 @@ export const BACKDROPS: { key: BackdropPattern; label: string; hint: string; gro
 export const BACKDROP_BASES = ["solid", "gradient", "glow"] as const;
 
 /** A theme with all four colours filled in (missing ones inferred). */
-export type FullTheme = Required<Theme>;
+export type FullTheme = Required<Omit<Theme, "gridColumns">> & Pick<Theme, "gridColumns">;
 
 /** The colours a theme may leave out. */
 export const OPTIONAL_KEYS = ["highlight", "support"] as const;
@@ -349,6 +361,10 @@ export const OPTIONAL_KEYS = ["highlight", "support"] as const;
 export const THEME_KEYS = ["accent", "highlight", "support", "background"] as const;
 
 export const DEFAULT_THEME: Theme = BRAND.defaultTheme;
+/** The app's section colours (`BRAND.sections`, up to eight), checked; see `sectionColours`. */
+export const SECTION_LIMIT = 8;
+export const SECTIONS: string[] = ((BRAND as { sections?: readonly string[] }).sections ?? [])
+  .filter((v): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)).slice(0, SECTION_LIMIT);
 
 export const THEME_STORAGE_KEY = `${BRAND.storagePrefix}.theme`;
 /** The computed CSS variables, cached for index.html to apply before first paint. */
@@ -389,9 +405,11 @@ export const isHex = (v: string): boolean => /^#[0-9a-f]{6}$/i.test(v);
 
 /**
  * Contrast targets (WCAG ratios) the derived colours are stepped to meet on
- * every background, measured on cards — the surface most text sits on.
+ * every background. Layers are measured on cards; muted and subtle text on
+ * fields (surface-2) — the weakest surface text sits on — so they hold on
+ * the page, cards, fields, chips and secondary buttons alike.
  */
-export const CONTRAST_TARGETS = { card: 1.2, card2: 1.15, border: 1.8, muted: 5, subtle: 3.8 } as const;
+export const CONTRAST_TARGETS = { card: 1.2, card2: 1.15, border: 1.8, muted: 5.8, subtle: 4.7 } as const;
 
 /** Smallest t in [min, max] where mix(from, to, t) reaches `target` contrast with `against` (it grows with t). */
 function stepTo(from: RGB, to: RGB, against: RGB, target: number, min: number, max: number): number {
@@ -476,7 +494,7 @@ function tonal(theme: Theme, others: string[], target: number, apart: number): s
  * saturated, made to reach 3.5:1 on the page. A grey accent gets a red.
  */
 export function deriveHighlight(theme: Theme): string {
-  if (theme.infer === "tonal") return tonal(theme, [], 3.5, 15) ?? deriveHighlight({ ...theme, infer: "contrast" });
+  if (theme.infer === "tonal") return tonal(theme, [], 3.7, 23) ?? deriveHighlight({ ...theme, infer: "contrast" });
   const [ha, sa, la] = rgbToHsl(hexToRgb(theme.accent));
   const grey = sa < 0.15;
   return readableOn(hexToRgb(theme.background), grey ? 350 : (ha + 150) % 360, grey ? 0.85 : Math.max(0.6, sa), grey ? 0.6 : la, 3.5);
@@ -490,7 +508,7 @@ export function deriveHighlight(theme: Theme): string {
 export function deriveSupport(theme: Theme): string {
   if (theme.infer === "tonal") {
     const hl = theme.highlight ?? deriveHighlight(theme);
-    return tonal(theme, [hl], 5.4, 10) ?? deriveSupport({ ...theme, infer: "contrast" });
+    return tonal(theme, [hl], 5.4, 16) ?? deriveSupport({ ...theme, infer: "contrast" });
   }
   const bg = hexToRgb(theme.background);
   const [ha, sa, la] = rgbToHsl(hexToRgb(theme.accent));
@@ -523,6 +541,7 @@ export function fullTheme(theme: Theme): FullTheme {
       contrast: theme.backdrop?.contrast ?? 1, saturation: theme.backdrop?.saturation ?? 1, motion: theme.backdrop?.motion ?? "none", speed: theme.backdrop?.speed ?? 1 },
     motif: MOTIFS.some((m) => m.key === theme.motif) ? theme.motif! : "dots",
     infer: theme.infer ?? "contrast",
+    gridColumns: gridColumnsOf(theme.gridColumns),
   };
 }
 
@@ -565,7 +584,13 @@ export function ownColours(theme: Theme): Theme {
     ...(theme.contrast !== undefined && theme.contrast !== 1 ? { contrast: theme.contrast } : {}),
     ...(ownBackdrop(theme.backdrop) ? { backdrop: ownBackdrop(theme.backdrop) } : {}),
     ...(theme.motif && theme.motif !== "dots" && MOTIFS.some((m) => m.key === theme.motif) ? { motif: theme.motif } : {}),
+    ...(gridColumnsOf(theme.gridColumns) ? { gridColumns: gridColumnsOf(theme.gridColumns) } : {}),
   };
+}
+
+/** A desktop column count if it's one a grid can take (`GRID_COLUMNS`), else undefined (each grid's own). */
+export function gridColumnsOf(n: unknown): number | undefined {
+  return typeof n === "number" && (GRID_COLUMNS as readonly number[]).includes(n) ? n : undefined;
 }
 
 /**
@@ -628,18 +653,102 @@ export function deriveColors(input: Theme): Record<string, RGB> {
     "surface-2": surface2,
     border,
     text,
-    // Secondary text fades toward the page only as far as it stays readable on cards.
-    "text-muted": mix(text, bg, fadeTo(text, bg, surface, T.muted, 0.4)),
-    "text-subtle": mix(text, bg, fadeTo(text, bg, surface, T.subtle, 0.6)),
+    // Secondary text fades toward the page only as far as it stays readable on fields
+    // (surface-2, the weakest surface text sits on), so it holds on cards and the page too.
+    "text-muted": mix(text, bg, fadeTo(text, bg, surface2, T.muted, 0.4)),
+    "text-subtle": mix(text, bg, fadeTo(text, bg, surface2, T.subtle, 0.6)),
     ...family("accent", hexToRgb(theme.accent)),
     ...family("highlight", hexToRgb(theme.highlight)),
     ...family("support", hexToRgb(theme.support)),
+    ...sectionColours(SECTIONS, bg, text),
   };
+}
+
+/**
+ * Section colours: up to eight fixed colours an app gives its sections
+ * (`BRAND.sections`), the same in every look. Each comes with its foreground
+ * (white or the text colour, whichever reads better: always ≥ 4.5:1) and a
+ * mark colour for text-free marks (bars, lines, dots), which is the colour
+ * itself where it reaches 3:1 on the page and otherwise its own lighter shade
+ * (dark pages) or darker shade (light pages), stepped until it does (C9).
+ */
+export function sectionColours(sections: readonly string[], bg: RGB, text: RGB): Record<string, RGB> {
+  const out: Record<string, RGB> = {};
+  const toward = luminance(bg) > 0.4 ? BLACK : WHITE;
+  sections.slice(0, SECTION_LIMIT).forEach((hex, i) => {
+    const c = hexToRgb(hex);
+    const n = i + 1;
+    out[`section-${n}`] = c;
+    out[`on-section-${n}`] = contrast(c, WHITE) >= contrast(c, text) ? WHITE : text;
+    let mark = c;
+    for (let t = 0.05; contrast(mark, bg) < 3 && t <= 1; t += 0.05) mark = mix(c, toward, t);
+    out[`section-${n}-mark`] = mark;
+  });
+  return out;
 }
 
 /** The same colours as hex strings — for canvas, maps and other non-CSS uses. */
 export function themeHex(theme: Theme): Record<string, string> {
   return Object.fromEntries(Object.entries(deriveColors(theme)).map(([k, v]) => [k, rgbToHex(v)]));
+}
+
+/** CSS saturate(s) on one colour (the hero blur layer is saturate-150). */
+function saturated([r, g, b]: RGB, s = 1.5): RGB {
+  const c = (v: number) => Math.max(0, Math.min(255, v));
+  return [
+    c((0.213 + 0.787 * s) * r + (0.715 - 0.715 * s) * g + (0.072 - 0.072 * s) * b),
+    c((0.213 - 0.213 * s) * r + (0.715 + 0.285 * s) * g + (0.072 - 0.072 * s) * b),
+    c((0.213 - 0.213 * s) * r + (0.715 - 0.715 * s) * g + (0.072 + 0.928 * s) * b),
+  ];
+}
+
+/** What hero text must reach on whatever is behind it: the title, its lines and eyebrow, and the eyebrow's colour on a blur. */
+export const HERO_TARGETS = { title: 7, line: 4.5 } as const;
+
+/**
+ * The worst pixels a hero's text can land on. A picture (Hero, Banner) can
+ * be anything, so pure white and pure black; the theme's own blur
+ * (HeroSection, PageHeader) at most a strong wash of a brand colour, after
+ * the layer's saturate-150, on the page.
+ */
+function heroWorst(theme: Theme, kind: "image" | "blur"): RGB[] {
+  if (kind === "image") return [WHITE, BLACK];
+  const c = deriveColors(theme);
+  return (["accent", "highlight", "support"] as const).map((k) => mix(c.bg!, saturated(c[k]!), 0.6));
+}
+
+/**
+ * How much of the page colour covers a hero's picture or blur (0–1) so its
+ * text reads on any of it: the least that keeps the title ≥ 7:1 and the
+ * eyebrow and lines (muted, and support on a blur) ≥ 4.5:1 over the worst
+ * pixels (heroWorst). Set as --hero-scrim-image / --hero-scrim-blur.
+ */
+export function heroScrims(theme: Theme): { image: number; blur: number } {
+  const c = deriveColors(theme);
+  const solve = (kind: "image" | "blur") => {
+    const worst = heroWorst(theme, kind);
+    const inks: [RGB, number][] = [[c.text!, HERO_TARGETS.title], [c["text-muted"]!, HERO_TARGETS.line], ...(kind === "blur" ? [[c.support!, HERO_TARGETS.line] as [RGB, number]] : [])];
+    // A little over target, so the colours' rounding to whole channels never drops one under.
+    const ok = (a: number) => worst.every((p) => inks.every(([ink, t]) => contrast(ink, mix(p, c.bg!, a)) >= t * 1.02));
+    if (ok(0.2)) return 0.2;
+    let lo = 0.2, hi = 1;
+    for (let i = 0; i < 20; i++) { const a = (lo + hi) / 2; if (ok(a)) hi = a; else lo = a; }
+    return Math.ceil(hi * 100) / 100;
+  };
+  return { image: solve("image"), blur: solve("blur") };
+}
+
+/** The lowest contrast hero text gets over its scrim, as a share of its target (1 = exactly on target). */
+export function heroScore(theme: Theme): number {
+  const c = deriveColors(theme);
+  const sc = heroScrims(theme);
+  let worst = Infinity;
+  for (const kind of ["image", "blur"] as const) {
+    const backs = heroWorst(theme, kind).map((p) => mix(p, c.bg!, sc[kind]));
+    const inks: [RGB, number][] = [[c.text!, HERO_TARGETS.title], [c["text-muted"]!, HERO_TARGETS.line], ...(kind === "blur" ? [[c.support!, HERO_TARGETS.line] as [RGB, number]] : [])];
+    for (const p of backs) for (const [ink, t] of inks) worst = Math.min(worst, contrast(ink, p) / t);
+  }
+  return worst;
 }
 
 /** A Google Maps style rule (the shape of google.maps.MapTypeStyle, without needing its types). */
@@ -1666,7 +1775,10 @@ export function tokensCss(theme: Theme): string {
   if (f.bodyTracking !== 0) lines.push(`  --font-body-tracking: ${f.bodyTracking}em;`);
   if (f.headingsSize !== 1) lines.push(`  --font-display-size: ${f.headingsSize};`);
   if (f.bodySize !== 1) lines.push(`  --font-body-size: ${f.bodySize};`);
+  const scrim = heroScrims(theme);
+  lines.push(`  --hero-scrim-image: ${scrim.image};`, `  --hero-scrim-blur: ${scrim.blur};`);
   if (motifMask(theme) !== "none") lines.push(`  --motif-mask: ${motifMask(theme)};`, "  --motif-radius: 0px;");
+  if (gridColumnsOf(theme.gridColumns)) lines.push(`  --grid-cols: ${gridColumnsOf(theme.gridColumns)};`);
   return [
     `/* This app's default theme tokens ("R G B" channels), so the page looks right`,
     `   before any script runs. Owned by the app; generate from BRAND.defaultTheme`,
@@ -1730,6 +1842,7 @@ export function importTheme(text: string): { theme: Theme; name?: string } {
       return { pattern, base, intensity: num(bd.intensity, 0, 1), scale: num(bd.scale, 0.5, 2), contrast: num(bd.contrast, 0.3, 2), saturation: num(bd.saturation, 0, 1.6), motion, speed: num(bd.speed, 0.5, 2) };
     })(),
     motif: MOTIFS.find((x) => x.key === raw.motif)?.key,
+    gridColumns: gridColumnsOf(raw.gridColumns),
   };
   const name = typeof obj.name === "string" ? obj.name.slice(0, 80) : undefined;
   return { theme: ownColours(theme), ...(name ? { name } : {}) };
@@ -1757,8 +1870,13 @@ export function themeVars(theme: Theme): Record<string, string> {
   vars["--bg-position"] = bd.position;
   vars["--bg-repeat"] = bd.repeat;
   vars["--bg-animation"] = backdropAnimation(theme);
+  const scrim = heroScrims(theme);
+  vars["--hero-scrim-image"] = String(scrim.image);
+  vars["--hero-scrim-blur"] = String(scrim.blur);
   vars["--motif-mask"] = motifMask(theme);
   vars["--motif-radius"] = motifMask(theme) === "none" ? "9999px" : "0px";
+  // Desktop tile-grid columns. "initial" leaves the variable unset, so each grid falls back to its own count.
+  vars["--grid-cols"] = String(gridColumnsOf(theme.gridColumns) ?? "initial");
   return vars;
 }
 
@@ -1875,16 +1993,20 @@ export function toneOf(theme: Theme): PageTone {
 }
 
 /** The readability targets every template meets (scripts/contrast.mjs): the names of any it misses. */
-export const TEMPLATE_TARGETS = { text: 7, muted: 4.5, subtle: 3.5, border: 1.75, card: 1.19, accent: 3, highlight: 3, support: 4.5, button: 4.5, apart: 10 } as const;
+export const TEMPLATE_TARGETS = { text: 7, muted: 5.5, subtle: 4.5, hero: 1, border: 1.75, card: 1.19, accent: 3.5, highlight: 3.5, support: 4.5, button: 4.5, apart: 15 } as const;
 export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGETS, number> {
   const c = themeHex(theme);
   return {
-    text: contrast(c.text!, c.surface!), muted: contrast(c["text-muted"]!, c.surface!), subtle: contrast(c["text-subtle"]!, c.surface!),
+    // Text on the weakest surface it sits on: fields, chips and secondary buttons (surface-2).
+    text: contrast(c.text!, c["surface-2"]!), muted: contrast(c["text-muted"]!, c["surface-2"]!), subtle: contrast(c["text-subtle"]!, c["surface-2"]!),
+    // Hero text over its scrim (share of HERO_TARGETS). Floating controls are solid cards (S6), so the text targets cover them.
+    hero: heroScore(theme),
     border: contrast(c.border!, c.surface!), card: contrast(c.surface!, c.bg!),
     accent: contrast(c.accent!, c.bg!), highlight: contrast(c.highlight!, c.bg!), support: contrast(c.support!, c.surface!),
     button: contrast(c["on-accent"]!, c.accent!),
-    // Accent and highlight need 15 apart; the other pairs 10 (scaled so the one target covers both).
-    apart: Math.min(deltaE(c.accent!, c.highlight!) * (10 / 15), deltaE(c.accent!, c.support!), deltaE(c.highlight!, c.support!)),
+    // Accent and highlight need 22 apart; the other pairs 15 (scaled so the one target covers both).
+    // Closer than that and two roles read as one colour: an eyebrow looks like a link, a badge like a button.
+    apart: Math.min(deltaE(c.accent!, c.highlight!) * (15 / 22), deltaE(c.accent!, c.support!), deltaE(c.highlight!, c.support!)),
   };
 }
 export function templateIssues(theme: Theme): string[] {
@@ -1916,7 +2038,7 @@ function atLuminance(base: RGB, target: number): RGB {
  * readability target in that tone.
  */
 export function atTone(theme: Theme, tone: PageTone, extra: string[] = []): Theme | null {
-  if (toneOf(theme) === tone) return theme;
+  if (toneOf(theme) === tone && !templateIssues(theme).length) return theme;
   const own: string[] = [];
   for (const h of [theme.accent, theme.highlight, theme.support, ...extra, theme.background]) {
     if (h && isHex(h) && !own.some((o) => deltaE(o, h) < 8)) own.push(h.toUpperCase());
@@ -1953,10 +2075,10 @@ function rolesOn(theme: Theme, own: string[], page: string, lightPage: boolean):
     }
     return null;
   };
-  const accent = pick((c) => contrast(c, page) >= 3.2 && onBest(c) >= 4.7, []);
+  const accent = pick((c) => contrast(c, page) >= 3.7 && onBest(c) >= 4.7, []);
   if (!accent) return null;
-  const highlight = theme.highlight ? pick((c) => contrast(c, page) >= 3.2, [[accent, 16]]) : null;
-  const support = theme.support ? pick((c) => contrast(c, surface) >= 4.7, [[accent, 11], ...(highlight ? [[highlight, 11]] as [string, number][] : [])]) : null;
+  const highlight = theme.highlight ? pick((c) => contrast(c, page) >= 3.7, [[accent, 23]]) : null;
+  const support = theme.support ? pick((c) => contrast(c, surface) >= 4.7, [[accent, 16], ...(highlight ? [[highlight, 16]] as [string, number][] : [])]) : null;
   return {
     accent, background: page, ...(highlight ? { highlight } : {}), ...(support ? { support } : {}),
     // A role no own colour can fill is left to shades of the accent, never a new hue.

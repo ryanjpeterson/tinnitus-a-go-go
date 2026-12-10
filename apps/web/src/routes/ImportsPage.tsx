@@ -4,11 +4,12 @@ import { api, ApiError, type ImportRow } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { EmptyState, List, PageHeader, Section } from "@/components/ui/kit";
 import type { ExportFormat } from "@/lib/api";
+import { Label } from "@/components/ui/label";
 
 const STATUS_COLORS: Record<ImportRow["status"], string> = {
-  queued: "text-text-muted",
-  running: "text-accent",
-  completed: "text-emerald-400",
+  queued: "text-muted-foreground",
+  running: "text-primary",
+  completed: "text-primary",
   failed: "text-highlight",
 };
 
@@ -63,24 +64,24 @@ export function ImportsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Admin" title="Import & export" />
+      <PageHeader pattern="hexagons" tone="highlight" eyebrow="Admin" title="Import & export" />
 
       <ExportSection />
 
       <h2 className="h-section px-0.5">Import</h2>
       <p className="meta -mt-3">
-        Upload a <span className="font-semibold text-text-base">Concerts - Shows.csv</span>. Rows are grouped by date and
+        Upload a <span className="font-semibold text-foreground">Concerts - Shows.csv</span>. Rows are grouped by date and
         venue, artists and venues are matched or created, and past shows are marked attended.
       </p>
 
-      <form onSubmit={handleSubmit} className="card space-y-4 p-4 sm:p-5">
-        <label className="label" htmlFor="csv-file">CSV file</label>
+      <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-card space-y-4 p-4 sm:p-5">
+        <Label htmlFor="csv-file">CSV file</Label>
         <input
           id="csv-file"
           ref={fileInputRef}
           type="file"
           accept=".csv,text/csv"
-          className="block w-full text-sm text-text-muted file:mr-4 file:h-10 file:rounded-control file:border-0 file:bg-surface-2 file:px-4 file:text-sm file:font-semibold file:text-text-base hover:file:bg-border"
+          className="block w-full text-sm text-muted-foreground file:mr-4 file:h-10 file:rounded-control file:border-0 file:bg-muted file:px-4 file:text-sm file:font-semibold file:text-foreground hover:file:bg-border"
         />
         {error && <p className="text-sm text-highlight">{error}</p>}
         <div className="flex items-center gap-3">
@@ -96,15 +97,15 @@ export function ImportsPage() {
           title={active.originalFilename ?? "Import"}
           action={<span className={`text-sm font-semibold capitalize ${STATUS_COLORS[active.status]}`}>{active.status}</span>}
         >
-          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
-            <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
           </div>
           <p className="meta mt-2">{active.processedRows} / {active.totalRows} shows · {pct}%</p>
 
           {active.summary && (
             <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {Object.entries(active.summary).map(([k, v]) => (
-                <div key={k} className="rounded-xl bg-surface-2 px-3 py-2.5">
+                <div key={k} className="rounded-xl bg-muted px-3 py-2.5">
                   <dt className="eyebrow">{k.replace(/([A-Z])/g, " $1")}</dt>
                   <dd className="font-display text-2xl">{v}</dd>
                 </div>
@@ -136,7 +137,7 @@ export function ImportsPage() {
                 key={row.id}
                 type="button"
                 onClick={() => setActiveId(row.id)}
-                className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2/70"
+                className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-accent"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-15 font-semibold">{row.originalFilename ?? row.id}</span>
@@ -193,12 +194,12 @@ function ExportSection() {
       <List>
         {EXPORTS.map((e) => (
           <button key={e.format} type="button" onClick={() => void download(e.format)} disabled={busy !== null}
-            className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2/70 disabled:opacity-60">
+            className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-accent disabled:opacity-60">
             <span className="min-w-0">
               <span className="block text-15 font-semibold">{e.label}</span>
               <span className="meta block">{e.sub}</span>
             </span>
-            <span className="shrink-0 text-sm font-semibold text-accent">{busy === e.format ? "Preparing…" : "Download"}</span>
+            <span className="shrink-0 text-sm font-semibold text-primary">{busy === e.format ? "Preparing…" : "Download"}</span>
           </button>
         ))}
       </List>

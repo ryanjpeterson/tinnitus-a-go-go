@@ -10,6 +10,7 @@ import { ServicesPanel } from "@/components/ServicesPanel";
 import { LinkCard, PageHeader } from "@/components/ui/kit";
 import { JimboConfigLink } from "./JimboConfigPage";
 import { NotificationsLink } from "./NotificationsPage";
+import { Input } from "@/components/ui/input";
 
 export function AccountPage() {
   const { user, signOut } = useAuth();
@@ -47,76 +48,76 @@ export function AccountPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <PageHeader eyebrow={`@${user?.username ?? ""}`} title="Account" />
+      <PageHeader pattern="geometry" tone="support" eyebrow={`@${user?.username ?? ""}`} title="Account" />
 
       {/* Profile info — read-only */}
-      <div className="card space-y-3 p-4 sm:p-5">
+      <div className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
         <h2 className="h-section mb-3">Profile</h2>
         <div className="flex justify-between gap-3 text-15">
-          <span className="text-text-muted">Username</span>
-          <span className="text-text-base">@{user?.username}</span>
+          <span className="text-muted-foreground">Username</span>
+          <span className="text-foreground">@{user?.username}</span>
         </div>
         <div className="flex justify-between gap-3 text-15">
-          <span className="text-text-muted">Email</span>
-          <span className="text-text-base">{user?.email}</span>
+          <span className="text-muted-foreground">Email</span>
+          <span className="text-foreground">{user?.email}</span>
         </div>
         {user?.isAdmin && (
           <div className="flex justify-between gap-3 text-15">
-            <span className="text-text-muted">Role</span>
-            <span className="text-accent text-sm">Admin</span>
+            <span className="text-muted-foreground">Role</span>
+            <span className="text-primary text-sm">Admin</span>
           </div>
         )}
       </div>
 
       {/* Change password */}
-      <div className="card p-4 sm:p-5">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <h2 className="h-section mb-4">Change password</h2>
         <form onSubmit={(e) => void handleChangePassword(e)} className="space-y-3">
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-text-muted">Current password</label>
-            <input
+            <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">Current password</label>
+            <Input
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="field h-12 w-full sm:h-11"
+              className="w-full"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-text-muted">New password</label>
-            <input
+            <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">New password</label>
+            <Input
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
               autoComplete="new-password"
-              className="field h-12 w-full sm:h-11"
+              className="w-full"
             />
-            <p className="text-sm text-text-subtle mt-1">Minimum 12 characters</p>
+            <p className="text-sm text-subtle-foreground mt-1">Minimum 12 characters</p>
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-semibold text-text-muted">Confirm new password</label>
-            <input
+            <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">Confirm new password</label>
+            <Input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
               autoComplete="new-password"
-              className="field h-12 w-full sm:h-11"
+              className="w-full"
             />
           </div>
 
           {error && <p className="text-sm text-highlight">{error}</p>}
-          {success && <p className="text-sm text-accent">Password updated.</p>}
+          {success && <p className="text-sm text-primary">Password updated.</p>}
 
-          <button
+          <Button
             type="submit"
             disabled={saving}
-            className="h-12 w-full sm:h-11 sm:w-auto sm:px-6 btn btn-primary"
+            className="w-full sm:w-auto"
           >
             {saving ? "Saving…" : "Update password"}
-          </button>
+          </Button>
         </form>
       </div>
 
@@ -142,7 +143,7 @@ export function AccountPage() {
         <Button variant="secondary" onClick={() => void signOut()} className="h-12 w-full rounded-control text-15 text-highlight">
           Sign out
         </Button>
-        <p className="text-center text-sm text-text-subtle">tinnitus a-go-go · v{__APP_VERSION__}</p>
+        <p className="text-center text-sm text-subtle-foreground">tinnitus a-go-go · v{__APP_VERSION__}</p>
       </div>
     </div>
   );
@@ -168,7 +169,7 @@ function CalendarCard() {
   };
 
   return (
-    <div className="card space-y-3 p-4 sm:p-5">
+    <div className="rounded-xl border border-border bg-card space-y-3 p-4 sm:p-5">
       <div>
         <h2 className="h-section">Calendar</h2>
         <p className="meta mt-1">
@@ -183,7 +184,7 @@ function CalendarCard() {
           <Button variant="ghost" onClick={() => void reset()}>New link</Button>
         </div>
       )}
-      <p className="text-xs text-text-subtle">Google Calendar: Other calendars → From URL, and paste the link.</p>
+      <p className="text-xs text-subtle-foreground">Google Calendar: Other calendars → From URL, and paste the link.</p>
     </div>
   );
 }

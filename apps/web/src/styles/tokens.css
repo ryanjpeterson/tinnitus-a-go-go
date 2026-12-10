@@ -3,14 +3,14 @@
    with jimbo-ui's scripts/tokens.mjs (or export it from a Brand page).
    src/lib/theme.ts overrides them at runtime. */
 :root {
-  --c-bg: 20 20 22;
-  --c-bg-deep: 26 26 28;
-  --c-surface: 37 37 39;
-  --c-surface-2: 47 47 49;
-  --c-border: 76 76 78;
+  --c-bg: 18 21 14;
+  --c-bg-deep: 24 27 20;
+  --c-surface: 35 38 31;
+  --c-surface-2: 45 48 42;
+  --c-border: 75 77 72;
   --c-text: 250 248 244;
-  --c-text-muted: 158 157 155;
-  --c-text-subtle: 127 126 126;
+  --c-text-muted: 171 171 166;
+  --c-text-subtle: 154 154 148;
   --c-accent: 168 255 62;
   --c-accent-hover: 185 255 101;
   --c-on-accent: 20 20 22;
@@ -20,10 +20,10 @@
   --c-accent-darker: 84 128 31;
   --c-accent-top: 194 255 120;
   --c-accent-bottom: 168 255 62;
-  --c-accent-950: 35 44 26;
-  --c-accent-900: 61 86 33;
-  --c-accent-800: 79 114 38;
-  --c-accent-700: 94 138 42;
+  --c-accent-950: 33 44 19;
+  --c-accent-900: 60 87 27;
+  --c-accent-800: 78 115 33;
+  --c-accent-700: 93 138 38;
   --c-highlight: 255 61 110;
   --c-highlight-hover: 255 100 139;
   --c-on-highlight: 255 255 255;
@@ -33,10 +33,10 @@
   --c-highlight-darker: 128 31 55;
   --c-highlight-top: 255 61 110;
   --c-highlight-bottom: 184 44 79;
-  --c-highlight-950: 44 24 31;
-  --c-highlight-900: 86 31 47;
-  --c-highlight-800: 114 36 57;
-  --c-highlight-700: 138 41 66;
+  --c-highlight-950: 42 25 24;
+  --c-highlight-900: 84 32 41;
+  --c-highlight-800: 113 37 52;
+  --c-highlight-700: 137 41 62;
   --c-support: 46 197 255;
   --c-support-hover: 88 209 255;
   --c-on-support: 20 20 22;
@@ -46,9 +46,11 @@
   --c-support-darker: 23 99 128;
   --c-support-top: 109 214 255;
   --c-support-bottom: 46 197 255;
-  --c-support-950: 23 38 45;
-  --c-support-900: 27 70 87;
-  --c-support-800: 30 91 115;
-  --c-support-700: 33 109 139;
+  --c-support-950: 21 39 38;
+  --c-support-900: 26 70 81;
+  --c-support-800: 29 91 110;
+  --c-support-700: 32 109 135;
+  --hero-scrim-image: 0.82;
+  --hero-scrim-blur: 0.66;
   color-scheme: dark;
 }

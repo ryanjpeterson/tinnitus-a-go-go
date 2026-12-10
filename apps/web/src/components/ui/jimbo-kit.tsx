@@ -1418,13 +1418,16 @@ export function EntityRow({ to, name, imageUrl, sub, meta, round = false, avatar
 
 /**
  * One item of a numbered list — a track in a playlist, a step, a ranked entry — as a row: its position, an
- * optional `mark` (a `SectionMark`, a status dot), the title (a link with `to`) and a subtitle, short trailing
+ * optional cover thumb (`imageUrl`) or `mark` (a `SectionMark`, a status dot), the title (a link with `to`) and a subtitle, short trailing
  * `facts` (on phones they move under the subtitle), and a `detail` that opens and closes in place below the
  * row (why it's here, its notes). Put several in a `List`.
  */
-export function TrackRow({ position, mark, title, to, subtitle, facts, detail, showLabel = "Details", hideLabel = "Hide", defaultOpen = false }: {
+export function TrackRow({ position, mark, imageUrl, title, to, subtitle, facts, detail, showLabel = "Details", hideLabel = "Hide", defaultOpen = false }: {
   position: number;
   mark?: ReactNode;
+  /** A cover thumb before the title, square and rounded like `EntityRow`'s; `null` (or a picture that fails to
+   *  load) shows the flat circle with the title's initials. Leave it out for no thumb. */
+  imageUrl?: string | null;
   title: string;
   /** Makes the title a link. */
   to?: string;
@@ -1439,10 +1442,19 @@ export function TrackRow({ position, mark, title, to, subtitle, facts, detail, s
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
+  const shown = useImageOrFallback(imageUrl);
+  const thumb = imageUrl === undefined ? null : shown.src ? (
+    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-muted">
+      <img src={shown.src} alt="" loading="lazy" onError={shown.onError} className="h-full w-full object-cover" />
+    </div>
+  ) : (
+    <div aria-hidden="true" className="dot-support flex h-11 w-11 shrink-0 items-center justify-center font-display text-sm text-support-foreground">{initials(title)}</div>
+  );
   return (
     <div data-slot="track-row" className="px-4 py-3">
       <div className="flex min-h-[52px] items-center gap-3">
         <span className="w-7 shrink-0 text-right font-display text-lg tabular-nums text-subtle-foreground">{position}</span>
+        {thumb}
         {mark}
         <div className="min-w-0 flex-1">
           {to
@@ -1459,7 +1471,7 @@ export function TrackRow({ position, mark, title, to, subtitle, facts, detail, s
         )}
       </div>
       {detail != null && (
-        <div id={`${id}-detail`} hidden={!open} className="mt-2 break-words pl-10 text-sm text-muted-foreground">{detail}</div>
+        <div id={`${id}-detail`} hidden={!open} className={cn("mt-2 break-words text-sm text-muted-foreground", imageUrl === undefined ? "pl-10" : "pl-24")}>{detail}</div>
       )}
     </div>
   );

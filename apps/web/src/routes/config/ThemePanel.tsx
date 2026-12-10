@@ -139,7 +139,7 @@ const FIELDS: { key: ColourKey; label: string; short?: string; hint: string; swa
     swatches: ["#FF3D6E", "#FF2ED1", "#FF5A1F", "#FF3D3D", "#FF7A59", "#FF5FA2", "#1E4FD7", "#FFC23D"] },
   { key: "support", label: "Support", hint: "Page labels, avatars, third place — the third voice. Leave it out and it's inferred from the others.",
     swatches: ["#2EC5FF", "#FFE53D", "#B98CFF", "#3DDCC8", "#5CF2B8", "#8CFF4F", "#1D4ED8", "#0F766E"] },
-  { key: "background", label: "Background", short: "Page", hint: "The page — cards, borders and text follow it",
+  { key: "background", label: "Background", short: "Page", hint: "How light the page is. It stays neutral, with a faint hint of the accent; cards, borders and text follow it.",
     swatches: ["#141416", "#000000", "#0A0A12", "#1A0F1F", "#071A1F", "#17110D", "#F6F4EF", "#F3EAD6"] },
 ];
 

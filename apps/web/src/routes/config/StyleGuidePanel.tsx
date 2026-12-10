@@ -378,6 +378,7 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
             subtitle="A subtitle" facts="3 min · 2 parts" detail="Why it's here: what put it in the list, in a line or two." showLabel="Why" hideLabel="Hide" />
           <TrackRow position={2} title="TrackRow with no link or mark" subtitle="Facts move under the subtitle on phones" facts="12 kB"
             detail="The detail opens and closes in place, below the row." />
+          <TrackRow position={3} imageUrl={null} title="TrackRow with imageUrl" subtitle="A cover thumb; with none, the initials" facts="Today 09:12" />
         </List>
         <Section title="List · maxHeight" count={24} plain>
           <List maxHeight={260}>

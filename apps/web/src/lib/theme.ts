@@ -523,11 +523,33 @@ export function deriveSupport(theme: Theme): string {
   return readableOn(bg, hue, Math.max(0.55, (sa + sh) / 2), la, 5.4);
 }
 
-/** The theme with every colour filled in: missing highlight and support are inferred. */
+/**
+ * The page a theme is shown on: a light, mid or dark neutral at exactly the
+ * background's luminance, with a faint tint of the accent's hue (or, for a
+ * white, black or grey accent, the first colourful one of highlight, support
+ * and background; plain grey if none is). The theme's colours belong to the nav,
+ * interactive elements, data, badges and the backdrop, never the page itself
+ * (C1); keeping the luminance keeps every contrast the background was checked for.
+ */
+export function pageColour(theme: Pick<Theme, "accent" | "background" | "highlight" | "support">): string {
+  const target = luminance(theme.background);
+  const hues = [theme.accent, theme.highlight, theme.support, theme.background].filter((c): c is string => !!c && isHex(c)).map((c) => rgbToHsl(hexToRgb(c)));
+  const [h, s] = hues.find(([, sat, l]) => sat >= 0.15 && l > 0.06 && l < 0.97) ?? [0, 0];
+  // HSL saturation reads weaker near black and white, so dark and light pages take a little more.
+  const tint = s < 0.15 ? 0 : Math.min(s, target < 0.025 ? 0.22 : target >= 0.7 ? 0.32 : 0.1);
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const l = (lo + hi) / 2;
+    if (luminance(hslToRgb([h, tint, l])) < target) lo = l; else hi = l;
+  }
+  return rgbToHex(hslToRgb([h, tint, (lo + hi) / 2]));
+}
+
+/** The theme with every colour filled in: missing highlight and support are inferred, and the page made neutral (`pageColour`). */
 export function fullTheme(theme: Theme): FullTheme {
   const highlight = theme.highlight || deriveHighlight(theme);
   return {
-    accent: theme.accent, background: theme.background, highlight,
+    accent: theme.accent, background: pageColour(theme), highlight,
     support: theme.support || deriveSupport({ ...theme, highlight }),
     fonts: {
       headings: fontFor(theme.fonts?.headings, "headings"), body: fontFor(theme.fonts?.body, "body"),
@@ -757,7 +779,7 @@ export interface MapStyle { featureType?: string; elementType?: string; stylers:
 /** Map style for Google Maps, tinted from the theme (dark or light). */
 export function mapStyles(theme: Theme): MapStyle[] {
   const c = themeHex(theme);
-  const bg = hexToRgb(theme.background);
+  const bg = hexToRgb(pageColour(theme));
   const accent = hexToRgb(theme.accent);
   const tint = (t: number) => rgbToHex(mix(bg, accent, t));
   return [
@@ -1889,10 +1911,11 @@ export function applyTheme(theme: Theme): void {
   loadFonts([f.headings!, f.body!]);
   const scheme = luminance(theme.background) > 0.4 ? "light" : "dark";
   root.style.colorScheme = scheme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.background);
+  const page = pageColour(theme);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", page);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(ownColours(theme)));
-    localStorage.setItem(THEME_VARS_KEY, JSON.stringify({ vars, scheme, background: theme.background }));
+    localStorage.setItem(THEME_VARS_KEY, JSON.stringify({ vars, scheme, background: page }));
   } catch { /* storage unavailable */ }
 }
 
@@ -1960,10 +1983,11 @@ export async function applyFavicon(theme: Theme, customUrl: string | null): Prom
   link.href = src;
 
   const touch = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
-  const key = `${src}|${theme.background}`;
+  const page = pageColour(theme);
+  const key = `${src}|${page}`;
   if (!touch || key === touchIconKey) return;
   touchIconKey = key;
-  try { touch.href = await iconPng(src, theme.background); } catch { /* keep the static PNG */ }
+  try { touch.href = await iconPng(src, page); } catch { /* keep the static PNG */ }
 }
 
 /** A round map pin in the highlight colour, as an SVG data URL (bigger when selected). */

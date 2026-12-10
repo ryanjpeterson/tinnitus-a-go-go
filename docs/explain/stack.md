@@ -2,7 +2,7 @@
 
 ## Summary
 
-TypeScript everywhere: Fastify 5 API and a BullMQ worker on Node 22, React 19 + Vite 5 + Tailwind 4 web on jimbo-ui 0.18.3 (shadcn/ui primitives) (nginx in production), Postgres 16, Redis 7, MinIO, Docker Compose on the Mac mini; a Capacitor 8 iOS shell.
+TypeScript everywhere: Fastify 5 API and a BullMQ worker on Node 22, React 19 + Vite 5 + Tailwind 4 web on jimbo-ui 0.19.0 (shadcn/ui primitives) (nginx in production), Postgres 16, Redis 7, MinIO, Docker Compose on the Mac mini; a Capacitor 8 iOS shell.
 
 ## Runtime and hosting
 

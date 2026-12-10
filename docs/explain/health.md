@@ -16,7 +16,7 @@ The most complete jimbo app and in regular use. Upkeep: jimbo.ui updates, hand-a
 
 ## Tech debt
 
-- jimbo-ui 0.18.3, current (and this is the pilot app). Still to tidy: about 80 hand-styled `<button>`s and ~20 inline SVG icons (J2, P4).
+- jimbo-ui 0.19.0, current (and this is the pilot app). Still to tidy: about 80 hand-styled `<button>`s and ~20 inline SVG icons (J2, P4).
 - Notification engine inline rather than jimbo-notify's `engine.ts`.
 - **README is stale in places:** the "Current status: Phase 14" banner is from May, and the roadmap lists multi-user social after one account was chosen.
 - Internal names still `tagg` (DB, cookie, bucket, package scope).

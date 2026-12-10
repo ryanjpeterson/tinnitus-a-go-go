@@ -1,6 +1,6 @@
 {
   "version": "0.18.3",
-  "note": "jimbo.ui 0.18.3 (update in progress on feat/jimbo-ui-0.18.3).",
+  "note": "jimbo.ui 0.18.3.",
   "webRoot": "apps/web",
   "auth": "admin",
   "reference": {

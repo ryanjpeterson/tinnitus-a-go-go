@@ -9,7 +9,7 @@
     "audience": "self",
     "url": "http://macmini:4444",
     "repo": "ryanjpeterson/tinnitus-a-go-go",
-    "stack": ["TypeScript", "Fastify", "React", "Postgres", "jimbo-ui"],
+    "stack": ["TypeScript", "Fastify", "React", "Postgres", "jimbo-ui", "shadcn/ui"],
     "integrations": [
       { "name": "setlist.fm", "kind": "service", "direction": "read", "required": false, "what": "setlists and the hourly finder" },
       { "name": "Last.fm", "kind": "service", "direction": "read", "required": false, "what": "artist bios, genres, MusicBrainz ids" },

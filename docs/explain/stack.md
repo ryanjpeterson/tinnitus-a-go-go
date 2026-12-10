@@ -2,7 +2,7 @@
 
 ## Summary
 
-TypeScript everywhere: Fastify 5 API and a BullMQ worker on Node 22, React 18 + Vite 5 + Tailwind 4 web on jimbo-ui 0.14.4 (nginx in production), Postgres 16, Redis 7, MinIO, Docker Compose on the Mac mini; a Capacitor 8 iOS shell.
+TypeScript everywhere: Fastify 5 API and a BullMQ worker on Node 22, React 19 + Vite 5 + Tailwind 4 web on jimbo-ui 0.18.3 (shadcn/ui primitives) (nginx in production), Postgres 16, Redis 7, MinIO, Docker Compose on the Mac mini; a Capacitor 8 iOS shell.
 
 ## Runtime and hosting
 
@@ -18,7 +18,7 @@ TypeScript everywhere: Fastify 5 API and a BullMQ worker on Node 22, React 18 + 
 | Fastify | 5 | API |
 | Drizzle ORM | 0.36 | DB access |
 | BullMQ | 5 | jobs |
-| React | 18.3 | web |
+| React | 19.3 | web |
 | Vite | 5.4 | build |
 | Tailwind CSS | 4.3 | styling |
 | Postgres | 16 | data |
@@ -88,4 +88,4 @@ Capacitor core, iOS, CLI ^8.0.0; @capacitor/assets ^3.0.0.
 
 - MinIO, Mailpit and ntfy images are `latest`; MinIO changed licensing and features in 2025, so pin it.
 - Drizzle 0.x and drizzle-kit move fast; migrations are hand-applied anyway.
-- React 19 and Vite 6 come with jimbo-ui.
+- React 19 arrived with jimbo-ui 0.18; Vite 6 is next.

@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-20 — HTTPS through the mini's Caddy, same-origin media
+
+- **Decision:** serve at `https://tinnitus.self.ryanjpeterson.dev` through Caddy; `MINIO_PUBLIC_URL` empty so media links are `/tagg-media/...`; `APP_URL` stays `http://`.
+- **Why:** HTTPS without per-app `tailscale serve`; absolute `http://` media links are blocked on an HTTPS page; an `https://` `APP_URL` would make the session cookie secure-only and sign out the HTTP address and the iOS shell.
+- **Alternatives:** keep `tailscale serve` on the `ts.net` name (Caddy now uses the mini's Tailscale port 443); move everything to HTTPS including the iOS shell.
+- **Consequences:** both addresses work; email and ntfy links still use the HTTP address. Funnel (README) would now replace Caddy on 443.
+
 ### 2026-11-04 — iOS app as a live Capacitor shell
 
 - **Decision:** `native/` loads `http://macmini:4444`; free Apple ID signing.

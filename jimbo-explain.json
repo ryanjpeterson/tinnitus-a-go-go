@@ -2,8 +2,8 @@
   "version": "0.1.0",
   "docs": "docs/explain",
   "synced": {
-    "commit": "70e078a",
-    "date": "2026-12-10"
+    "commit": "a3501ac",
+    "date": "2026-12-20"
   },
   "facts": {
     "name": "tinnitus-a-go-go",
@@ -76,6 +76,13 @@
         "direction": "read",
         "required": true,
         "what": "the only way in"
+      },
+      {
+        "name": "caddy",
+        "kind": "self-hosted",
+        "direction": "read",
+        "required": false,
+        "what": "HTTPS at tinnitus.self.ryanjpeterson.dev"
       }
     ],
     "standards": [

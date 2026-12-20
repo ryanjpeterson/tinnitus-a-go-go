@@ -18,6 +18,7 @@ Ten outside systems; only Tailscale is needed to use it. The rest fill in data o
 | Gmail | service | reminder and recap emails | write | no | `SMTP_USER`, `SMTP_PASS` (app password) |
 | Event pages | service | "paste a ticket link" parsing (JSON-LD / Open Graph) | read | no | none; private network blocked |
 | Tailscale | self-hosted | the only way in; iOS shell and ntfy | read | yes | tailnet |
+| caddy | self-hosted | HTTPS address `https://tinnitus.self.ryanjpeterson.dev` (the mini's Caddy, tailnet only) | read | no | none; needs the host in Vite `allowedHosts` and `CORS_ORIGINS` |
 
 ## jimbo standards
 

@@ -2,6 +2,7 @@
 
 ## Shape
 
+    browser ──Tailscale──► caddy (https://tinnitus.self.ryanjpeterson.dev) ──┐
     phone / iOS shell ──Tailscale──► web :4444 (nginx, React) ──/api──► api :3000 (Fastify) ──► Postgres
                                                      └─/tagg-media──► MinIO              ├──► Redis (sessions)
                                                                                          └──► BullMQ ──► worker

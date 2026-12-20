@@ -19,7 +19,8 @@ const mediaBase = `${env.MINIO_PUBLIC_URL ?? `http://${env.MINIO_ENDPOINT}:${env
 /**
  * Browser-accessible URL for a stored object. The bucket allows anonymous
  * download, so no presigning: MINIO_PUBLIC_URL is the externally reachable
- * address, not the internal Docker hostname.
+ * address, not the internal Docker hostname. Set it empty for same-origin
+ * paths: the web server proxies /tagg-media, so they load on any address.
  */
 export function mediaUrl(key: string): string {
   return `${mediaBase}/${key}`;

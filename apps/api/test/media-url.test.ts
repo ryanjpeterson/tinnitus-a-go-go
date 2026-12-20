@@ -27,6 +27,11 @@ describe("mediaUrl (shared by every route that returns images)", () => {
     expect(mediaUrl("flyers/abc.jpg")).toBe("http://macmini:4444/tagg-media/flyers/abc.jpg");
   });
 
+  it("gives a same-origin path when the public address is empty", async () => {
+    const { mediaUrl } = await load({ MINIO_PUBLIC_URL: "" });
+    expect(mediaUrl("flyers/abc.jpg")).toBe("/tagg-media/flyers/abc.jpg");
+  });
+
   it("falls back to the internal endpoint", async () => {
     vi.unstubAllEnvs();
     const { mediaUrl } = await load();

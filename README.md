@@ -435,7 +435,7 @@ All defined in [.env.example](./.env.example). Highlights:
 | `MINIO_ROOT_USER`          | MinIO access key                                                  |
 | `MINIO_ROOT_PASSWORD`      | MinIO secret key — **rotate before sharing access**               |
 | `MINIO_BUCKET`             | Object storage bucket (default `tagg-media`)                      |
-| `MINIO_PUBLIC_URL`         | Externally-reachable MinIO URL for media links                    |
+| `MINIO_PUBLIC_URL`         | Base for media links; empty = same-origin `/tagg-media/...` (any address) |
 | `TIMEZONE`                 | Time zone notifications are scheduled in (default `America/Toronto`) |
 | `SMTP_HOST/PORT/USER/PASS/FROM` | Worker email: Gmail (`smtp.gmail.com`, 587, address + app password) in production, Mailpit in dev; blank host turns email off |
 | `NTFY_TOPIC`               | ntfy topic for pushes — long and random, it's the password; blank turns ntfy off |
@@ -858,7 +858,20 @@ npm --prefix native run open                                  # Xcode: pick the 
 - **Free Apple ID:** the install expires after 7 days (the app stops opening). Run it from Xcode again to fix that; nothing else changes.
 - **Rebuild only for shell changes:** the name, icon (`native/assets/icon.png`, 1024 px with no transparency, then `npm --prefix native run icons`), bundle id, URL or native plugins.
 
+### HTTPS on the tailnet (Caddy)
+
+The mini's Caddy (`/Volumes/jimbos-sloppydrive/caddy`) serves the app at `https://tinnitus.self.ryanjpeterson.dev`, Tailscale only, with a Let's Encrypt certificate. `http://macmini:4444` keeps working. The app needs, in `.env` on the mini:
+
+```env
+MINIO_PUBLIC_URL=
+CORS_ORIGINS=...,https://tinnitus.self.ryanjpeterson.dev
+```
+
+Empty `MINIO_PUBLIC_URL` makes media links same-origin, so they load on both addresses. `APP_URL` stays `http://...`: an `https://` one makes the session cookie secure-only, which would sign out the HTTP address and the iOS app.
+
 ### Tailscale Funnel (public internet access)
+
+> Caddy now uses the mini's Tailscale port 443 (`tailscale serve --tcp 443`), so the Funnel setup below would replace it. Not in use.
 
 Funnel exposes the app at `https://macmini.stingray-octatonic.ts.net` on the public internet. Media is proxied through the Vite dev server (`/tagg-media/` path), so only port 4444 needs to be tunnelled — MinIO port 9000 stays private.
 

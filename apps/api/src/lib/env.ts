@@ -15,7 +15,9 @@ const envSchema = z.object({
   // Public-facing base URL for MinIO (used in presigned URLs the browser fetches).
   // In dev this is http://localhost:9000; in prod it may be a CDN or reverse-proxy URL.
   // Defaults to the internal endpoint so existing deployments don't break.
-  MINIO_PUBLIC_URL: z.string().url().optional(),
+  // Empty means same-origin media URLs ("/tagg-media/..."), which work on
+  // whichever address the app was opened at, HTTP or HTTPS.
+  MINIO_PUBLIC_URL: z.union([z.string().url(), z.literal("")]).optional(),
 
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 chars"),
   SESSION_COOKIE_NAME: z.string().default("tagg_session"),

@@ -30,6 +30,7 @@ export default defineConfig({
       "100.123.243.36",
       "stingray-octatonic",
       ".ts.net", // all Tailscale Funnel / MagicDNS subdomains
+      ".self.ryanjpeterson.dev", // HTTPS through Caddy on the mini
     ],
     proxy: {
       "/api": {

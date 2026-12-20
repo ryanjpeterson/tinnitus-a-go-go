@@ -9,6 +9,8 @@ Versioning: CalVer (`YYYY.MM.PATCH`). Dates are local to the maintainer.
 
 ### Added
 
+- **HTTPS address: `https://tinnitus.self.ryanjpeterson.dev`** — through Caddy on the mini, over Tailscale. The web server accepts the name, and `MINIO_PUBLIC_URL` may now be empty so flyers and photos come from the address the app was opened at (`/tagg-media/...`), which works over HTTPS as well as `http://macmini:4444`. The old `ts.net` address no longer reaches the app.
+
 - **Add show has a Past / Future toggle** — at the top of the sheet, on Future by default. Future offers Interested and Attending; Past offers Attended and Missed and keeps the date to today or earlier, so logging a show you've already been to is one tap. A pasted ticket link flips it to match the event's date.
 - **Home opens with a hero carousel** — on this day's shows first, each with its flyer large beside the name and blurred behind the hero (or a solid tile with its initials in the slide's colour), ending in a **Go to event** button outlined in that colour. Then **the damage**: total shows with the small facts as cards on one slide — artists and venues, years, this year, busiest year, second home, most-seen artist, first and most recent show — each card linking where it says. The most-seen artist, first show and latest show get a slide of their own when they have a photo or flyer. Each slide has its own brand colour washed behind it; round arrows and pause sit top right with the timer as a bar along the top; it moves on every 10 s. It replaces the page title, the On this day card, the four stat cards and the first / most recent cards. It's jimbo-ui's `FeatureCarousel`.
 - `/concerts/deep-stats` gives the first and latest show's flyer and each top artist's photo.

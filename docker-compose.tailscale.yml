@@ -16,7 +16,7 @@
 # Required .env additions (in addition to the base .env):
 #   TAILSCALE_HOST=100.x.x.x        ← your Tailscale IP from `tailscale ip -4`
 #   CORS_ORIGINS=http://localhost:4444,http://100.x.x.x:4444
-#   MINIO_PUBLIC_URL=http://100.x.x.x:9000
+#   MINIO_PUBLIC_URL=               ← empty: same-origin media (HTTP and HTTPS)
 #   APP_URL=http://100.x.x.x:4444
 
 name: tinnitus-a-go-go

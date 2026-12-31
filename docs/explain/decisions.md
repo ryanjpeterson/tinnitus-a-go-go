@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-31 — Five types in Strapi, with pictures on the forms
+
+- **Decision:** show only Show, Artist, Venue, Festival and Photo in the admin and hide the other 15 types. Artists, status, flyer and photos are fields on the show, kept in step with the app's tables by triggers one way (`forms.sql`) and on save the other way (`forms.js`).
+- **Why:** adding a show in Strapi took entries in four types and typing storage keys by hand.
+- **Alternatives:** merging the tables into fewer (a risky move of the whole log and a rewrite of the API's queries, for the same forms); Strapi's media tables as the only record of pictures (every image query in the API would change).
+- **Consequences:** each picture has an entry in Strapi's media library as well as its key in the app's table. Going back past this version needs `cms/scripts/undo-forms.sql` first.
+
 ### 2026-12-30 — Strapi is the backend; Redis caches pages
 
 - **Decision:** the app's API runs inside Strapi (`cms/app`, served at `/api`) and the Fastify server is gone. Page reads are cached in Redis and cleared by triggers on the tables.

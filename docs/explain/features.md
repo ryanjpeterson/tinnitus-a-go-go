@@ -78,7 +78,7 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 | Feature | What it does | Where | Status |
 |-|-|-|-|
 | Sign in | Strapi's login is the app's; no login page here | `cms/src/middlewares/app-session.js`, `cms/app/auth/` | new |
-| Strapi | Browse and edit every table at `/admin`; same rows and rules as the app | `cms/` | new |
+| Strapi | Add and edit shows, artists, venues, festivals and photos at `/admin`, pictures included; same rows and rules as the app | `cms/` | new |
 | Import | CSV import queued in the worker | `routes/ImportsPage.tsx`, `routes/admin/imports.ts`, `jobs/csv-import.ts` | stable |
 | Export | CSV (with setlists), JSON, Markdown | `routes/export.ts` | stable |
 | Data cleanup | Duplicates with merge and undo, health checks, festival suggestions, setlist finder progress | `routes/DataCleanupPage.tsx`, `routes/admin/data.ts` | stable |

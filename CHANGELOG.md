@@ -27,6 +27,7 @@ Versioning: CalVer (`YYYY.MM.PATCH`). Dates are local to the maintainer.
 
 ### Changed
 
+- **Add shows, artists, flyers and photos from either side.** Strapi's sidebar went from 20 types to five: Show, Artist, Venue, Festival, Photo. A show is one form there: pick or create artists, set your status, upload the flyer and any number of photos. Pictures added in the app show in Strapi, and the other way round. Nothing was moved or deleted; the other tables are only hidden.
 - **Strapi is the whole backend.** It now serves the app's API at `/api` too, and the separate Fastify server and its container (port 3000) are gone. Every address and answer the app uses is the same. The code moved from `apps/api` to `cms/app`; what it shared with the worker is in `packages/shared`. Deploys need `--remove-orphans` once, to drop the old container.
 - **Strapi's Shows list opens with the latest dates first, 50 per page.** It was A to Z by slug, ten per page, so a show added in the app could land on the last page. Settings changed in the admin are kept.
 - **Redis caches pages** — lists, details, stats and search come from Redis until something changes, then are read afresh. An edit in the app, in `/admin`, by the worker or in SQL clears them straight away. Before, Redis only held the job queues.

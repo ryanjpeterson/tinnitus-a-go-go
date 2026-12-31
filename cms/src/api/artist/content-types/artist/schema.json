@@ -48,6 +48,13 @@
       "relation": "oneToMany",
       "target": "api::setlist.setlist",
       "mappedBy": "artist"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
     }
   }
 }

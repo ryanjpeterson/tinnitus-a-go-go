@@ -42,8 +42,7 @@
       "useJoinTable": false
     },
     "objectKey": {
-      "type": "text",
-      "required": true
+      "type": "text"
     },
     "width": {
       "type": "integer"
@@ -71,6 +70,34 @@
       "relation": "oneToMany",
       "target": "api::photo-tag.photo-tag",
       "mappedBy": "photo"
+    },
+    "artists": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::artist.artist",
+      "joinTable": {
+        "name": "photo_artists",
+        "joinColumn": {
+          "name": "photo_id",
+          "referencedColumn": "id"
+        },
+        "inverseJoinColumn": {
+          "name": "artist_id",
+          "referencedColumn": "id"
+        },
+        "pivotColumns": [
+          "photo_id",
+          "artist_id"
+        ]
+      }
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "videos"
+      ]
     }
   }
 }

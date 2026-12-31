@@ -1,8 +1,12 @@
 /**
  * How the five types look in the admin: which fields, in what order, with what names.
- * Applied once per VERSION, so anything rearranged in the admin afterwards stays.
+ * Applied once, so anything rearranged in the admin afterwards stays. A later VERSION
+ * only adds its new fields (ADDED) to forms that are already there.
  */
-const VERSION = 1;
+const VERSION = 2;
+const ADDED = { 2: { "api::show.show": ["setlistfm"] } };
+// Shown, but can't be typed in.
+const LOCKED = { "api::show.show": ["setlistfm"] };
 
 // [field, width out of 12, label, hint]
 const FORMS = {
@@ -17,6 +21,7 @@ const FORMS = {
       [["ticketPrice", 6, "Ticket price"], ["ticketCurrency", 6, "Currency", "CAD, USD…"]],
       [["personalNotes", 6, "Your notes"], ["eventNotes", 6, "About the show"]],
       [["sourceUrl", 12, "Link"]],
+      [["setlistfm", 12, "Setlists from setlist.fm", "Read only. Setlists are linked on the show's page in the app, or found for you."]],
     ],
     names: { headlinerHint: "Headliner" },
   },
@@ -55,22 +60,29 @@ const FORMS = {
 
 async function arrangeForms(strapi) {
   const store = strapi.store({ type: "tagg", name: "forms" });
-  if ((await store.get({ key: "version" })) === VERSION) return;
+  const have = (await store.get({ key: "version" })) ?? 0;
+  if (have === VERSION) return;
   const types = strapi.plugin("content-manager").service("content-types");
   for (const [uid, form] of Object.entries(FORMS)) {
+    const added = Object.entries(ADDED).filter(([v]) => Number(v) > have).flatMap(([, forms]) => forms[uid] ?? []);
+    if (have > 0 && added.length === 0) continue;
     const type = types.findContentType(uid);
     const { uid: _uid, ...config } = await types.findConfiguration(type);
     const metadatas = structuredClone(config.metadatas);
-    for (const [name, , label, description = ""] of form.edit.flat()) {
-      Object.assign(metadatas[name].edit, { label, description });
+    const rows = have === 0 ? form.edit : form.edit.map((row) => row.filter(([name]) => added.includes(name))).filter((row) => row.length > 0);
+    for (const [name, , label, description = ""] of rows.flat()) {
+      Object.assign(metadatas[name].edit, { label, description, editable: !LOCKED[uid]?.includes(name) });
       metadatas[name].list.label = label;
     }
-    for (const [name, label] of Object.entries(form.names ?? {})) metadatas[name].list.label = label;
-    await types.updateConfiguration(type, {
-      settings: { ...config.settings, ...form.settings },
-      metadatas,
-      layouts: { list: form.list, edit: form.edit.map((row) => row.map(([name, size]) => ({ name, size }))) },
-    });
+    const edit = rows.map((row) => row.map(([name, size]) => ({ name, size })));
+    if (have === 0) {
+      for (const [name, label] of Object.entries(form.names ?? {})) metadatas[name].list.label = label;
+      await types.updateConfiguration(type, { settings: { ...config.settings, ...form.settings }, metadatas, layouts: { list: form.list, edit } });
+    } else {
+      // Strapi may have put the new field somewhere itself.
+      const kept = config.layouts.edit.map((row) => row.filter((f) => !added.includes(f.name))).filter((row) => row.length > 0);
+      await types.updateConfiguration(type, { settings: config.settings, metadatas, layouts: { ...config.layouts, edit: [...kept, ...edit] } });
+    }
   }
   await store.set({ key: "version", value: VERSION });
 }

@@ -9,6 +9,9 @@ Versioning: CalVer (`YYYY.MM.PATCH`). Dates are local to the maintainer.
 
 ### Added
 
+- **Photos as a carousel on the show page** — under the lineup, over the grid of them all; swipe or use the arrows, tap for full screen. Photos added in Strapi show whatever the show's status.
+- **Setlists on Strapi's show form** — what setlist.fm has for the show, as a read-only field that follows the app.
+- **MusicBrainz ids found by name** when Last.fm has none, if only one artist fits.
 - **Strapi at `/admin`** — every table (shows, lineups, artists, venues, festivals, photos, setlists, settings, logs) can be browsed, searched and edited there, linked from Account's services. Strapi now owns the database; the app reads and writes the same rows, so a change on either side shows on the other at once, and the show rules (one headliner, slugs, festival dates) apply to both. Its login is now the app's only one (below); register it on the first visit. Files uploaded there go to the app's MinIO bucket, under `strapi/`. The first start moves the existing data, checks it row by row, and keeps the original tables in the `legacy` schema. **Back up before deploying** (README → First deploy with Strapi).
 
 - **HTTPS address: `https://tinnitus.self.ryanjpeterson.dev`** — through Caddy on the mini, over Tailscale. The web server accepts the name, and `MINIO_PUBLIC_URL` may now be empty so flyers and photos come from the address the app was opened at (`/tagg-media/...`), which works over HTTPS as well as `http://macmini:4444`. The old `ts.net` address no longer reaches the app.
@@ -27,6 +30,8 @@ Versioning: CalVer (`YYYY.MM.PATCH`). Dates are local to the maintainer.
 
 ### Changed
 
+- New artists get their details and photo within minutes rather than the hour, and a setlist not found the day after a show is looked for again after 3 days, a week and a month.
+- **Add show is its own page, `/create`** — it was a popup. The **+** button, **N**, search and the Shows page all open it, and adding a show goes straight to the new show; Back from there skips the finished form.
 - **Add shows, artists, flyers and photos from either side.** Strapi's sidebar went from 20 types to five: Show, Artist, Venue, Festival, Photo. A show is one form there: pick or create artists, set your status, upload the flyer and any number of photos. Pictures added in the app show in Strapi, and the other way round. Nothing was moved or deleted; the other tables are only hidden.
 - **Strapi is the whole backend.** It now serves the app's API at `/api` too, and the separate Fastify server and its container (port 3000) are gone. Every address and answer the app uses is the same. The code moved from `apps/api` to `cms/app`; what it shared with the worker is in `packages/shared`. Deploys need `--remove-orphans` once, to drop the old container.
 - **Strapi's Shows list opens with the latest dates first, 50 per page.** It was A to Z by slug, ten per page, so a show added in the app could land on the last page. Settings changed in the admin are kept.
@@ -48,6 +53,7 @@ Versioning: CalVer (`YYYY.MM.PATCH`). Dates are local to the maintainer.
 
 ### Fixed
 
+- **Artist photos and details stopped being fetched** for artists looked up before: finished jobs left in Redis blocked new ones for the same artist without a word.
 - **Dependency changes now reach the web container on deploy** — `apps/web` is bind-mounted, so the container used whatever `node_modules` was installed last and skipped installing while `vite` existed (a Tailwind 4 deploy would have kept Tailwind 3). The entrypoint now runs `pnpm install` on every start; it takes a second or two when nothing changed.
 
 ### Removed

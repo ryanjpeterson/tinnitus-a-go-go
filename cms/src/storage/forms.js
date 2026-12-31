@@ -22,11 +22,13 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: process.e
 
 /** Before Strapi saves: fill in what the form leaves blank. */
 async function prepare(ctx, data, sql) {
+  // Written by the database from the setlists (forms.sql), never by a form.
+  if (ctx.uid === "api::show.show") delete data.setlistfm;
   if (ctx.action === "clone") {
     // The picture belongs to the original: a copy starts without one.
     if (ctx.uid === "api::photo.photo") fail("Upload the picture again to add another photo.");
     if (ctx.uid in IMAGES) data[IMAGES[ctx.uid].field] = null;
-    if (ctx.uid === "api::show.show") Object.assign(data, { gallery: null, flyerKey: null, flyerHash: null });
+    if (ctx.uid === "api::show.show") Object.assign(data, { gallery: null, flyerKey: null, flyerHash: null, setlistfm: null });
     if (ctx.uid === "api::festival.festival") Object.assign(data, { flyerKey: null, flyerHash: null });
     if (["api::artist.artist", "api::venue.venue"].includes(ctx.uid)) data.imageKey = null;
   }

@@ -49,6 +49,15 @@ export function ConcertDetailPage() {
     navigate(`/shows/${loadedSlug}${window.location.hash}`, { replace: true });
   }, [loadedSlug, id, qc, navigate, concertQuery.data]);
 
+  const showId = concertQuery.data?.concert.id;
+  const photosQuery = useQuery({
+    queryKey: ["concerts", showId, "photos"], // PhotoGallery's own
+    queryFn: () => api.listPhotos(showId!),
+    enabled: !!showId,
+    staleTime: 30_000,
+  });
+  const hasPhotos = (photosQuery.data?.photos ?? []).some((p) => p.kind !== "flyer");
+
   // Festival days: swipe left/right for the next/previous day.
   const days = concertQuery.data?.festivalDays ?? [];
   const dayIdx = days.findIndex((d) => d.concertId === concertQuery.data?.concert.id);
@@ -172,6 +181,20 @@ export function ConcertDetailPage() {
           {/* Lineup */}
           <LineupEditor concert={concert} isAdmin={isAdmin} />
 
+          {/* Photos and videos: for a show you were at, or any that has some (Strapi can add them to any show) */}
+          {(attended || hasPhotos) && (
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
+              <PhotoGallery
+                key={concert.id}
+                concertId={concert.id}
+                concertDate={concert.date}
+                concertArtists={concert.artists}
+                label={title}
+                isAdmin={isAdmin}
+              />
+            </div>
+          )}
+
           {/* Festival days — jump between days, or out to the whole festival */}
           {isFestivalDay && multiDay && (
             <section className="space-y-3">
@@ -226,23 +249,10 @@ export function ConcertDetailPage() {
             </section>
           )}
 
-          {/* Setlists and media only make sense for a show you were at. */}
+          {/* Setlists only make sense for a show you were at. */}
           {attended ? (
-            <>
-              {/* Setlists: cached songs for everyone; linking tools for admins */}
-              <SetlistSection key={concert.id} concert={concert} savedSetlists={savedSetlists} isAdmin={isAdmin} />
-
-              {/* Photo gallery */}
-              <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
-                <PhotoGallery
-                  concertId={concert.id}
-                  concertDate={concert.date}
-                  concertArtists={concert.artists}
-                  label={title}
-                  isAdmin={isAdmin}
-                />
-              </div>
-            </>
+            // Cached songs for everyone; linking tools for admins
+            <SetlistSection key={concert.id} concert={concert} savedSetlists={savedSetlists} isAdmin={isAdmin} />
           ) : isAdmin ? (
             <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground sm:p-5">
               Setlists and media open up once this show is marked <span className="font-semibold text-primary">Attended</span>.

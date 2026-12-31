@@ -1,7 +1,7 @@
 /**
  * Worker entrypoint.
  * Registers BullMQ Workers for the csv-import, media-process, artist-enrich, setlist-enrich
- * and notify queues, and runs the hourly enrichment scans and the notification schedule.
+ * and notify queues, and runs the enrichment scans and the notification schedule.
  */
 import { Worker } from "bullmq";
 import {
@@ -134,15 +134,14 @@ setTimeout(queueSetlistScan, 30_000);
 const setlistScanInterval = setInterval(queueSetlistScan, 60 * 60 * 1000);
 
 // ── Scheduled artist enrichment ───────────────────────────────────────────
-// Runs every hour, queues up to 50 artists missing bio/image
+// Every 5 minutes, queues up to 50 artists missing a bio, photo or MusicBrainz id
 
-const ENRICH_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
+const ENRICH_INTERVAL_MS = 5 * 60 * 1000;
 
 let enrichSchedulerInterval: ReturnType<typeof setInterval> | null = null;
 
 const startEnrichScheduler = (): void => {
-  // Run immediately on startup, then every hour
-  console.log("[scheduler] artist-enrich scheduler starting (runs hourly)");
+  console.log("[scheduler] artist-enrich scheduler starting (runs every 5 minutes)");
 
   // Initial run after 10 seconds (let other services start)
   setTimeout(() => {
@@ -151,7 +150,7 @@ const startEnrichScheduler = (): void => {
     });
   }, 10_000);
 
-  // Then run every hour
+  // Then on the interval
   enrichSchedulerInterval = setInterval(() => {
     void runArtistEnrichScheduler().catch((err) => {
       console.error("[scheduler] artist-enrich error:", err);

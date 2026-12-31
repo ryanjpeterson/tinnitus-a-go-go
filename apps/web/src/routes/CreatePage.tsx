@@ -1,11 +1,12 @@
 /**
- * AddConcertModal — modal form to create a new concert + attendance record.
+ * CreatePage — /create: the form that adds a show (concert + attendance record),
+ * then goes to the new show's page.
  *
  * Uses the existing POST /concerts endpoint which upserts artists and venues by
  * name, so the user can type existing names or new ones freely.
  */
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
@@ -13,7 +14,7 @@ import { api, type ArtistListItem, type SetlistfmResult, type SetlistfmError, ty
 import { closestByName, searchStem } from "@/lib/fuzzy";
 import { VenueAutocomplete } from "@/components/VenueAutocomplete";
 import type { AttendanceStatus } from "@tagg/shared";
-import { Sheet, STATUS } from "@/components/ui/kit";
+import { PageHeader, STATUS } from "@/components/ui/kit";
 import { Tabs } from "@/components/ui/jimbo-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -206,10 +207,10 @@ function ArtistInput({
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Modal
+// Page
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function AddConcertModal({ onClose }: { onClose: () => void }) {
+export function CreatePage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
@@ -243,24 +244,14 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
     return false;
   };
 
-  // Close with confirmation if form has unsaved changes
-  const handleClose = () => {
+  // Leave for the page this was opened from (Shows when opened directly), asking first if anything was typed
+  const handleCancel = () => {
     if (submitting) return;
-    if (isFormDirty()) {
-      if (!window.confirm("Are you sure you want to close this modal? Any unsaved changes will be lost.")) {
-        return;
-      }
-    }
-    onClose();
+    if (isFormDirty() && !window.confirm("Leave without adding this show? What you typed will be lost.")) return;
+    const openedFromApp = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0;
+    if (openedFromApp) navigate(-1);
+    else navigate("/shows", { replace: true });
   };
-
-  // Close on Escape
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") handleClose(); };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, flyerFile, urlInput, submitting]);
 
   const [urlParsing, setUrlParsing] = useState(false);
   const [urlParseError, setUrlParseError] = useState<string | null>(null);
@@ -457,7 +448,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent, skipSimilar = false) => {
+  const handleSubmit = async (e: FormEvent, skipSimilar = false) => {
     e.preventDefault();
     const err = validate();
     if (err) { setError(err); return; }
@@ -512,8 +503,8 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
       }
 
       void qc.invalidateQueries({ queryKey: ["concerts"] });
-      navigate(`/shows/${slug ?? concertId}`);
-      onClose();
+      // Replaces /create in the history, so Back from the new show skips the finished form
+      navigate(`/shows/${slug ?? concertId}`, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create show.");
     } finally {
@@ -522,7 +513,10 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Sheet title="Add show" onClose={handleClose}>
+    <div className="mx-auto w-full max-w-xl space-y-6">
+      <PageHeader pattern="confetti" tone="accent" eyebrow="Create" title="Add show" />
+
+      <section className="rounded-xl border border-border bg-card">
 
         {/* Past / Future — outside the form, since the tabs are plain buttons */}
         <div className="px-5 pt-4">
@@ -900,7 +894,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
                   <Button variant="secondary" size="sm" type="button" onClick={() => useExisting(w)}>Use it</Button>
                 </div>
               ))}
-              <button type="button" className="link-action" onClick={(e) => void handleSubmit(e as unknown as React.FormEvent, true)}>
+              <button type="button" className="link-action" onClick={(e) => void handleSubmit(e as unknown as FormEvent, true)}>
                 They're different — add anyway
               </button>
             </div>
@@ -913,7 +907,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
           <div className="flex items-center justify-end gap-3 pt-1">
             <button
               type="button"
-              onClick={handleClose}
+              onClick={handleCancel}
               className="text-xs text-subtle-foreground hover:text-foreground transition-colors px-3 py-1.5"
             >
               Cancel
@@ -927,6 +921,7 @@ export function AddConcertModal({ onClose }: { onClose: () => void }) {
             </Button>
           </div>
         </form>
-    </Sheet>
+      </section>
+    </div>
   );
 }

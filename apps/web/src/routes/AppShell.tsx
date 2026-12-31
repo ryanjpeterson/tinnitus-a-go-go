@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { MenuIcon, PlusIcon } from "lucide-react";
-import { Link, Routes, Route, NavLink, useLocation, Navigate } from "react-router-dom";
+import { Link, Routes, Route, NavLink, useLocation, useNavigate, Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePullToRefresh } from "@/lib/gestures";
 import { onOutboxChange, outboxCount } from "@/lib/outbox";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 import { api } from "@/lib/api";
 import { ConcertsPage } from "./ConcertsPage";
 import { ConcertDetailPage } from "./ConcertDetailPage";
-import { AddConcertModal } from "./AddConcertModal";
+import { CreatePage } from "./CreatePage";
 import { AccountPage } from "./AccountPage";
 import { ArtistsPage } from "./ArtistsPage";
 import { ArtistPage } from "./ArtistPage";
@@ -46,11 +46,13 @@ export function AppShell() {
   const { user } = useAuth();
   const location = useLocation();
   useRememberPages(); // so Back lands on a page as it was left (BackButton)
-  const [globalAddOpen, setGlobalAddOpen] = useState(false);
+  const navigate = useNavigate();
+  const onCreate = location.pathname === "/create";
+  const openCreate = useCallback(() => { if (!onCreate) navigate("/create"); }, [navigate, onCreate]);
 
   const isAdmin = user?.isAdmin ?? false;
 
-  // "n" anywhere outside an input opens the Add Show modal (admin only)
+  // "n" anywhere outside an input opens the Add show page (admin only)
   useEffect(() => {
     if (!isAdmin) return;
     const handler = (e: KeyboardEvent) => {
@@ -59,12 +61,12 @@ export function AppShell() {
       if ((e.target as HTMLElement).isContentEditable) return;
       if (e.key === "n" && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
-        setGlobalAddOpen(true);
+        openCreate();
       }
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [isAdmin]);
+  }, [isAdmin, openCreate]);
 
   // Followup query - only for admin
   const followupQuery = useQuery({
@@ -79,7 +81,7 @@ export function AppShell() {
   // `also` are other paths that belong to the tab.
   const navLinks = [
     { to: "/",          label: "Home",      also: ["/year", "/tickets"] },
-    { to: "/shows",     label: "Shows",     also: [] },
+    { to: "/shows",     label: "Shows",     also: ["/create"] },
     { to: "/artists",   label: "Artists",   also: [] },
     { to: "/festivals", label: "Festivals", also: [] },
     { to: "/venues",    label: "Venues",    also: ["/map"] },
@@ -129,10 +131,7 @@ export function AppShell() {
   return (
     // A column at least the screen's height, so main (and a Page in it) can fill what's left
     <div className="flex min-h-dvh flex-col overflow-x-clip" style={{ "--page-max": "64rem" } as CSSProperties}>
-      {/* Global "Add show" modal — triggered by N shortcut from any page (admin only) */}
-      {isAdmin && globalAddOpen && <AddConcertModal onClose={() => setGlobalAddOpen(false)} />}
-
-      <Spotlight {...spotlight.bind} onAddShow={isAdmin ? () => setGlobalAddOpen(true) : undefined} />
+      <Spotlight {...spotlight.bind} onAddShow={isAdmin ? openCreate : undefined} />
 
       {/* Daily follow-up prompt — floats over all pages, shown once per day (admin only) */}
       {isAdmin && <FollowUpPrompt />}
@@ -174,7 +173,7 @@ export function AppShell() {
               <SearchIcon />
             </TopBarButton>
             {isAdmin && (
-              <TopBarButton primary label="Add show" title="Add show ( N )" onClick={() => setGlobalAddOpen(true)}>
+              <TopBarButton primary label="Add show" title="Add show ( N )" onClick={openCreate}>
                 <PlusIcon size={18} strokeWidth={2.75} />
               </TopBarButton>
             )}
@@ -235,6 +234,7 @@ export function AppShell() {
 
           {/* Main content routes */}
           <Route path="/" element={<StatsPage />} />
+          <Route path="/create" element={<RequireAdmin><CreatePage /></RequireAdmin>} />
           <Route path="/shows" element={<ConcertsPage />} />
           <Route path="/shows/:id" element={<ConcertDetailPage />} />
           <Route path="/artists" element={<ArtistsPage />} />

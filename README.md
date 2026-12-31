@@ -266,7 +266,7 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:4444/api/auth/me
 │   │       │   ├── ConcertDetailPage.tsx one show: banner, festival days, map, share; its sections are in
 │   │       │   │                         concert/: FlyerControls, ConcertMetaEditor, AttendanceEditor,
 │   │       │   │                         LineupEditor, SetlistSection, PhotoGallery (tagging, tickets, reorder)
-│   │       │   ├── AddConcertModal.tsx   new show: date, venue, festival, lineup, status
+│   │       │   ├── CreatePage.tsx        /create, add a show: date, venue, festival, lineup, status
 │   │       │   ├── ArtistsPage.tsx / ArtistPage.tsx       artist list and detail
 │   │       │   ├── VenuesPage.tsx / VenuePage.tsx         venue list (List | Map) and detail
 │   │       │   ├── MapPage.tsx           full-screen venue map with a by-city panel
@@ -319,7 +319,7 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:4444/api/auth/me
 │           ├── media-processing.ts   photos → WebP variants (EXIF GPS stripped); videos → H.264 + poster;
 │           │                         HEIC via ffmpeg
 │           ├── csv-import.ts         admin CSV import
-│           ├── artist-enrich*.ts     hourly: Last.fm data + automatic photos, stored locally
+│           ├── artist-enrich*.ts     every 5 minutes: Last.fm and MusicBrainz data + automatic photos, stored locally
 │           └── setlist-enrich.ts     hourly setlist.fm finder (rate limited, daily budget)
 │       └── src/notify/
 │           ├── run.ts                show reminders and the weekly recap (every 15 min), tests
@@ -766,7 +766,7 @@ Strapi creates and alters the tables. To add a field, change these together:
 
 then `docker compose up -d --build`. On start Strapi alters its table and rebuilds the views. Content types can't be edited in `/admin` itself (it runs in production mode). Removing or renaming an attribute makes Strapi **drop the old column and its data**, so back up first.
 
-**Going back to a version from before the simpler forms** (`707cf49` or older): its database rules have to go first, or Strapi won't start.
+**Going back to an earlier version of the forms** (`a14018c` or older): the newer database rules have to go first, or Strapi won't start or save setlists.
 
 ```bash
 docker compose stop cms worker && docker compose exec -T db psql -U "$(grep ^POSTGRES_USER= .env | cut -d= -f2)" -d tagg -v ON_ERROR_STOP=1 < cms/scripts/undo-forms.sql
@@ -1050,7 +1050,7 @@ An installable web app (add it to your phone's Home Screen). Phone-first layout:
 - **Share images** — story-sized (1080×1920) cards for shows, festivals and years.
 
 ### Setlists
-- Link a setlist.fm setlist per artist per show (search or paste a URL); songs are cached in the database. An hourly **setlist finder** fills in the rest automatically, within setlist.fm's rate limits.
+- Link a setlist.fm setlist per artist per show (search or paste a URL); songs are cached in the database. An hourly **setlist finder** fills in the rest automatically, within setlist.fm's rate limits. Strapi shows each show's setlists as a read-only field.
 
 ### Calendar feed
 - A private subscribe link (Account → Calendar) that keeps Apple / Google / Outlook calendars up to date with shows you're attending or interested in.

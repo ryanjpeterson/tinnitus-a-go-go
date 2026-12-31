@@ -605,7 +605,7 @@ export async function artistRoutes(app: Routes): Promise<void> {
         mbid: artist.mbid,
         overwrite: false,
       },
-      { jobId: `enrich-${artist.id}` },
+      { deduplication: { id: `enrich-${artist.id}` } },
     );
 
     return send(ctx, 200, { ok: true, queued: true });
@@ -660,7 +660,7 @@ export async function artistRoutes(app: Routes): Promise<void> {
         mbid: a.mbid,
         overwrite: false,
       },
-      opts: { jobId: `enrich-${a.id}` },
+      opts: { deduplication: { id: `enrich-${a.id}` } },
     }));
 
     if (jobs.length > 0) {

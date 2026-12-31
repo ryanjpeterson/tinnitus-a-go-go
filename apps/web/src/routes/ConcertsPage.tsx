@@ -8,7 +8,6 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AddConcertModal } from "./AddConcertModal";
 import { FestivalPicker } from "@/components/FestivalPicker";
 import { useQuery } from "@tanstack/react-query";
 import { api, type ConcertListItem } from "@/lib/api";
@@ -129,7 +128,6 @@ export function ConcertsPage() {
   const isAdmin = user?.isAdmin ?? false;
   const { searchParams, page, q, inputQ, onSearch, setFilter, setPage } = useListParams();
   const navigate = useNavigate();
-  const [addOpen, setAddOpen] = useState(false);
   // Select mode (admin): tick shows, then put them in a festival.
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Map<string, ConcertListItem>>(new Map());
@@ -183,7 +181,7 @@ export function ConcertsPage() {
               {selecting ? "Done" : "Select"}
             </Button>
             {!selecting && (
-              <Button onClick={() => setAddOpen(true)}>
+              <Button onClick={() => navigate("/create")}>
                 + Add show
               </Button>
             )}
@@ -232,7 +230,7 @@ export function ConcertsPage() {
             title="Nothing coming up."
             body="Shows you're interested in or going to will appear here."
             action={isAdmin
-              ? <Button onClick={() => setAddOpen(true)}>+ Add show</Button>
+              ? <Button onClick={() => navigate("/create")}>+ Add show</Button>
               : <Button variant="secondary" onClick={() => setView("past")}>See past shows</Button>}
           />
         ) : (
@@ -263,8 +261,6 @@ export function ConcertsPage() {
           <Pager page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} onPage={setPage} />
         </>
       )}
-
-      {addOpen && <AddConcertModal onClose={() => setAddOpen(false)} />}
 
       {/* Select mode: what to do with the ticked shows, above the tab bar */}
       {selecting && (

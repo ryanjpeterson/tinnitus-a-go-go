@@ -126,15 +126,12 @@ cp .env.example .env
 # 2. bring up the stack
 docker compose up -d
 
-# 3. create the schema: every migration, in order
-for f in apps/api/drizzle/0*.sql; do docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < "$f"; done
+# 3. open http://localhost:4444/admin and register the first Strapi admin: it's
+#    the login for the app too, and becomes the app's one account
 
-# 4. open http://localhost:4444 — a fresh install shows the setup page: create
-#    the account (the only one; it's the admin)
+# 4. import your concert CSV via the admin UI or CLI (see below)
 
-# 5. import your concert CSV via the admin UI or CLI (see below)
-
-# 6. optional: show reminders and a weekly recap by ntfy and email — see Notifications
+# 5. optional: show reminders and a weekly recap by ntfy and email — see Notifications
 ```
 
 Then visit:
@@ -142,7 +139,8 @@ Then visit:
 | URL                            | What                            |
 | ------------------------------ | ------------------------------- |
 | <http://localhost:4444>        | Web app                         |
-| <http://localhost:3000/health> | API health                      |
+| <http://localhost:4444/admin>  | Strapi: sign in, browse and edit the data |
+| <http://localhost:4444/api/health> | API health                  |
 | <http://localhost:9001>        | MinIO console                   |
 | <http://localhost:8025>        | Mailpit (catches dev email)     |
 | <http://localhost:8090>        | ntfy (push notifications)       |
@@ -155,14 +153,16 @@ Credentials for everything: see [Dev logins](#dev-logins) below.
 
 > ⚠️ **Dev only.** These values come from `.env.example` and are checked into git. **Never** ship a deployed instance with any of them unchanged — rotate every secret (Postgres password, MinIO creds, `SESSION_SECRET`, SMTP) before sharing access beyond your own machine.
 
-### Web app — <http://localhost:4444>
+### Web app and Strapi — <http://localhost:4444/admin>
 
-The DB starts with no account. The first visit opens **/setup**: pick a username, email and password (≥12 chars, screened against haveibeenpwned) and you're signed in as the admin. Setup closes once the account exists — there's no signup.
+One login, Strapi's. The app has no login page: anyone who can reach it can look around, and its **Admin** button opens Strapi. Signing in there also signs that browser in to the app (adding, editing, Account); *Open the app* in Strapi's menu goes back. Logging out of Strapi signs out of both.
 
-Later logins at <http://localhost:4444/login> with the same username (or email) + password. Forgot it? There's no email reset; set a new one from the server:
+The first visit to `/admin` asks you to register the admin; **do that right after the first start**, because until then anyone who can open the page can. On a fresh install that also creates the app's account. Only Strapi *Super Admins* get into the app.
+
+Forgot the password? Set a new one from the server (it prompts):
 
 ```bash
-docker compose exec api pnpm set-password      # prompts for the new password; signs out every session
+docker compose exec cms npx strapi admin:reset-user-password
 ```
 
 ### MinIO console — <http://localhost:9001>
@@ -199,19 +199,19 @@ docker compose exec db psql -U tagg -d tagg
 
 ### Redis — `localhost:6379`
 
-No auth in dev. Used for sessions and BullMQ queues.
+No auth in dev. Holds cached pages, the BullMQ queues and the setlist.fm call count. Nothing in it is precious: `redis-cli flushall` only costs a slower first page and any queued jobs.
 
 ```bash
 docker compose exec redis redis-cli
 ```
 
-### API — <http://localhost:3000>
+### API — <http://localhost:4444/api>
 
-No standalone UI. `GET /health` is open; everything else needs the `tagg_session` cookie that the web app sets on login.
+Served by Strapi (`cms/app`). Reading is open; changing anything needs the `tagg_session` cookie, set when you sign in to Strapi. An `X-Cache: HIT` header means the answer came from Redis.
 
 ```bash
-curl http://localhost:3000/health
-curl -H "Cookie: tagg_session=<value>" http://localhost:3000/auth/me
+curl http://localhost:4444/api/health
+curl -H "Cookie: tagg_session=<value>" http://localhost:4444/api/auth/me
 ```
 
 ---
@@ -220,12 +220,12 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:3000/auth/me
 
 | Layer          | Choice                                                               |
 | -------------- | -------------------------------------------------------------------- |
-| API            | Fastify 5 (TypeScript, ESM)                                          |
-| DB access      | Drizzle ORM + drizzle-kit                                            |
+| Backend        | Strapi 5: owns the Postgres tables, admin at `/admin`, the app's API at `/api` (TypeScript, `cms/app`) |
+| DB access      | Drizzle ORM (the API and worker)                                     |
 | Database       | Postgres 16                                                          |
-| Cache / queue  | Redis 7 + BullMQ                                                     |
+| Cache / queue  | Redis 7: page data, cleared on every change; BullMQ jobs              |
 | Object store   | MinIO (S3-compatible, swappable for real S3)                         |
-| Auth           | Hand-rolled sessions + `@node-rs/argon2`                             |
+| Auth           | Strapi's admin login, which starts the app's own session              |
 | Validation     | Zod (shared between API and web)                                     |
 | Frontend       | React 19 + Vite + Tailwind CSS 4 + shadcn/ui (via jimbo-ui) + TanStack Query |
 | Routing        | React Router v6                                                      |
@@ -248,56 +248,6 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:3000/auth/me
 ```
 .
 ├── apps/
-│   ├── api/                      Fastify API + Drizzle schema + hand-applied SQL migrations
-│   │   ├── drizzle/              SQL migrations, committed (0005+ applied by hand — see Migration workflow)
-│   │   └── src/
-│   │       ├── index.ts          server setup: plugins, rate limit, error handler (DB rule → 4xx), routes
-│   │       ├── auth/             argon2id passwords, sessions, tokens, auth middleware
-│   │       ├── db/               schema.ts (Drizzle), client
-│   │       ├── routes/
-│   │       │   ├── health.ts         /health (process up), /health/deep (database reachable)
-│   │       │   ├── auth.ts           first-run setup, login, logout, me, change password
-│   │       │   ├── notifications.ts  notification settings, send a test (the worker sends)
-│   │       │   ├── concerts.ts       shows, split by group into concerts/: read.ts (list, detail by id or
-│   │       │   │                     readable slug, follow-up list), write.ts (create, edit, delete),
-│   │       │   │                     flyer.ts, lineup.ts (lineup, saved setlists)
-│   │       │   ├── festivals.ts      festivals as containers of day shows: list, detail, create, edit,
-│   │       │   │                     lineup across days, every-day attendance, flyer, delete
-│   │       │   ├── photos.ts         upload, list, reorder, delete, artist tags, ticket stubs
-│   │       │   ├── artists.ts        list, detail (times seen, longest gap, top songs), edit, image,
-│   │       │   │                     enrichment, tagged photos, setlists
-│   │       │   ├── venues.ts         list, map pins, detail (artists seen here), edit, photo, aliases
-│   │       │   ├── stats.ts          /concerts/deep-stats (Home) and /concerts/year-review[/:year]
-│   │       │   ├── search.ts         /search/index — compact index searched on the device
-│   │       │   ├── calendar.ts       private .ics calendar feed + its token
-│   │       │   ├── theme.ts          brand theme: colours, logo and favicon uploads
-│   │       │   ├── export.ts         your log as CSV, JSON or Markdown
-│   │       │   ├── setlistfm.ts      setlist.fm proxy (search, by artist, by id/URL)
-│   │       │   ├── parseurl.ts       POST /concerts/parse-url — Add show's "paste a ticket link"
-│   │       │   └── admin/
-│   │       │       ├── imports.ts    CSV import queue
-│   │       │       └── data.ts       data cleanup: duplicates, merge + undo, health checks, setlist finder
-│   │       ├── lib/
-│   │       │   ├── show-info.ts      whole-bill lineups and festival day numbers for naming shows
-│   │       │   ├── festival-days.ts  festival shows by day, attendance summary, day numbers and length
-│   │       │   ├── festival-suggestions.ts  shows that look like a festival (Data cleanup)
-│   │       │   ├── storage-orphans.ts  hourly delete of storage files nothing references any more
-│   │       │   ├── lineup.ts         billing rules (one headliner, no headliner + co-headliner mix)
-│   │       │   ├── setlistfm-core.ts setlist.fm calls + parsing (shared with the worker)
-│   │       │   ├── setlist-cache.ts  setlist.fm song cache in the database
-│   │       │   ├── artist-photo.ts   keyless artist photos: Deezer, then Wikidata via MusicBrainz
-│   │       │   ├── lastfm.ts         Last.fm bio / genre / MusicBrainz id
-│   │       │   ├── lastfm-core.ts    Last.fm response parsing (shared with the worker)
-│   │       │   ├── event-page.ts     JSON-LD / Open Graph parsing for parse-url
-│   │       │   ├── names.ts          name normalising for duplicate detection
-│   │       │   ├── duplicates.ts     likely duplicate venues and artists
-│   │       │   ├── merge.ts          merge a duplicate (with an undo snapshot) and undo it
-│   │       │   ├── data-health.ts    data health checks and their fixes
-│   │       │   ├── safe-fetch.ts     fetch user-supplied URLs without reaching the private network
-│   │       │   └── env, queues, redis, s3 (+ mediaUrl, the public URL of a stored file)
-│   │       └── scripts/              set-password, import-csv (direct to DB), cache-setlists (backfill),
-│   │                                 requeue-stuck-photos, seed-dev
-│   │
 │   ├── web/                      Vite + React 19 + Tailwind, add to Home Screen
 │   │   ├── nginx.conf            production web server (the Dockerfile's prod stage): SPA, /api and
 │   │   │                         /tagg-media proxies, large uploads, no-cache app shell
@@ -325,7 +275,7 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:3000/auth/me
 │   │       │   ├── Spotlight.tsx         ⌘K search: shows, artists, festivals, venues, songs; filters, pages, actions
 │   │       │   ├── TicketsPage.tsx       ticket stub wall
 │   │       │   ├── FollowUpPrompt.tsx    daily prompt to resolve past shows still marked attending/interested
-│   │       │   ├── AccountPage.tsx       profile, password, calendar feed, admin links (Notifications, jimbo-ui config)
+│   │       │   ├── AccountPage.tsx       profile, calendar feed, admin links (Notifications, jimbo-ui config)
 │   │       │   ├── NotificationsPage.tsx /notifications: channels, reminders, weekly recap, send time, tests
 │   │       │   ├── ImportsPage.tsx       admin: CSV import + CSV / JSON / Markdown export
 │   │       │   ├── DataCleanupPage.tsx   admin: duplicates, festival suggestions, merges + undo, data health, setlist finder
@@ -333,7 +283,6 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:3000/auth/me
 │   │       │   │                         Brand (logo, favicon), Style guide and About tabs
 │   │       │   ├── config/ThemePanel.tsx       its Looks, Colours, Type and Backdrop tabs (one draft, one save bar)
 │   │       │   ├── config/StyleGuidePanel.tsx  its Style guide tab: every component, live in the current theme
-│   │       │   ├── LoginPage, SetupPage  sign in; create the one account on first run
 │   │       │   └── RequireAuth, RequireAdmin     route guards
 │   │       ├── components/
 │   │       │   ├── ui/kit.tsx        the UI kit every page is built from: PageHeader, Hero/Banner,
@@ -379,15 +328,70 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:3000/auth/me
 │           ├── data.ts, theme.ts     what they're made of; brand colours for email
 │           └── preview.ts            pnpm --filter @tagg/worker preview-emails: render them to files
 │
-├── packages/shared/              shared by api, web and worker: Zod schemas and types (attendance
-│                                 statuses, roles), CSV parsing, slugify, queue names
+├── cms/                          the backend: Strapi 5 (own npm lockfile, not in the pnpm workspace)
+│   ├── app/                      the app's API, served by Strapi under /api (TypeScript, bundled into dist-app/)
+│   │   ├── index.ts              registers the routes; errors (DB rule → 4xx), rate limit, who's asking
+│   │   ├── http.ts               the small helpers the routes are written with
+│   │   ├── auth/                 checks sessions (Strapi starts and ends them), auth middleware
+│   │   ├── db/                   client.ts (the tables are in packages/shared/src/db)
+│   │   ├── routes/
+│   │   │   ├── health.ts         /health (process up), /health/deep (database reachable)
+│   │   │   ├── auth.ts           me (signing in and out is Strapi's)
+│   │   │   ├── notifications.ts  notification settings, send a test (the worker sends)
+│   │   │   ├── concerts.ts       shows, split by group into concerts/: read.ts (list, detail by id or
+│   │   │   │                     readable slug, follow-up list), write.ts (create, edit, delete),
+│   │   │   │                     flyer.ts, lineup.ts (lineup, saved setlists)
+│   │   │   ├── festivals.ts      festivals as containers of day shows: list, detail, create, edit,
+│   │   │   │                     lineup across days, every-day attendance, flyer, delete
+│   │   │   ├── photos.ts         upload, list, reorder, delete, artist tags, ticket stubs
+│   │   │   ├── artists.ts        list, detail (times seen, longest gap, top songs), edit, image,
+│   │   │   │                     enrichment, tagged photos, setlists
+│   │   │   ├── venues.ts         list, map pins, detail (artists seen here), edit, photo, aliases
+│   │   │   ├── stats.ts          /concerts/deep-stats (Home) and /concerts/year-review[/:year]
+│   │   │   ├── search.ts         /search/index — compact index searched on the device
+│   │   │   ├── calendar.ts       private .ics calendar feed + its token
+│   │   │   ├── theme.ts          brand theme: colours, logo and favicon uploads
+│   │   │   ├── export.ts         your log as CSV, JSON or Markdown
+│   │   │   ├── setlistfm.ts      setlist.fm proxy (search, by artist, by id/URL)
+│   │   │   ├── parseurl.ts       POST /concerts/parse-url — Add show's "paste a ticket link"
+│   │   │   └── admin/
+│   │   │       ├── imports.ts    CSV import queue
+│   │   │       └── data.ts       data cleanup: duplicates, merge + undo, health checks, setlist finder
+│   │   ├── lib/
+│   │   │   ├── cache.ts          page data cached in Redis, cleared on every change
+│   │   │   ├── rate-limit.ts     requests per caller
+│   │   │   ├── show-info.ts      whole-bill lineups and festival day numbers for naming shows
+│   │   │   ├── festival-days.ts  festival shows by day, attendance summary, day numbers and length
+│   │   │   ├── festival-suggestions.ts  shows that look like a festival (Data cleanup)
+│   │   │   ├── storage-orphans.ts  hourly delete of storage files nothing references any more
+│   │   │   ├── lineup.ts         billing rules (one headliner, no headliner + co-headliner mix)
+│   │   │   ├── setlist-cache.ts  setlist.fm song cache in the database
+│   │   │   ├── lastfm.ts         Last.fm bio / genre / MusicBrainz id
+│   │   │   ├── event-page.ts     JSON-LD / Open Graph parsing for parse-url
+│   │   │   ├── duplicates.ts     likely duplicate venues and artists
+│   │   │   ├── merge.ts          merge a duplicate (with an undo snapshot) and undo it
+│   │   │   ├── data-health.ts    data health checks and their fixes
+│   │   │   ├── safe-fetch.ts     fetch user-supplied URLs without reaching the private network
+│   │   │   └── env, queues, redis, s3 (+ mediaUrl, the public URL of a stored file)
+│   │   └── scripts/              import-csv (direct to DB), cache-setlists (backfill),
+│   │                             requeue-stuck-photos, seed-dev (+ seed/: the concerts, the posters)
+│   ├── src/api/                  one content type per table
+│   ├── src/storage/              model.js (table map), sql.js (views the app reads and writes), rules.sql
+│   │                             (show rules), install.js (the one-time move, view updates), relations.js
+│   ├── src/middlewares/          app-session.js: signing in to Strapi signs in to the app; app-api.js: runs app/
+│   ├── config/plugins.js         uploads go to MinIO, under strapi/ in the app's bucket
+│   ├── drizzle/                  SQL migrations from before Strapi (history — see Schema changes)
+│   └── scripts/undo-move.sql     puts the original tables back
+├── packages/shared/              shared by cms, web and worker: Zod schemas and types (attendance
+│                                 statuses, roles), CSV parsing, slugify, queue names; for cms and worker,
+│                                 the tables (db/schema.ts, db/upsert.ts), setlist.fm, Last.fm and artist photos
 ├── docs/
 │   └── brand.md                  Tinnitus's brand on jimbo-ui (what's ours vs shared)
 ├── scripts/
 │   ├── backup.sh                 Postgres dump + MinIO mirror with rotation (TAGG_BACKUP_DIR)
 │   ├── setup-tailscale.sh        Tailscale overlay setup helper
 │   └── venue-coords.sql          one-off venue coordinate fill
-├── docker-compose.yml            db, redis, minio (+ minio-init), ntfy, mailpit (dev profile), api, worker, web
+├── docker-compose.yml            db, redis, minio (+ minio-init), ntfy, mailpit (dev profile), cms (Strapi: admin and API), worker, web
 ├── docker-compose.tailscale.yml  overlay: bind ports for the tailnet, Tailscale URLs
 ├── tests/                        live API smoke test and the web ↔ API contract test (unit tests sit
 │                                 in each package's test/)
@@ -442,13 +446,13 @@ All defined in [.env.example](./.env.example). Highlights:
 | `NTFY_PUBLIC_URL`          | How your phone reaches ntfy (`http://100.x.x.x:8090`); also the server's base URL |
 | `NTFY_URL` / `NTFY_TOKEN`  | How the worker reaches ntfy (default `http://ntfy`) / an access token if you turned on ntfy auth |
 | `COMPOSE_PROFILES`         | `mailpit` in dev to run Mailpit; leave out in production          |
-| `SESSION_SECRET`           | 32+ byte secret — **regenerate per environment**                  |
+| `SESSION_SECRET`           | 32+ byte secret — **regenerate per environment**. Strapi's own secrets are derived from it, so changing it signs `/admin` out |
 | `SESSION_COOKIE_NAME`      | Cookie key for session ID                                         |
 | `SESSION_TTL_DAYS`         | Session lifetime (default 30)                                     |
 | `CORS_ORIGINS`             | Comma-separated allowed web origins                               |
 | `RATE_LIMIT_MAX`           | Max requests per window per IP (default 200)                      |
 | `RATE_LIMIT_WINDOW`        | Rate-limit window (default `1 minute`)                            |
-| `SETLISTFM_API_KEY`        | Optional — setlist.fm lookups in the app, and the worker's hourly automatic setlist finder (passed to api and worker) |
+| `SETLISTFM_API_KEY`        | Optional — setlist.fm lookups in the app, and the worker's hourly automatic setlist finder (passed to cms and worker) |
 | `LASTFM_API_KEY`           | Optional — enables Last.fm artist enrichment (bio, genre, MBID)   |
 | `GOOGLE_MAPS_API_KEY`      | Optional — enables embedded maps; OSM link shown when absent      |
 | `VITE_GOOGLE_MAPS_API_KEY` | Frontend Maps key (passed to `@vis.gl/react-google-maps`)         |
@@ -469,24 +473,22 @@ pnpm setup:tailscale      # one-time script: auto-detects Tailscale IP and patch
 pnpm down                 # docker compose down (preserves volumes)
 pnpm logs                 # follow all logs
 
-pnpm db:generate          # generate a new migration from schema changes
-pnpm db:studio            # open Drizzle Studio for the DB
-pnpm set-password         # new password for the account (run in the api container)
-pnpm import-csv -- --username <user>   # direct-to-DB CSV import (no Docker needed)
+docker compose watch cms  # rebuild Strapi and the API when cms/ changes (seconds for the API)
 
 pnpm test                 # unit + web ↔ API contract tests (no stack needed)
 pnpm test:smoke           # live API smoke test against the running dev stack (see below)
 
-pnpm typecheck            # typecheck all workspaces
-pnpm build                # build all workspaces
+npm --prefix cms ci       # once: cms has its own dependencies, needed by the next two and pnpm test
+pnpm typecheck            # typecheck everything
+pnpm build                # build everything
 
-# Dev seed (wipes DB and loads dummy data — dev only)
-docker compose exec api pnpm seed
+# Dev seed: 50 famous concerts with posters (local only; see Dev seed below)
+docker compose exec cms npm run seed -- --wipe
 ```
 
 ### Tests
 
-`pnpm test` runs without the stack: unit tests for the shared helpers (dates, "did you mean", CSV import, Last.fm and event-page parsing, media URLs) and a contract test that every URL `apps/web/src/lib/api.ts` calls is a route the API registers.
+`pnpm test` runs without the stack: unit tests for the shared helpers (dates, "did you mean", CSV import, Last.fm and event-page parsing, media URLs) and a contract test that every URL `apps/web/src/lib/api.ts` calls is a route the API has.
 
 `pnpm test:smoke` checks the running dev stack: it signs in as the first admin with a short-lived session row (deleted afterwards) and requests every read endpoint the web app uses, expecting 200. It's skipped unless `SMOKE_DATABASE_URL` is set. With `SMOKE_SNAPSHOT_DIR` it also records each response on the first run and fails if a later run differs — run it before and after a refactor. Snapshots hold your data, so keep that folder outside the repo.
 
@@ -506,12 +508,7 @@ All routes require a valid session cookie (`tagg_session`) unless noted.
 | ------ | --------------------- | -------------------------------------------------------- |
 | `GET`  | `/health`             | Health check (open, no auth required)                    |
 | `GET`  | `/health/deep`        | Database reachability check; 503 if the database is down |
-| `GET`  | `/auth/setup`         | `{ needed }` — true until the account exists             |
-| `POST` | `/auth/setup`         | Create the account (admin) and sign in; 409 once it exists |
-| `POST` | `/auth/login`         | Password login; sets `tagg_session` cookie               |
-| `POST` | `/auth/logout`        | Invalidates current session                              |
 | `GET`  | `/auth/me`            | Returns current user object                              |
-| `PATCH` | `/auth/password`     | Change your password (current + new)                     |
 | `GET`  | `/notifications`      | Signed in. Notification settings, account email, which channels the worker has set up |
 | `PATCH` | `/notifications`     | Signed in. Change settings (reminder days, channels, recap day, send hour, email address) |
 | `POST` | `/notifications/test` | Signed in. Send a reminder or recap now (`{ what }`); answers with each channel's result |
@@ -626,7 +623,7 @@ A festival is a container of day shows (`concerts.type = 'festival_day'`). Each 
 
 ### Admin (requires `is_admin = true`)
 
-Data cleanup (`/admin/data` in the app):
+Data cleanup (`/account/data` in the app):
 
 | Method | Path | Description |
 | ------ | ---- | ----------- |
@@ -656,46 +653,44 @@ Data cleanup (`/admin/data` in the app):
 
 ## CSV import
 
-**Admin UI** (recommended): log in as admin → Account → **Import & export** (`/admin/imports`) → upload the CSV. The BullMQ worker processes it asynchronously and the page shows live status (queued → running → completed/failed) with row counts and any error samples.
+**Admin UI** (recommended): log in as admin → Account → **Import & export** (`/account/imports`) → upload the CSV. The BullMQ worker processes it asynchronously and the page shows live status (queued → running → completed/failed) with row counts and any error samples.
 
 **CLI** (useful for bootstrapping): runs the same upsert logic directly against the DB.
 
 ```bash
-# Inside Docker:
-docker compose exec api pnpm import-csv -- --username YOUR_USERNAME
-
-# Outside Docker (with DATABASE_URL in env):
-pnpm --filter @tagg/api import-csv -- --username YOUR_USERNAME [--file /path/to/file.csv]
+docker compose cp shows.csv cms:/tmp/shows.csv
+docker compose exec cms npm run import-csv -- --username YOUR_USERNAME --file /tmp/shows.csv
 ```
 
 The script is **idempotent** — safe to re-run. Duplicate concerts (same date + venue) are skipped; past dates → `attended`, future → `attending`.
 
-### Dev seed (dummy data)
+### Dev seed (50 famous concerts)
 
-Wipes the database and loads 2 users, 5 venues, 8 artists, and 13 concerts with a realistic mix of statuses. **Dev only — destructive.**
+Fills a local database with 50 real concerts from 1962 to 2025, from James Brown at the Apollo to Black Sabbath's farewell, with 9 festivals, 19 setlists, venue coordinates, stage photos and ticket stubs. It's shaped like the real log but shares no artist, venue or festival with it, so you can always tell which data you're looking at. Posters, photos and stubs are drawn as SVG in the style of each era; no real artwork is used. Bills are partial, and who went, prices and notes are made up.
 
 ```bash
-# Full reset → schema → seed
-docker compose down -v && docker compose up -d
-for f in apps/api/drizzle/0*.sql; do docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < "$f"; done
-docker compose exec api pnpm seed
-# Login: admin@example.com / password123456
+docker compose exec cms npm run seed                # an empty log
+docker compose exec cms npm run seed -- --wipe      # replaces every show, artist and venue already there
+docker compose exec cms npm run seed -- --seed=7    # other posters, prices and missed shows
 ```
+
+- **Local only:** it refuses when `NODE_ENV` is `production` or `APP_URL` isn't localhost, so it can't run on the mini.
+- `--wipe` deletes the log for good but keeps your account, sessions and theme. With no account yet it makes one called `admin`; sign in through Strapi.
+- The concerts are in `cms/app/scripts/seed/concerts.ts`, the drawing in `posters.ts`.
 
 ### Clearing and reseeding with real data
 
 ```bash
-# Wipe music-domain tables only (users/sessions/invites survive):
+# Wipe the music data only (the account survives). The names are views over
+# Strapi's tables, so delete, don't truncate; linked rows go with their parents:
 docker compose exec db psql -U tagg -d tagg -c "
-  TRUNCATE concert_attendees, concert_artists, photos, photo_artists,
-           concerts, artists, venues, venue_aliases, event_series, site_copy
-  CASCADE;
+  DELETE FROM concerts; DELETE FROM event_series; DELETE FROM venues;
+  DELETE FROM artists; DELETE FROM site_copy;
 "
-docker compose exec api pnpm import-csv -- --username YOUR_USERNAME
+# then import again, as above
 
 # Full reset (destroys all data including users):
 docker compose down -v && docker compose up -d
-for f in apps/api/drizzle/0*.sql; do docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < "$f"; done
 # then re-run quick-start steps
 ```
 
@@ -703,24 +698,32 @@ for f in apps/api/drizzle/0*.sql; do docker compose exec -T db psql -U tagg -d t
 
 ## Auth & security
 
-- Passwords hashed with **argon2id** (`@node-rs/argon2`, OWASP 2024 params)
-- Password length ≥ 12, checked against the **Pwned Passwords** k-anonymity API at setup and on change
+- **One login, Strapi's.** When its panel opens for a signed-in Super Admin, `cms/src/middlewares/app-session.js` gives the browser an app session too; logging out of Strapi ends it. The app has no passwords
 - **Server-side sessions** stored in Postgres; only the SHA-256 of the token is stored
 - Session cookies: `HttpOnly`, `SameSite=Lax`, `Secure` in production
 - Sessions auto-renew when more than halfway elapsed; explicit logout invalidates server-side
-- Rate-limited routes: setup, login and notification tests (configurable via `RATE_LIMIT_*` env vars)
-- One account: setup only works while there's none (guarded by an advisory lock), and there's no signup
-- `@fastify/helmet` security headers; CORS locked to `CORS_ORIGINS`
+- Rate limits: Strapi's own on login; the API's via `RATE_LIMIT_*` env vars
+- One account: made from the first Strapi admin on a fresh install; there's no signup
+- Strapi's security headers; CORS locked to `CORS_ORIGINS`
+- Strapi's own REST API is off the web: `/api` is only what `cms/app` serves
+
+---
+
+## Caching
+
+Strapi keeps the answers to page reads (lists, details, stats, search) in Redis for up to 10 minutes. Any change to the data clears them all at once, wherever it's made: the app, `/admin`, the worker or plain SQL, because the triggers that announce it sit on the tables themselves (`cms/src/storage/rules.sql`). Signed-in and signed-out answers are kept apart. If Redis is down, pages come straight from the database. To cache another route, give it `{ cache: true }`; the code is `cms/app/lib/cache.ts`.
 
 ---
 
 ## Schema overview
 
+**Strapi owns the tables** (Postgres schema `strapi`). The names below are views in `public` that read and write those tables, so the app's API and the worker use ordinary SQL and there is one copy of the data: an edit in `/admin` shows in the app at once, and the other way round. The rules below are enforced on Strapi's tables, so both sides follow them. The tables as they were before the move are in the `legacy` schema.
+
 | Table | Purpose |
 | ----- | ------- |
-| `users` | Accounts with username, email, argon2id hash, `is_admin`, `calendar_token` (private feed URL), `notify_prefs` (notification settings; missing keys use the defaults in code) |
+| `users` | The account: username, email, `is_admin`, an unused `password_hash` (from when the app had its own login), `calendar_token` (private feed URL), `notify_prefs` (notification settings; missing keys use the defaults in code) |
 | `sessions` | Server-side sessions; stores SHA-256 of token |
-| `auth_events` | Audit log: login, logout, password change |
+| `auth_events` | Audit log from when the app had its own login; no longer written |
 | `concerts` | Canonical show record: date, venue FK, series FK, flyer, flyer hash. Maintained by the database: `type` (`festival_day` exactly when it belongs to a festival), `headliner_hint` (from the lineup), and a unique readable `slug` (festival or headliner + date; a second set on a festival date adds its headliner). A festival can have several shows on one date. A show joining a festival takes its venue if it has none; a festival whose last show leaves is removed |
 | `concert_attendees` | Per-user junction: status (`interested` / `attending` / `attended` / `missed` / `cancelled`), notes, ticket price, timestamps |
 | `concert_artists` | Lineup: artist FK, role (`headliner` / `co_headliner` / `support`, default `support`), set_order, appearance_notes, stage_name (festival days). At most one headliner, never alongside co-headliners (enforced by the database). `headliner` and `co_headliner` are mutually exclusive in any one lineup |
@@ -739,16 +742,27 @@ for f in apps/api/drizzle/0*.sql; do docker compose exec -T db psql -U tagg -d t
 
 ---
 
-## Migration workflow
+## Schema changes
 
-```bash
-# 1. edit apps/api/src/db/schema.ts
-# 2. generate the SQL migration
-pnpm db:generate
-# 3. review apps/api/drizzle/*.sql, commit it
-git add apps/api/drizzle/
-# 4. apply it by hand with psql (below) — locally, then on the Mac mini after the pull
-```
+Strapi creates and alters the tables. To add a field, change these together:
+
+1. `cms/src/api/<type>/content-types/<type>/schema.json`: the attribute (what `/admin` shows)
+2. `cms/src/storage/model.js`: the column the view exposes, after the existing ones
+3. `packages/shared/src/db/schema.ts`: the same column for Drizzle
+
+then `docker compose up -d --build`. On start Strapi alters its table and rebuilds the views. Content types can't be edited in `/admin` itself (it runs in production mode). Removing or renaming an attribute makes Strapi **drop the old column and its data**, so back up first.
+
+### The move into Strapi
+
+The first start of `cms` on a database that still has the original tables moves everything, in one transaction: it copies every row, compares old and new row by row, and puts it all back if anything differs (`docker compose logs cms` shows each table). The original tables are kept in the `legacy` schema. It needs every migration below applied first.
+
+Files uploaded in Strapi go to the app's MinIO bucket under `strapi/`, served from `/tagg-media/strapi/…` and covered by `scripts/backup.sh`.
+
+See [First deploy with Strapi](#first-deploy-with-strapi) for the steps on the mini, and how to go back.
+
+### Migrations before Strapi
+
+History, and what an older database needs before the move. A new install doesn't run them.
 
 Applied migrations:
 
@@ -779,21 +793,19 @@ Applied migrations:
 0005–0020 are not in the Drizzle journal; apply them by hand, then backfill the setlist cache once:
 
 ```bash
-docker compose exec -T db psql -U tagg -d tagg -f - < apps/api/drizzle/0010_setlist_song_sets.sql
-docker compose exec -T db psql -U tagg -d tagg -f - < apps/api/drizzle/0011_data_cleanup.sql
-docker compose exec -T db psql -U tagg -d tagg -f - < apps/api/drizzle/0012_setlist_lookups.sql
-docker compose exec -T db psql -U tagg -d tagg -f - < apps/api/drizzle/0013_artist_photos.sql
-docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < apps/api/drizzle/0014_festival_days_single_source.sql
-docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < apps/api/drizzle/0015_show_integrity_and_slugs.sql
-docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < apps/api/drizzle/0016_brands_calendar_push_cleanup.sql
-docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < apps/api/drizzle/0017_notification_prefs.sql
-docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < apps/api/drizzle/0018_couple_decouple_festivals.sql
-docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < apps/api/drizzle/0019_brand_theme.sql
-docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < apps/api/drizzle/0020_single_account_notifications.sql
-docker compose exec api npx tsx src/scripts/cache-setlists.ts
+docker compose exec -T db psql -U tagg -d tagg -f - < cms/drizzle/0010_setlist_song_sets.sql
+docker compose exec -T db psql -U tagg -d tagg -f - < cms/drizzle/0011_data_cleanup.sql
+docker compose exec -T db psql -U tagg -d tagg -f - < cms/drizzle/0012_setlist_lookups.sql
+docker compose exec -T db psql -U tagg -d tagg -f - < cms/drizzle/0013_artist_photos.sql
+docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < cms/drizzle/0014_festival_days_single_source.sql
+docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < cms/drizzle/0015_show_integrity_and_slugs.sql
+docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < cms/drizzle/0016_brands_calendar_push_cleanup.sql
+docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < cms/drizzle/0017_notification_prefs.sql
+docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < cms/drizzle/0018_couple_decouple_festivals.sql
+docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < cms/drizzle/0019_brand_theme.sql
+docker compose exec -T db psql -U tagg -d tagg -v ON_ERROR_STOP=1 -f - < cms/drizzle/0020_single_account_notifications.sql
+docker compose exec cms npm run cache-setlists
 ```
-
-For destructive changes (drop column/table, rename), use **expand/contract**: add the new shape, backfill, switch reads/writes, then drop the old shape in a follow-up migration. Never edit a migration that has already been applied.
 
 ---
 
@@ -814,10 +826,36 @@ This is a personal tool served from a personal Mac — no VPS. Tailscale handles
 Deploys follow the jimbo-deploy standard ([`deploy.json`](./deploy.json)): edit on the laptop, `git push` (it goes to GitHub and the Forgejo mirror at `http://macmini:4470`), then run this on the Mac mini, where the checkout lives on the shared drive. Save it as a Termius snippet named **deploy tinnitus-a-go-go**:
 
 ```bash
-cd /Volumes/jimbos-sloppydrive/tinnitus-a-go-go && git pull --ff-only && docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d --build && docker compose -f docker-compose.yml -f docker-compose.tailscale.yml ps
+cd /Volumes/jimbos-sloppydrive/tinnitus-a-go-go && git pull --ff-only && docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d --build --remove-orphans && docker compose -f docker-compose.yml -f docker-compose.tailscale.yml ps
 ```
 
-When a release adds a migration, apply it after the pull and before the build (see [Migration workflow](#migration-workflow)). The app is at `http://macmini:4444`.
+`--remove-orphans` drops containers of services that no longer exist (the old `api`). Database changes apply themselves when `cms` starts (see [Schema changes](#schema-changes)). The app is at `http://macmini:4444` and <https://tinnitus.self.ryanjpeterson.dev>, with Strapi at `/admin` on both.
+
+### First deploy with Strapi
+
+Once only, on the mini. `.env` needs no changes. Expect the app to be down for a few minutes while Strapi's image builds.
+
+**1. Stop the app and back up** (a separate copy, because `backup.sh` only keeps the last three). Leave the database running:
+
+```bash
+cd /Volumes/jimbos-sloppydrive/tinnitus-a-go-go && docker compose stop web api worker && set -o pipefail && mkdir -p ~/tagg-before-strapi && docker compose exec -T db pg_dump -U "$(grep ^POSTGRES_USER= .env | cut -d= -f2)" -Fc tagg > ~/tagg-before-strapi/tagg.dump && docker compose exec -T db pg_restore -l < ~/tagg-before-strapi/tagg.dump | grep -c "TABLE DATA" && git rev-parse HEAD | tee ~/tagg-before-strapi/commit
+```
+
+It should print the number of tables (22 or more) and a commit. If not, stop here and `docker compose start api worker web`.
+
+**2. Deploy** with the snippet above. If the move fails, Strapi rolls it back and the app doesn't start; `docker compose logs cms` says why.
+
+**3. Register the admin straight away** at <https://tinnitus.self.ryanjpeterson.dev/admin>. It's the only login, and the page is open to the tailnet until you do.
+
+**4. Check:** `docker compose logs cms | grep moved` lists each table as "all identical"; the app shows your shows and, once you've signed in, **Add show**; an image added in Strapi's Media Library shows up.
+
+**To go back** (run the undo before checking out the old version, which doesn't have the script):
+
+```bash
+cd /Volumes/jimbos-sloppydrive/tinnitus-a-go-go && docker compose stop web worker cms && docker compose exec -T db psql -U "$(grep ^POSTGRES_USER= .env | cut -d= -f2)" -d tagg -v ON_ERROR_STOP=1 < cms/scripts/undo-move.sql && git checkout "$(cat ~/tagg-before-strapi/commit)" && docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d --build --remove-orphans
+```
+
+That restores the original tables as they were at the move, and the old login. Anything changed since stays in the `strapi_undone` schema and isn't copied back. `git checkout main` returns to the current version later.
 
 ### Notifications (ntfy + Gmail)
 
@@ -873,7 +911,7 @@ Empty `MINIO_PUBLIC_URL` makes media links same-origin, so they load on both add
 
 > Caddy now uses the mini's Tailscale port 443 (`tailscale serve --tcp 443`), so the Funnel setup below would replace it. Not in use.
 
-Funnel exposes the app at `https://macmini.stingray-octatonic.ts.net` on the public internet. Media is proxied through the Vite dev server (`/tagg-media/` path), so only port 4444 needs to be tunnelled — MinIO port 9000 stays private.
+Funnel exposes the app at `https://macmini.stingray-octatonic.ts.net` on the public internet. Media is proxied through the Vite dev server (`/tagg-media/` path), so only port 4444 needs to be tunnelled — MinIO port 9000 stays private. Strapi's `/admin` login page would be public too.
 
 **1 — Update `.env` on the Mac mini before enabling Funnel:**
 
@@ -890,7 +928,6 @@ CORS_ORIGINS=https://macmini.stingray-octatonic.ts.net,http://100.123.243.36:444
 ```bash
 git pull
 docker compose down && docker compose up -d
-# apply any new migrations by hand — see Migration workflow
 ```
 
 **3 — Enable Funnel:**
@@ -923,7 +960,7 @@ tailscale serve --bg https / off
 
 ### Automated backups
 
-`scripts/backup.sh` dumps Postgres and mirrors all MinIO media to a local directory, then rotates to keep the last 3 of each. It reads credentials from `.env` automatically.
+`scripts/backup.sh` dumps Postgres (Strapi's tables and admin logins included) and mirrors all MinIO media to a local directory, then rotates to keep the last 3 of each. It reads credentials from `.env` automatically.
 
 **Setup (macOS/Linux):**
 
@@ -1019,7 +1056,7 @@ An installable web app (add it to your phone's Home Screen). Phone-first layout:
 ### ✅ Shipped
 Summarised by area — [CHANGELOG.md](./CHANGELOG.md) has the detail.
 
-- **Foundation** — Docker Compose stack, Postgres + Drizzle, argon2id auth, a single account set up on first run, self-hosting on a Mac mini over Tailscale, automated backups
+- **Foundation** — Docker Compose stack, Postgres + Drizzle, a single account, self-hosting on a Mac mini over Tailscale, automated backups
 - **The log** — shows with whole-bill names and readable links; Past / Upcoming; lineups with database-enforced billing rules; attendance with notes and ticket price; daily follow-up prompt
 - **Festivals** — festivals as containers of day shows; day numbers from the festival's dates; days attended; brands linking years
 - **Media** — photos and videos with WebP / H.264 processing, HEIC support, artist tagging, ticket stubs, background upload queue, full-screen viewer, share images

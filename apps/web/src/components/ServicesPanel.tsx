@@ -23,7 +23,15 @@ function buildServices(isDev: boolean): ServiceEntry[] {
     {
       name:  "API",
       url:   "/api/health",
-      desc:  "Fastify · health check",
+      desc:  "Strapi · health check",
+      color: "text-primary",
+      dot:   "bg-primary",
+    },
+    // Strapi, served by this same address (vite.config.ts / nginx.conf)
+    {
+      name:  "Strapi",
+      url:   "/admin",
+      desc:  "Every table: browse and edit",
       color: "text-primary",
       dot:   "bg-primary",
     },

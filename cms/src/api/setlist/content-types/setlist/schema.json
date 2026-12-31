@@ -1,0 +1,46 @@
+{
+  "kind": "collectionType",
+  "collectionName": "setlists",
+  "info": {
+    "singularName": "setlist",
+    "pluralName": "setlists",
+    "displayName": "Setlist",
+    "description": "A setlist.fm setlist for an artist at a show."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "label": {
+      "type": "string"
+    },
+    "concert": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::show.show",
+      "inversedBy": "setlists",
+      "useJoinTable": false,
+      "required": true
+    },
+    "artist": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::artist.artist",
+      "inversedBy": "setlists",
+      "useJoinTable": false
+    },
+    "setlistfmId": {
+      "type": "string"
+    },
+    "fetchedAt": {
+      "type": "datetime"
+    },
+    "songs": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::setlist-song.setlist-song",
+      "mappedBy": "setlist"
+    }
+  }
+}

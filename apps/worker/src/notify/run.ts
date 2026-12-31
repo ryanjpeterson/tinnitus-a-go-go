@@ -12,6 +12,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { NotifyJobData, NotifyJobResult } from "@tagg/shared";
 import { db, schema } from "../db.js";
+import { upsert } from "@tagg/shared/db/upsert";
 import { env } from "../env.js";
 import { emailConfigured, ntfyConfigured, sendEmail, sendNtfy, type NtfyMessage } from "./channels.js";
 import { anniversaries, attendedInYear, loadEmailTheme, upcomingShows, type NotifyShow } from "./data.js";
@@ -27,7 +28,7 @@ const showLink = (s: NotifyShow) => `${appUrl()}/shows${s.slug ? `/${encodeURICo
 
 /** Marks `key` sent; false if it already was. */
 async function claim(userId: string, key: string): Promise<boolean> {
-  const rows = await db.insert(schema.notificationsSent).values({ userId, key }).onConflictDoNothing().returning();
+  const rows = await upsert(db, schema.notificationsSent, { userId, key }, { target: [schema.notificationsSent.userId, schema.notificationsSent.key] });
   return rows.length > 0;
 }
 

@@ -1,0 +1,20 @@
+{
+  "kind": "collectionType",
+  "collectionName": "storage_orphans",
+  "info": {
+    "singularName": "storage-orphan",
+    "pluralName": "storage-orphans",
+    "displayName": "System: storage orphan",
+    "description": "Files no longer used, waiting to be deleted from MinIO."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "key": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

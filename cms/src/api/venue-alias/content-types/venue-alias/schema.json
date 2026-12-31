@@ -1,0 +1,40 @@
+{
+  "kind": "collectionType",
+  "collectionName": "venue_aliases",
+  "info": {
+    "singularName": "venue-alias",
+    "pluralName": "venue-aliases",
+    "displayName": "Venue alias",
+    "description": "An older or other name for a venue."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "string"
+    },
+    "canonicalVenue": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::venue.venue",
+      "inversedBy": "aliases",
+      "useJoinTable": false,
+      "required": true
+    },
+    "activeFrom": {
+      "type": "date"
+    },
+    "activeUntil": {
+      "type": "date"
+    },
+    "notes": {
+      "type": "text"
+    }
+  }
+}

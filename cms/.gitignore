@@ -1,0 +1,10 @@
+node_modules/
+build/
+dist/
+.cache/
+.tmp/
+.strapi/
+types/generated/
+public/uploads/*
+!public/uploads/.gitkeep
+dist-app/

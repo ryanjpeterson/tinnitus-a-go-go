@@ -1,0 +1,68 @@
+{
+  "kind": "collectionType",
+  "collectionName": "imports",
+  "info": {
+    "singularName": "csv-import",
+    "pluralName": "csv-imports",
+    "displayName": "System: import",
+    "description": "CSV imports and their progress."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "originalFilename": {
+      "type": "string"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed"
+      ],
+      "default": "queued",
+      "required": true
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::account.account",
+      "useJoinTable": false,
+      "required": true
+    },
+    "objectKey": {
+      "type": "text",
+      "required": true
+    },
+    "totalRows": {
+      "type": "integer",
+      "required": true,
+      "default": 0
+    },
+    "processedRows": {
+      "type": "integer",
+      "required": true,
+      "default": 0
+    },
+    "errorCount": {
+      "type": "integer",
+      "required": true,
+      "default": 0
+    },
+    "errorsSample": {
+      "type": "json"
+    },
+    "summary": {
+      "type": "json"
+    },
+    "startedAt": {
+      "type": "datetime"
+    },
+    "finishedAt": {
+      "type": "datetime"
+    }
+  }
+}

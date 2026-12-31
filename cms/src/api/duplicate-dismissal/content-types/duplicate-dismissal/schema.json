@@ -1,0 +1,34 @@
+{
+  "kind": "collectionType",
+  "collectionName": "duplicate_dismissals",
+  "info": {
+    "singularName": "duplicate-dismissal",
+    "pluralName": "duplicate-dismissals",
+    "displayName": "System: duplicate dismissal",
+    "description": "Pairs marked as not duplicates."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "entityType": {
+      "type": "enumeration",
+      "enum": [
+        "venue",
+        "artist",
+        "festival"
+      ],
+      "default": "venue",
+      "required": true
+    },
+    "idA": {
+      "type": "string",
+      "required": true
+    },
+    "idB": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

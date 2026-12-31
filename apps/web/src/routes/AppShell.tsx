@@ -43,7 +43,7 @@ import { NotificationsPage } from "./NotificationsPage";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function AppShell() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
   useRememberPages(); // so Back lands on a page as it was left (BackButton)
   const [globalAddOpen, setGlobalAddOpen] = useState(false);
@@ -178,25 +178,20 @@ export function AppShell() {
                 <PlusIcon size={18} strokeWidth={2.75} />
               </TopBarButton>
             )}
-            {isAdmin ? (
-              <>
-                <Button asChild variant="ghost">
-                  <Link to="/account" aria-label="Account">
-                    <Avatar>
-                      <AvatarFallback>{(user?.username ?? "?").slice(0, 1).toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <span className="hidden max-w-32 truncate text-sm font-semibold sm:inline">{user?.username}</span>
-                  </Link>
-                </Button>
-                <Button variant="ghost" size="sm" onClick={signOut} className="hidden sm:inline-flex">
-                  Sign out
-                </Button>
-              </>
-            ) : (
-              <Button asChild variant="secondary" size="sm">
-                <Link to="/login">Log in</Link>
+            {isAdmin && (
+              <Button asChild variant="ghost">
+                <Link to="/account" aria-label="Account">
+                  <Avatar>
+                    <AvatarFallback>{(user?.username ?? "?").slice(0, 1).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                  <span className="hidden max-w-32 truncate text-sm font-semibold sm:inline">{user?.username}</span>
+                </Link>
               </Button>
             )}
+            {/* Strapi: the data, and the only login. On phones, once signed in, it's on the Account page. */}
+            <Button asChild variant={isAdmin ? "ghost" : "secondary"} size="sm" className={isAdmin ? "hidden sm:inline-flex" : undefined}>
+              <a href="/admin">Admin</a>
+            </Button>
           </div>
         </div>
       </header>
@@ -253,11 +248,11 @@ export function AppShell() {
           <Route path="/year" element={<YearReviewIndex />} />
           <Route path="/year/:year" element={<YearReviewPage />} />
           <Route path="/stats" element={<Navigate to="/" replace />} />
-          {/* Waits for the session check, so opening /account directly doesn't bounce to sign-in */}
+          {/* Waits for the session check, so opening /account directly doesn't bounce to Strapi */}
           <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
           <Route path="/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
-          <Route path="/admin/imports" element={<RequireAdmin><ImportsPage /></RequireAdmin>} />
-          <Route path="/admin/data" element={<RequireAdmin><DataCleanupPage /></RequireAdmin>} />
+          <Route path="/account/imports" element={<RequireAdmin><ImportsPage /></RequireAdmin>} />
+          <Route path="/account/data" element={<RequireAdmin><DataCleanupPage /></RequireAdmin>} />
           {/* jimbo-ui config: theme, brand and style guide, admins only (the API checks admin on every save) */}
           <Route path="/jimbo-ui" element={<RequireAdmin><JimboConfigPage canConfigure={isAdmin} /></RequireAdmin>} />
 

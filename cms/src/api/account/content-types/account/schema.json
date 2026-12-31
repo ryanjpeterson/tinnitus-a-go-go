@@ -1,0 +1,68 @@
+{
+  "kind": "collectionType",
+  "collectionName": "users",
+  "info": {
+    "singularName": "account",
+    "pluralName": "accounts",
+    "displayName": "Account",
+    "description": "The app sign-in (not a Strapi admin). Change its password in the app."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "username": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "string",
+      "required": true
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "isAdmin": {
+      "type": "boolean",
+      "default": false,
+      "required": true
+    },
+    "bio": {
+      "type": "text"
+    },
+    "avatarKey": {
+      "type": "text"
+    },
+    "notifyPrefs": {
+      "type": "json"
+    },
+    "passwordHash": {
+      "type": "text",
+      "private": true,
+      "pluginOptions": {
+        "content-manager": {
+          "visible": false
+        }
+      }
+    },
+    "totpSecret": {
+      "type": "text",
+      "private": true,
+      "pluginOptions": {
+        "content-manager": {
+          "visible": false
+        }
+      }
+    },
+    "calendarToken": {
+      "type": "text",
+      "private": true,
+      "pluginOptions": {
+        "content-manager": {
+          "visible": false
+        }
+      }
+    }
+  }
+}

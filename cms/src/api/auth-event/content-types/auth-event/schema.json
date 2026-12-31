@@ -1,0 +1,35 @@
+{
+  "kind": "collectionType",
+  "collectionName": "auth_events",
+  "info": {
+    "singularName": "auth-event",
+    "pluralName": "auth-events",
+    "displayName": "System: sign-in event",
+    "description": "Sign-ins, failures and password changes."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "kind": {
+      "type": "string",
+      "required": true
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::account.account",
+      "useJoinTable": false
+    },
+    "ipAddress": {
+      "type": "string"
+    },
+    "userAgent": {
+      "type": "text"
+    },
+    "details": {
+      "type": "json"
+    }
+  }
+}

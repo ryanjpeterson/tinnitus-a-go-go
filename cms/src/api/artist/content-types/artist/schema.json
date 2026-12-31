@@ -1,0 +1,53 @@
+{
+  "kind": "collectionType",
+  "collectionName": "artists",
+  "info": {
+    "singularName": "artist",
+    "pluralName": "artists",
+    "displayName": "Artist",
+    "description": "An act. Leave the slug blank to fill it in from the name."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "string"
+    },
+    "genre": {
+      "type": "string"
+    },
+    "mbid": {
+      "type": "string"
+    },
+    "bio": {
+      "type": "text"
+    },
+    "imageKey": {
+      "type": "text"
+    },
+    "imageSource": {
+      "type": "text"
+    },
+    "enrichedAt": {
+      "type": "datetime"
+    },
+    "lineups": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::lineup-entry.lineup-entry",
+      "mappedBy": "artist"
+    },
+    "setlists": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::setlist.setlist",
+      "mappedBy": "artist"
+    }
+  }
+}

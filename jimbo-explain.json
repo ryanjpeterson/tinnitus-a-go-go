@@ -2,8 +2,8 @@
   "version": "0.1.0",
   "docs": "docs/explain",
   "synced": {
-    "commit": "a3501ac",
-    "date": "2026-12-20"
+    "commit": "a3bdd08",
+    "date": "2026-12-30"
   },
   "facts": {
     "name": "tinnitus-a-go-go",
@@ -14,9 +14,9 @@
     "repo": "ryanjpeterson/tinnitus-a-go-go",
     "stack": [
       "TypeScript",
-      "Fastify",
       "React",
       "Postgres",
+      "Strapi",
       "jimbo-ui",
       "shadcn/ui"
     ],
@@ -69,6 +69,13 @@
         "direction": "both",
         "required": true,
         "what": "photos, videos, flyers"
+      },
+      {
+        "name": "Strapi",
+        "kind": "self-hosted",
+        "direction": "both",
+        "required": true,
+        "what": "the backend: database, API at /api, data admin at /admin"
       },
       {
         "name": "Tailscale",

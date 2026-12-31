@@ -5,8 +5,6 @@ import { startUploads } from "@/lib/uploads";
 import { useApplyBrand } from "@/lib/useBrand";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/lib/auth-context";
-import { LoginPage } from "@/routes/LoginPage";
-import { SetupPage } from "@/routes/SetupPage";
 import { AppShell } from "@/routes/AppShell";
 
 const queryClient = new QueryClient({
@@ -37,10 +35,6 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Auth routes */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/setup" element={<SetupPage />} />
-
             {/* All routes go through AppShell (including /) */}
             <Route path="/*" element={<AppShell />} />
           </Routes>

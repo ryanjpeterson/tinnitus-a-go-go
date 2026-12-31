@@ -2,6 +2,27 @@
 
 ## Log
 
+### 2026-12-30 — Strapi is the backend; Redis caches pages
+
+- **Decision:** the app's API runs inside Strapi (`cms/app`, served at `/api`) and the Fastify server is gone. Page reads are cached in Redis and cleared by triggers on the tables.
+- **Why:** one backend to run and deploy instead of two; pages that rarely change shouldn't be worked out on every visit.
+- **Alternatives:** Strapi's generated REST API (doesn't cover the stats, merges, uploads or festival logic, and every page would need rewriting); clearing the cache from the app's code only (would miss edits in `/admin` and by the worker).
+- **Consequences:** if Strapi is down the app is down, not just `/admin`. An API change means rebuilding the `cms` image (seconds; `docker compose watch cms`). The API keeps using SQL views and Drizzle. Any change clears the whole cache, which is fine at this size.
+
+### 2026-12-30 — Strapi's login is the only login
+
+- **Decision:** remove the app's login, setup and password pages. Opening Strapi's panel signed in as a Super Admin starts the app's own session; logging out ends it. Supersedes `/setup` from "One account".
+- **Why:** two logins for one person; Strapi already has one.
+- **Alternatives:** the API checking Strapi's cookie on each request (it's rotated on use, so checking could sign Strapi out); no login at all (anyone on the tailnet could edit).
+- **Consequences:** the app needs one visit to `/admin` to sign in.
+
+### 2026-12-30 — Strapi owns the database, served at `/admin`
+
+- **Decision:** Strapi 5 (`cms/`) owns every table; the API and worker read and write the same rows through SQL views with the old names. The app's own `/admin/*` pages moved to `/account/*`.
+- **Why:** a ready-made admin for all the data, without rewriting the queries or keeping two copies in sync.
+- **Alternatives:** the API calling Strapi's REST API (slower, a rewrite, no SQL for stats); copying data to Strapi on a schedule (two copies that drift); pointing Strapi at the old tables (it needs its own ids and would alter them).
+- **Consequences:** views can't take `ON CONFLICT` or `TRUNCATE`, so `packages/shared/src/db/upsert.ts` does inserts-or-updates; a new field is added in three places (README → Schema changes); Strapi upgrades to keep up with. The original tables stay in `legacy` until dropped; `cms/scripts/undo-move.sql` goes back.
+
 ### 2026-12-20 — HTTPS through the mini's Caddy, same-origin media
 
 - **Decision:** serve at `https://tinnitus.self.ryanjpeterson.dev` through Caddy; `MINIO_PUBLIC_URL` empty so media links are `/tagg-media/...`; `APP_URL` stays `http://`.
@@ -42,7 +63,7 @@
 - **Why:** reuse across apps.
 - **Consequences:** frequent jimbo.ui updates here; new patterns tried here first.
 
-### 2026-05 — Hand-applied SQL migrations
+### 2026-05 — Hand-applied SQL migrations (replaced by Strapi, 2026-12-30)
 
 - **Decision:** migrations 0005+ written and applied by hand with psql.
 - **Why:** control over data changes on a precious database.

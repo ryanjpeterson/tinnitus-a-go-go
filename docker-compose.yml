@@ -111,11 +111,15 @@ services:
       timeout: 5s
       retries: 3
 
-  api:
+  # Strapi, the backend: owns the database, and serves its admin at /admin and the
+  # app's API at /api (cms/app), both through web. On its first start it moves the
+  # app's original tables into its own; see "Schema changes" in the README. The
+  # worker waits for it, because it reads and writes through views Strapi creates.
+  # `docker compose watch` rebuilds it when cms/ changes.
+  cms:
     build:
       context: .
-      dockerfile: apps/api/Dockerfile
-      target: dev
+      dockerfile: cms/Dockerfile
     restart: always
     depends_on:
       db:
@@ -125,10 +129,12 @@ services:
       minio:
         condition: service_healthy
     environment:
-      NODE_ENV: ${NODE_ENV}
+      APP_ENV: ${NODE_ENV}
       DATABASE_URL: ${DATABASE_URL}
+      # Cached pages, the job queues and the setlist.fm call count
       REDIS_URL: ${REDIS_URL}
       APP_URL: ${APP_URL}
+      # Media and Strapi's uploads (config/plugins.js) share the bucket
       MINIO_ENDPOINT: ${MINIO_ENDPOINT}
       MINIO_PORT: ${MINIO_PORT}
       MINIO_USE_SSL: ${MINIO_USE_SSL}
@@ -137,6 +143,7 @@ services:
       MINIO_BUCKET: ${MINIO_BUCKET}
       MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
       SESSION_SECRET: ${SESSION_SECRET}
+      # Signing in to Strapi also signs in to the app (src/middlewares/app-session.js)
       SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME}
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS}
       RATE_LIMIT_MAX: ${RATE_LIMIT_MAX}
@@ -144,12 +151,10 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS}
       SETLISTFM_API_KEY: ${SETLISTFM_API_KEY:-}
       LASTFM_API_KEY: ${LASTFM_API_KEY:-}
-    volumes:
-      - ./apps/api:/app/apps/api
-      - ./packages:/app/packages
-      - api_node_modules:/app/apps/api/node_modules
-    ports:
-      - "3000:3000"
+    develop:
+      watch:
+        - { action: rebuild, path: ./cms, ignore: [node_modules/, dist-app/] }
+        - { action: rebuild, path: ./packages/shared/src }
 
   worker:
     build:
@@ -158,6 +163,8 @@ services:
       target: dev
     restart: always
     depends_on:
+      cms:
+        condition: service_healthy
       db:
         condition: service_healthy
       redis:
@@ -190,9 +197,6 @@ services:
       NTFY_TOKEN: ${NTFY_TOKEN:-}
     volumes:
       - ./apps/worker:/app/apps/worker
-      # Worker imports the Drizzle schema directly from the api workspace, so it needs
-      # api's source mounted too. (Schema move to packages/db is a future tidy-up.)
-      - ./apps/api:/app/apps/api
       - ./packages:/app/packages
       - worker_node_modules:/app/apps/worker/node_modules
 
@@ -203,11 +207,11 @@ services:
       target: dev
     restart: always
     depends_on:
-      - api
+      - cms
     environment:
-      # The vite dev server runs inside this container and proxies API calls server-side,
+      # The vite dev server runs inside this container and proxies to Strapi server-side,
       # so it needs the docker network name, not the host port (which would be web itself).
-      VITE_API_URL: http://api:3000
+      VITE_CMS_URL: http://cms:1337
       # Optional: Google Maps API key for venue/concert detail maps.
       # Get one at https://console.cloud.google.com/ — enable Maps JavaScript API.
       # When absent, pages fall back to an OpenStreetMap link.
@@ -227,6 +231,5 @@ volumes:
   db_data:
   redis_data:
   minio_data:
-  api_node_modules:
   worker_node_modules:
   ntfy_cache:

@@ -21,6 +21,7 @@ import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { slugify, type CsvImportJobData, type CsvImportJobResult } from "@tagg/shared";
 import { parseShowsCsv, statusForDate, type ParsedShow } from "@tagg/shared/csv";
 import { db, schema } from "../db.js";
+import { upsert } from "@tagg/shared/db/upsert";
 import { s3, bucket } from "../s3.js";
 
 const PROGRESS_INTERVAL = 25;
@@ -114,53 +115,41 @@ async function applyParsedShows(
 
   // Upsert venues
   for (const [slug, venue] of uniqueVenues) {
-    const [row] = await db
-      .insert(schema.venues)
-      .values({
+    const [row] = await upsert(db, schema.venues, {
         name: venue.name,
         slug,
         city: venue.city,
         region: venue.region,
-      })
-      .onConflictDoUpdate({
+      }, {
         target: schema.venues.slug,
         set: { name: venue.name, city: venue.city, region: venue.region },
-      })
-      .returning({ id: schema.venues.id, isNew: sql<boolean>`(xmax = 0)` });
+      });
     if (!row) continue;
     venueIdBySlug.set(slug, row.id);
-    if (row.isNew) counts.venuesCreated++;
+    if (row.created) counts.venuesCreated++;
   }
 
   // Upsert artists
   for (const [slug, name] of uniqueArtists) {
-    const [row] = await db
-      .insert(schema.artists)
-      .values({ name, slug })
-      .onConflictDoUpdate({
+    const [row] = await upsert(db, schema.artists, { name, slug }, {
         target: schema.artists.slug,
         set: { name },
-      })
-      .returning({ id: schema.artists.id, isNew: sql<boolean>`(xmax = 0)` });
+      });
     if (!row) continue;
     artistIdBySlug.set(slug, row.id);
-    if (row.isNew) counts.artistsCreated++;
+    if (row.created) counts.artistsCreated++;
   }
 
   // Upsert event series
   for (const [slug, series] of uniqueSeries) {
     if (!series) continue;
-    const [row] = await db
-      .insert(schema.eventSeries)
-      .values({ name: series.name, slug, year: series.year })
-      .onConflictDoUpdate({
+    const [row] = await upsert(db, schema.eventSeries, { name: series.name, slug, year: series.year }, {
         target: schema.eventSeries.slug,
         set: { name: series.name, year: series.year },
-      })
-      .returning({ id: schema.eventSeries.id, isNew: sql<boolean>`(xmax = 0)` });
+      });
     if (!row) continue;
     eventSeriesIdBySlug.set(slug, row.id);
-    if (row.isNew) counts.eventSeriesCreated++;
+    if (row.created) counts.eventSeriesCreated++;
   }
 
   // Concert + concert_artists + concert_attendees, one row at a time.
@@ -202,16 +191,13 @@ async function applyParsedShows(
     for (const [j, a] of show.artists.entries()) {
       const artistId = artistIdBySlug.get(slugify(a.name));
       if (!artistId) continue;
-      await db
-        .insert(schema.concertArtists)
-        .values({
+      await upsert(db, schema.concertArtists, {
           concertId,
           artistId,
           role: "support",
           setOrder: j,
           appearanceNotes: a.appearanceNotes,
-        })
-        .onConflictDoNothing({ target: [schema.concertArtists.concertId, schema.concertArtists.artistId] });
+        }, { target: [schema.concertArtists.concertId, schema.concertArtists.artistId] });
     }
     // The last-listed act headlines, unless the show already has top billing
     // (a lineup has at most one headliner — enforced by the database).
@@ -224,16 +210,12 @@ async function applyParsedShows(
                           where x.concert_id = ${concertId} and x.role in ('headliner', 'co_headliner'))`);
     }
 
-    const [att] = await db
-      .insert(schema.concertAttendees)
-      .values({
+    const [att] = await upsert(db, schema.concertAttendees, {
         userId,
         concertId,
         status: statusForDate(show.date),
         attendedConfirmedAt: statusForDate(show.date) === "attended" ? new Date() : null,
-      })
-      .onConflictDoNothing({ target: [schema.concertAttendees.userId, schema.concertAttendees.concertId] })
-      .returning({ userId: schema.concertAttendees.userId });
+      }, { target: [schema.concertAttendees.userId, schema.concertAttendees.concertId] });
     if (att) counts.attendeesCreated++;
 
     if ((i + 1) % PROGRESS_INTERVAL === 0) {

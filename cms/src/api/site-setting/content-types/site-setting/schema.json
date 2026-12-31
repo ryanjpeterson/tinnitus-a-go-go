@@ -1,0 +1,31 @@
+{
+  "kind": "collectionType",
+  "collectionName": "site_copy",
+  "info": {
+    "singularName": "site-setting",
+    "pluralName": "site-settings",
+    "displayName": "Site setting",
+    "description": "Key and value settings, such as the brand theme."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true
+    },
+    "value": {
+      "type": "text"
+    },
+    "description": {
+      "type": "text"
+    },
+    "section": {
+      "type": "string",
+      "required": true,
+      "default": "general"
+    }
+  }
+}

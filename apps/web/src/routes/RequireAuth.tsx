@@ -1,10 +1,15 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { useEffect, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth-context";
-import type { ReactNode } from "react";
+import { Loading } from "@/components/ui/kit";
+
+/** Strapi is the login, and it isn't a page of this app, so leave for it. */
+export function ToStrapi() {
+  useEffect(() => { window.location.replace("/admin"); }, []);
+  return <Loading label="Off to the box office…" />;
+}
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
-  const location = useLocation();
 
   if (loading) {
     return (
@@ -13,8 +18,6 @@ export function RequireAuth({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!user) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
-  }
+  if (!user) return <ToStrapi />;
   return <>{children}</>;
 }

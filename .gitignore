@@ -20,7 +20,6 @@ coverage
 *.tsbuildinfo
 
 # Drizzle local artifacts
-apps/api/drizzle/meta/_journal.json.bak
 
 # Local data dumps
 /data

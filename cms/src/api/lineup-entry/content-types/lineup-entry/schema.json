@@ -1,0 +1,54 @@
+{
+  "kind": "collectionType",
+  "collectionName": "concert_artists",
+  "info": {
+    "singularName": "lineup-entry",
+    "pluralName": "lineup-entries",
+    "displayName": "Lineup entry",
+    "description": "An artist on a show. One headliner, or co-headliners, never both."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "label": {
+      "type": "string"
+    },
+    "concert": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::show.show",
+      "inversedBy": "lineup",
+      "useJoinTable": false,
+      "required": true
+    },
+    "artist": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::artist.artist",
+      "inversedBy": "lineups",
+      "useJoinTable": false,
+      "required": true
+    },
+    "role": {
+      "type": "enumeration",
+      "enum": [
+        "headliner",
+        "co_headliner",
+        "support"
+      ],
+      "default": "support",
+      "required": true
+    },
+    "setOrder": {
+      "type": "integer"
+    },
+    "stageName": {
+      "type": "string"
+    },
+    "appearanceNotes": {
+      "type": "text"
+    }
+  }
+}

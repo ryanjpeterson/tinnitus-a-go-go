@@ -1,0 +1,60 @@
+{
+  "kind": "collectionType",
+  "collectionName": "event_series",
+  "info": {
+    "singularName": "festival",
+    "pluralName": "festivals",
+    "displayName": "Festival",
+    "description": "A festival in one year. Dates widen to cover its shows; removed with its last show."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "string"
+    },
+    "year": {
+      "type": "integer"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "venue": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::venue.venue",
+      "inversedBy": "festivals",
+      "useJoinTable": false
+    },
+    "startDate": {
+      "type": "date"
+    },
+    "endDate": {
+      "type": "date"
+    },
+    "shows": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::show.show",
+      "mappedBy": "eventSeries"
+    },
+    "eventNotes": {
+      "type": "text"
+    },
+    "sourceUrl": {
+      "type": "text"
+    },
+    "flyerKey": {
+      "type": "text"
+    },
+    "flyerHash": {
+      "type": "string"
+    }
+  }
+}

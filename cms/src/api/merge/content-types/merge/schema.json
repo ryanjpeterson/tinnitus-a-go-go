@@ -1,0 +1,54 @@
+{
+  "kind": "collectionType",
+  "collectionName": "merge_log",
+  "info": {
+    "singularName": "merge",
+    "pluralName": "merges",
+    "displayName": "System: merge",
+    "description": "Duplicate merges, with what is needed to undo them. Undo from Data cleanup in the app."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "keptName": {
+      "type": "string",
+      "required": true
+    },
+    "removedName": {
+      "type": "string",
+      "required": true
+    },
+    "entityType": {
+      "type": "enumeration",
+      "enum": [
+        "venue",
+        "artist"
+      ],
+      "default": "venue",
+      "required": true
+    },
+    "keptId": {
+      "type": "string",
+      "required": true
+    },
+    "removedId": {
+      "type": "string",
+      "required": true
+    },
+    "snapshot": {
+      "type": "json",
+      "required": true
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::account.account",
+      "useJoinTable": false
+    },
+    "undoneAt": {
+      "type": "datetime"
+    }
+  }
+}

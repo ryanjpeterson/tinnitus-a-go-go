@@ -1,0 +1,62 @@
+{
+  "kind": "collectionType",
+  "collectionName": "venues",
+  "info": {
+    "singularName": "venue",
+    "pluralName": "venues",
+    "displayName": "Venue",
+    "description": "A place. Leave the slug blank to fill it in from the name and city."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "region": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "lat": {
+      "type": "float"
+    },
+    "lng": {
+      "type": "float"
+    },
+    "capacity": {
+      "type": "integer"
+    },
+    "imageKey": {
+      "type": "text"
+    },
+    "aliases": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::venue-alias.venue-alias",
+      "mappedBy": "canonicalVenue"
+    },
+    "shows": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::show.show",
+      "mappedBy": "venue"
+    },
+    "festivals": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::festival.festival",
+      "mappedBy": "venue"
+    }
+  }
+}

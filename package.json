@@ -14,13 +14,9 @@
     "setup:tailscale": "bash scripts/setup-tailscale.sh",
     "down": "docker compose down",
     "logs": "docker compose logs -f",
-    "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build && npm --prefix cms run build:app",
+    "typecheck": "pnpm -r typecheck && npm --prefix cms run typecheck",
     "test": "vitest run --exclude \"tests/smoke/**\"",
-    "db:generate": "pnpm --filter @tagg/api db:generate",
-    "db:studio": "pnpm --filter @tagg/api db:studio",
-    "set-password": "pnpm --filter @tagg/api set-password",
-    "import-csv": "pnpm --filter @tagg/api import-csv",
     "test:smoke": "vitest run tests/smoke"
   },
   "devDependencies": {

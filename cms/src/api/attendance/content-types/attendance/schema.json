@@ -1,0 +1,58 @@
+{
+  "kind": "collectionType",
+  "collectionName": "concert_attendees",
+  "info": {
+    "singularName": "attendance",
+    "pluralName": "attendances",
+    "displayName": "Attendance",
+    "description": "Your status for a show. Ticket price is in cents."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "label": {
+      "type": "string"
+    },
+    "concert": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::show.show",
+      "inversedBy": "attendance",
+      "useJoinTable": false,
+      "required": true
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::account.account",
+      "useJoinTable": false,
+      "required": true
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "interested",
+        "attending",
+        "attended",
+        "missed",
+        "cancelled"
+      ],
+      "default": "interested",
+      "required": true
+    },
+    "attendedConfirmedAt": {
+      "type": "datetime"
+    },
+    "personalNotes": {
+      "type": "text"
+    },
+    "ticketPricePaid": {
+      "type": "integer"
+    },
+    "ticketPriceCurrency": {
+      "type": "string"
+    }
+  }
+}

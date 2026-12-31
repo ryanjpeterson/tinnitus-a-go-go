@@ -12,16 +12,12 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* .npmrc* ./
 COPY apps/worker/package.json apps/worker/
-COPY apps/api/package.json apps/api/
 COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile || pnpm install
 
 FROM deps AS dev
 ENV NODE_ENV=development
 COPY apps/worker apps/worker
-# The worker imports the Drizzle schema directly from the api workspace (relative import).
-# We need api's source on disk for tsx to resolve it.
-COPY apps/api apps/api
 COPY packages/shared packages/shared
 COPY apps/worker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
@@ -31,7 +27,6 @@ CMD ["pnpm", "dev"]
 
 FROM deps AS build
 COPY apps/worker apps/worker
-COPY apps/api apps/api
 COPY packages/shared packages/shared
 RUN pnpm --filter @tagg/worker build
 

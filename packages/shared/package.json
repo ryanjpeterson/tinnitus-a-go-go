@@ -7,13 +7,21 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./csv": "./src/csv/parse.ts"
+    "./csv": "./src/csv/parse.ts",
+    "./db/schema": "./src/db/schema.ts",
+    "./db/upsert": "./src/db/upsert.ts",
+    "./names": "./src/lib/names.ts",
+    "./setlistfm-core": "./src/lib/setlistfm-core.ts",
+    "./artist-photo": "./src/lib/artist-photo.ts",
+    "./lastfm-core": "./src/lib/lastfm-core.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "csv-parse": "^5.5.6",
+    "drizzle-orm": "^0.36.4",
+    "postgres": "^3.4.5",
     "zod": "^3.23.8"
   },
   "devDependencies": {

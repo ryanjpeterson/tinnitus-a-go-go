@@ -86,6 +86,12 @@
     ],
     "local": [
       {
+        "name": "YourListening (ArtistListening, ShowListening, YearListening)",
+        "path": "apps/web/src/components/YourListening.tsx",
+        "kind": "domain",
+        "matches": "stat-grid"
+      },
+      {
         "name": "Wordmark",
         "path": "apps/web/src/components/Wordmark.tsx",
         "kind": "domain",

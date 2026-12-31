@@ -22,6 +22,7 @@ import { concertRoutes } from "./routes/concerts.js";
 import { exportRoutes } from "./routes/export.js";
 import { festivalRoutes } from "./routes/festivals.js";
 import { healthRoutes } from "./routes/health.js";
+import { listeningRoutes } from "./routes/listening.js";
 import { notificationRoutes } from "./routes/notifications.js";
 import { parseUrlRoutes } from "./routes/parseurl.js";
 import { photoRoutes } from "./routes/photos.js";
@@ -35,7 +36,7 @@ interface Strapi { server: { routes(routes: object[]): unknown } }
 
 const PLUGINS = [
   healthRoutes, authRoutes, adminImportRoutes, adminDataRoutes, concertRoutes, exportRoutes, photoRoutes, artistRoutes, venueRoutes,
-  festivalRoutes, setlistfmRoutes, parseUrlRoutes, statsRoutes, searchRoutes, calendarRoutes, notificationRoutes, themeRoutes,
+  festivalRoutes, setlistfmRoutes, parseUrlRoutes, statsRoutes, searchRoutes, calendarRoutes, notificationRoutes, themeRoutes, listeningRoutes,
 ];
 
 export async function register(strapi: Strapi): Promise<void> {

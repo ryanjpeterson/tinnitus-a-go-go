@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/kit";
 import { MiniVBars } from "./StatsPage";
 import { dayLabel, showTitle } from "@/lib/showTitle";
+import { YearListening } from "@/components/YourListening";
 import { plural } from "@/lib/format";
 import { JumpMenu, type JumpItem } from "@/components/ui/overlays";
 
@@ -394,6 +395,8 @@ export function YearReviewPage() {
           )}
         </Section>
       )}
+
+      <YearListening year={d.year} />
 
       {/* ── The receipts ─────────────────────────────────────────────────── */}
       <Section title="Every show" count={d.totalShows}

@@ -20,6 +20,7 @@ import { PhotoGallery } from "./concert/PhotoGallery";
 import { ConcertMetaEditor } from "./concert/ConcertMetaEditor";
 import { AttendanceEditor } from "./concert/AttendanceEditor";
 import { LineupEditor } from "./concert/LineupEditor";
+import { ShowListening } from "@/components/YourListening";
 import { SetlistSection } from "./concert/SetlistSection";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -252,6 +253,8 @@ export function ConcertDetailPage() {
               Setlists and media open up once this show is marked <span className="font-semibold text-primary">Attended</span>.
             </p>
           ) : null}
+
+          {attended && <ShowListening id={concert.id} />}
 
           {/* Delete show (admin only) */}
           {isAdmin && (

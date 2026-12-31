@@ -454,6 +454,8 @@ All defined in [.env.example](./.env.example). Highlights:
 | `RATE_LIMIT_MAX`           | Max requests per window per IP (default 200)                      |
 | `RATE_LIMIT_WINDOW`        | Rate-limit window (default `1 minute`)                            |
 | `SETLISTFM_API_KEY`        | Optional — setlist.fm lookups in the app, and the worker's hourly automatic setlist finder (passed to cms and worker) |
+| `TRAQFREQ_URL`             | Optional — traqfreq's address; adds "Your listening" to the artist, show and year pages |
+| `TRAQFREQ_LINK`            | Optional — the address you open traqfreq at, if it isn't `TRAQFREQ_URL` |
 | `LASTFM_API_KEY`           | Optional — enables Last.fm artist enrichment (bio, genre, MBID)   |
 | `GOOGLE_MAPS_API_KEY`      | Optional — enables embedded maps; OSM link shown when absent      |
 | `VITE_GOOGLE_MAPS_API_KEY` | Frontend Maps key (passed to `@vis.gl/react-google-maps`)         |

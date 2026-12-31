@@ -274,6 +274,11 @@ export const api = {
     const query = qs.toString() ? `?${qs.toString()}` : "";
     return request<ArtistListResponse>(`/artists${query}`);
   },
+  // traqfreq: null when it's off or silent
+  getArtistListening: (name: string) => request<{ listening: ArtistListening | null }>(`/listening/artist/${encodeURIComponent(name)}`),
+  getShowListening: (id: string) => request<{ listening: ShowListening | null }>(`/listening/show/${id}`),
+  getYearListening: (year: number) => request<{ listening: YearListening | null }>(`/listening/year/${year}`),
+
   getArtist: (slug: string) => request<ArtistDetailResponse>(`/artists/${slug}`),
   getArtistPhotos: (slug: string) => request<ArtistPhotosResponse>(`/artists/${slug}/photos`),
   patchArtist: (
@@ -1271,3 +1276,15 @@ export interface NotificationSettings {
   /** null until the worker has started with notifications. */
   channels: NotifyChannels | null;
 }
+
+// ─── traqfreq ─────────────────────────────────────────────────────────────────
+
+/** Plays of an artist in the 30 days either side of a show; `days` is how many of the 30 after have gone by. */
+export interface ListeningEffect { before: number; after: number; days: number }
+export interface ArtistListening {
+  plays: number; year: number; year_plays: number; rank: number | null; link: string | null;
+  last_show: { date: string; effect: ListeningEffect | null } | null;
+  heard: { title: string; times: number; owned: boolean }[];
+}
+export interface ShowListening { name: string; effect: ListeningEffect | null; top_after: string | null; link: string | null }
+export interface YearListening { year: number; link: string | null; shows: { name: string; date: string; slug: string; effect: ListeningEffect }[] }

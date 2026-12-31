@@ -31,6 +31,11 @@ const envSchema = z.object({
   // Get a free key at https://www.last.fm/api/account/create
   LASTFM_API_KEY: z.string().optional(),
 
+  // Optional: traqfreq, the listening app (its address, and the one you open it at if that differs).
+  // It adds "Your listening" to the artist, show and year pages; without it they're just not there.
+  TRAQFREQ_URL: z.union([z.string().url(), z.literal("")]).optional(),
+  TRAQFREQ_LINK: z.union([z.string().url(), z.literal("")]).optional(),
+
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
   RATE_LIMIT_WINDOW: z.string().default("1 minute"),
 

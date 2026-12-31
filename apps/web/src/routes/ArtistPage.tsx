@@ -7,6 +7,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, type ArtistPhoto } from "@/lib/api";
 import { PhotoCarousel } from "@/components/PhotoCarousel";
+import { ArtistListening } from "@/components/YourListening";
 import { useAuth } from "@/lib/auth-context";
 import { fmtDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -480,6 +481,8 @@ export function ArtistPage() {
           </>
         );
       })()}
+
+      <ArtistListening name={artist.name} />
 
       {/* Songs heard most (from setlists of attended shows) */}
       {stats.topSongs.length > 0 && (

@@ -11,6 +11,7 @@
     "seed": "node dist-app/scripts/seed-dev.mjs",
     "import-csv": "node dist-app/scripts/import-csv.mjs",
     "cache-setlists": "node dist-app/scripts/cache-setlists.mjs",
+    "fill-venues": "node dist-app/scripts/fill-venues.mjs",
     "requeue-stuck": "node dist-app/scripts/requeue-stuck-photos.mjs"
   },
   "dependencies": {

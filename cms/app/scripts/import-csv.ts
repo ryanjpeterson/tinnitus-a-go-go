@@ -17,6 +17,7 @@ import { parseShowsCsv, statusForDate } from "@tagg/shared/csv";
 import { slugify } from "@tagg/shared";
 import { db, schema } from "../db/client.js";
 import { upsert } from "@tagg/shared/db/upsert";
+import { findOrAddVenue } from "@tagg/shared/db/venue";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CLI arg parsing (no external dep needed for this simple interface)
@@ -97,11 +98,7 @@ async function applyShows(
 
   // Upsert venues
   for (const [slug, venue] of uniqueVenues) {
-    const [row] = await upsert(db, schema.venues, { name: venue.name, slug, city: venue.city, region: venue.region }, {
-        target: schema.venues.slug,
-        set: { name: venue.name, city: venue.city, region: venue.region },
-      });
-    if (!row) continue;
+    const row = await findOrAddVenue(db, venue);
     venueIdBySlug.set(slug, row.id);
     if (row.created) counts.venuesCreated++;
   }

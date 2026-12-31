@@ -51,7 +51,6 @@ interface ArtistRow {
 
 interface FormState {
   date: string;
-  dateIsApproximate: boolean;
   venueName: string;
   venueCity: string;
   venueRegion: string;
@@ -67,7 +66,6 @@ const CURRENCIES = ["CAD", "USD", "EUR"] as const;
 
 const DEFAULT_FORM: FormState = {
   date: "",
-  dateIsApproximate: false,
   venueName: "",
   venueCity: "",
   venueRegion: "",
@@ -469,7 +467,6 @@ export function CreatePage() {
 
       const { concertId, slug } = await api.createConcert({
         date: form.date,
-        dateIsApproximate: form.dateIsApproximate || undefined,
         // A show that belongs to a festival is one of its days.
         type: form.eventSeriesName.trim() ? "festival_day" : "concert",
         venueName: form.venueName.trim(),

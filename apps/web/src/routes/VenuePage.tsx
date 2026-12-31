@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, EventRow, Hero, List, Loading, RankedList, Section, StatTile } from "@/components/ui/kit";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Venue edit form
@@ -29,6 +30,8 @@ interface VenueEditFormProps {
     lat: number | null;
     lng: number | null;
     capacity: number | null;
+    address: string | null;
+    history: string | null;
   };
   onCancel: () => void;
   onSaved: (newSlug: string) => void;
@@ -42,6 +45,8 @@ function VenueEditForm({ venue, onCancel, onSaved }: VenueEditFormProps) {
   const [lat,      setLat]      = useState(venue.lat      != null ? String(venue.lat)  : "");
   const [lng,      setLng]      = useState(venue.lng      != null ? String(venue.lng)  : "");
   const [capacity, setCapacity] = useState(venue.capacity != null ? String(venue.capacity) : "");
+  const [address,  setAddress]  = useState(venue.address  ?? "");
+  const [history,  setHistory]  = useState(venue.history  ?? "");
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const patchMutation = useMutation({
@@ -54,6 +59,8 @@ function VenueEditForm({ venue, onCancel, onSaved }: VenueEditFormProps) {
         lat:      lat.trim()      ? parseFloat(lat)      : null,
         lng:      lng.trim()      ? parseFloat(lng)      : null,
         capacity: capacity.trim() ? parseInt(capacity, 10) : null,
+        address:  address.trim()  || null,
+        history:  history.trim()  || null,
       }),
     onSuccess: ({ slug: newSlug }) => onSaved(newSlug),
     onError: (err) => setSaveError(err instanceof Error ? err.message : "Save failed."),
@@ -67,6 +74,12 @@ function VenueEditForm({ venue, onCancel, onSaved }: VenueEditFormProps) {
         <div className="sm:col-span-2">
           <Label className="mb-1">Name</Label>
           <Input value={name} onChange={(e) => setName(e.target.value)}
+            className="w-full" />
+        </div>
+
+        <div className="sm:col-span-2">
+          <Label className="mb-1">Address</Label>
+          <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="e.g. 40 Bay Street"
             className="w-full" />
         </div>
 
@@ -106,6 +119,13 @@ function VenueEditForm({ venue, onCancel, onSaved }: VenueEditFormProps) {
           <Label className="mb-1">Longitude</Label>
           <Input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="e.g. -79.3791"
             type="number" step="any"
+            className="w-full" />
+        </div>
+
+        <div className="sm:col-span-2">
+          <Label className="mb-1">History</Label>
+          <Textarea rows={4} value={history} onChange={(e) => setHistory(e.target.value)}
+            placeholder="When it opened, what it was before…"
             className="w-full" />
         </div>
       </div>
@@ -390,6 +410,7 @@ export function VenuePage() {
           )}
         >
           {place && <p className="font-semibold text-foreground">{place}</p>}
+          {venue.address && <p>{venue.address}</p>}
           <p>
             {plural(stats.total, "show")}
             {stats.firstVisit && <> · first visit {fmtDate(stats.firstVisit)}</>}
@@ -477,7 +498,14 @@ export function VenuePage() {
         </section>
       )}
 
-      <AliasesSection venueSlug={slug!} aliases={venue.aliases} isAdmin={isAdmin} />
+      {venue.history && (
+        <Section title="History">
+          <p className="whitespace-pre-wrap text-sm text-foreground">{venue.history}</p>
+        </Section>
+      )}
+
+      {/* A merged duplicate leaves an alias of the same name, only there for its old link. */}
+      <AliasesSection venueSlug={slug!} aliases={venue.aliases.filter((a) => a.name.toLowerCase() !== venue.name.toLowerCase())} isAdmin={isAdmin} />
     </div>
   );
 }

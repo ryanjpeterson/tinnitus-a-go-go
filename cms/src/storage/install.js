@@ -17,11 +17,12 @@ const { tables, viewsSql, constraintsSql, dropViewsSql } = require("./sql");
 
 const read = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
 const rulesSql = () => read("rules.sql");
+const placesSql = () => read("places.sql");
 const formsSql = () => read("forms.sql").replaceAll("/tagg-media/", `/${process.env.MINIO_BUCKET || "tagg-media"}/`);
 
 /** Changes whenever a content type or this folder does. */
 function fingerprint() {
-  const hash = createHash("sha256").update(viewsSql()).update(constraintsSql()).update(rulesSql()).update(formsSql());
+  const hash = createHash("sha256").update(viewsSql()).update(constraintsSql()).update(rulesSql()).update(placesSql()).update(formsSql());
   const api = path.join(__dirname, "..", "api");
   for (const name of fs.readdirSync(api).sort()) {
     hash.update(fs.readFileSync(path.join(api, name, "content-types", name, "schema.json")));
@@ -55,13 +56,16 @@ async function originalTables(client) {
 async function moveOriginals(client, log) {
   // Nothing may write while the rows move.
   await client.query(`lock table ${tables.map((t) => `public.${t}`).join(", ")} in access exclusive mode`);
+  const columns = {};
   for (const t of tables) {
     const { rows } = await client.query(`select count(*)::int n from ${SCHEMA}.${t}`);
     if (rows[0].n > 0) throw new Error(`${SCHEMA}.${t} already has rows, but public.${t} is still an original table. Nothing was changed.`);
     const { rows: actual } = await client.query(
       `select column_name from information_schema.columns where table_schema = 'public' and table_name = $1 order by ordinal_position`, [t]);
-    const want = Object.keys(TABLES[t].columns).join(",");
+    // Columns added since the move come last and start empty.
     const got = actual.map((r) => r.column_name).join(",");
+    const want = Object.keys(TABLES[t].columns).slice(0, actual.length).join(",");
+    columns[t] = got;
     if (want !== got) throw new Error(`public.${t} has columns ${got}, expected ${want}. Apply cms/drizzle/*.sql first.`);
   }
 
@@ -78,12 +82,13 @@ async function moveOriginals(client, log) {
 
   await client.query(viewsSql());
   for (const t of tables) {
-    await client.query(`insert into public.${t} select * from ${LEGACY}.${t} order by ctid`);
+    const cols = columns[t];
+    await client.query(`insert into public.${t} (${cols}) select ${cols} from ${LEGACY}.${t} order by ctid`);
     const { rows } = await client.query(`select
       (select count(*) from ${LEGACY}.${t})::int as was,
       (select count(*) from public.${t})::int as now,
-      (select count(*) from (select * from ${LEGACY}.${t} except select * from public.${t}) d)::int as lost,
-      (select count(*) from (select * from public.${t} except select * from ${LEGACY}.${t}) d)::int as extra`);
+      (select count(*) from (select ${cols} from ${LEGACY}.${t} except select ${cols} from public.${t}) d)::int as lost,
+      (select count(*) from (select ${cols} from public.${t} except select ${cols} from ${LEGACY}.${t}) d)::int as extra`);
     const { was, now, lost, extra } = rows[0];
     if (was !== now || lost || extra) throw new Error(`${t}: ${was} rows became ${now} (${lost} missing or changed, ${extra} unexpected).`);
     log(`moved ${t}: ${now} rows, all identical`);
@@ -112,6 +117,7 @@ async function install(log = console.log) {
     }
     await client.query(constraintsSql());
     await client.query(rulesSql());
+    await client.query(placesSql());
     await client.query(`update ${SCHEMA}.concert_artists set label = null; update ${SCHEMA}.concert_attendees set label = null;
       update ${SCHEMA}.photos set label = null; update ${SCHEMA}.photo_artists set label = null;
       update ${SCHEMA}.setlists set label = null; update ${SCHEMA}.setlist_lookups set label = null;`);

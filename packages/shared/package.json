@@ -10,6 +10,7 @@
     "./csv": "./src/csv/parse.ts",
     "./db/schema": "./src/db/schema.ts",
     "./db/upsert": "./src/db/upsert.ts",
+    "./db/venue": "./src/db/venue.ts",
     "./names": "./src/lib/names.ts",
     "./setlistfm-core": "./src/lib/setlistfm-core.ts",
     "./artist-photo": "./src/lib/artist-photo.ts",

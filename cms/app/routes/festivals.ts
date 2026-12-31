@@ -27,6 +27,7 @@ import { z } from "zod";
 import { PutObjectCommand, DeleteObjectCommand, CopyObjectCommand } from "@aws-sdk/client-s3";
 import { db, schema } from "../db/client.js";
 import { upsert } from "@tagg/shared/db/upsert";
+import { findOrAddVenue } from "@tagg/shared/db/venue";
 import { s3, bucket, mediaUrl } from "../lib/s3.js";
 import { requireAdmin } from "../auth/middleware.js";
 import { dateRange, ensureFestivalDay, festivalAttendance, festivalDayNumber, festivalLength, loadFestivalDays, loggedDates } from "../lib/festival-days.js";
@@ -345,17 +346,8 @@ export async function festivalRoutes(app: Routes): Promise<void> {
     // Upsert venue if provided
     let venueId: string | null = null;
     if (body.venueName) {
-      const venueSlug = slugify(`${body.venueName} ${body.venueCity ?? ""}`);
-      const [venue] = await upsert(db, schema.venues, {
-          name: body.venueName,
-          slug: venueSlug,
-          city: body.venueCity ?? null,
-          region: body.venueRegion ?? null,
-        }, {
-          target: schema.venues.slug,
-          set: { name: body.venueName, city: body.venueCity ?? null, region: body.venueRegion ?? null },
-        });
-      if (venue) venueId = venue.id;
+      const venue = await findOrAddVenue(db, { name: body.venueName, city: body.venueCity, region: body.venueRegion });
+      venueId = venue.id;
     }
 
     // Create festival (event_series)
@@ -507,17 +499,8 @@ export async function festivalRoutes(app: Routes): Promise<void> {
       if (!body.venueName.trim()) {
         updates.venueId = null;
       } else {
-        const venueSlug = slugify(`${body.venueName} ${body.venueCity ?? ""}`);
-        const [venue] = await upsert(db, schema.venues, {
-            name: body.venueName,
-            slug: venueSlug,
-            city: body.venueCity ?? null,
-            region: body.venueRegion ?? null,
-          }, {
-            target: schema.venues.slug,
-            set: { name: body.venueName, city: body.venueCity ?? null, region: body.venueRegion ?? null },
-          });
-        if (venue) updates.venueId = venue.id;
+        const venue = await findOrAddVenue(db, { name: body.venueName, city: body.venueCity, region: body.venueRegion });
+        updates.venueId = venue.id;
       }
     }
 

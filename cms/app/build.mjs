@@ -20,6 +20,6 @@ await Promise.all([
   build({ ...common, format: "cjs", entryPoints: [join(here, "index.ts")], outfile: join(here, "../dist-app/index.cjs") }),
   build({
     ...common, format: "esm", outdir: join(here, "../dist-app/scripts"), outExtension: { ".js": ".mjs" },
-    entryPoints: ["seed-dev", "import-csv", "cache-setlists", "requeue-stuck-photos"].map((n) => join(here, `scripts/${n}.ts`)),
+    entryPoints: ["seed-dev", "import-csv", "cache-setlists", "fill-venues", "requeue-stuck-photos"].map((n) => join(here, `scripts/${n}.ts`)),
   }),
 ]);

@@ -420,9 +420,6 @@ export function LineupEditor({ concert, isAdmin = false }: { concert: ConcertDet
               })}
             </ul>
           )}
-          {concert.eventNotes && (
-            <p className="meta mt-3">{concert.eventNotes}</p>
-          )}
         </>
       ) : (
         /* ── Edit mode (admin only, but this branch only reached when editing is true) ── */

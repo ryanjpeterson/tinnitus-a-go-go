@@ -3,7 +3,7 @@
  *
  *   GET    /venues                   paginated list of venues the user has shows at
  *   GET    /venues/:slug             detail + that user's concerts at this venue (also matches alias slugs)
- *   PATCH  /venues/:slug             update venue info (name, city, region, country, lat, lng, capacity)
+ *   PATCH  /venues/:slug             update venue info (name, city, region, country, lat, lng, capacity, address, history)
  *   POST   /venues/:slug/photo       upload a cover photo for a venue
  *   POST   /venues/:slug/photo/url   upload a cover photo from URL
  *   DELETE /venues/:slug/photo       remove the cover photo
@@ -12,7 +12,7 @@
  */
 
 import { send, uploadedFile, log, type Routes } from "../http.js";
-import { desc, eq, inArray, sql, ilike, and, ne } from "drizzle-orm";
+import { desc, eq, inArray, sql, ilike, and, ne, or } from "drizzle-orm";
 import { z } from "zod";
 import { PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { db, schema } from "../db/client.js";
@@ -42,7 +42,13 @@ export async function venueRoutes(app: Routes): Promise<void> {
     const offset = (page - 1) * limit;
 
     // Show all venues (no user filtering)
-    const conditions = q ? ilike(schema.venues.name, `%${q}%`) : undefined;
+    const conditions = q
+      ? or(
+          ilike(schema.venues.name, `%${q}%`),
+          // By any name it has had.
+          sql`exists (select 1 from venue_aliases a where a.canonical_venue_id = ${schema.venues.id} and a.name ilike ${`%${q}%`})`,
+        )
+      : undefined;
 
     const [rows, countRows] = await Promise.all([
       db
@@ -252,6 +258,8 @@ export async function venueRoutes(app: Routes): Promise<void> {
         lat: venue.lat,
         lng: venue.lng,
         capacity: venue.capacity,
+        address: venue.address,
+        history: venue.history,
         imageUrl: venue.imageKey ? mediaUrl(venue.imageKey) : null,
         aliases: aliases.map((a) => ({
           id: a.id,
@@ -284,6 +292,8 @@ export async function venueRoutes(app: Routes): Promise<void> {
     lat:      z.number().min(-90).max(90).nullable().optional(),
     lng:      z.number().min(-180).max(180).nullable().optional(),
     capacity: z.number().int().positive().nullable().optional(),
+    address:  z.string().max(255).nullable().optional(),
+    history:  z.string().max(4096).nullable().optional(),
   });
 
   app.patch("/venues/:slug", { guard: [requireAdmin] }, async (ctx) => {
@@ -320,6 +330,8 @@ export async function venueRoutes(app: Routes): Promise<void> {
         ...(updates.lat      !== undefined && { lat:      updates.lat }),
         ...(updates.lng      !== undefined && { lng:      updates.lng }),
         ...(updates.capacity !== undefined && { capacity: updates.capacity }),
+        ...(updates.address  !== undefined && { address:  updates.address }),
+        ...(updates.history  !== undefined && { history:  updates.history }),
         slug: newSlug,
       })
       .where(eq(schema.venues.id, venue.id));

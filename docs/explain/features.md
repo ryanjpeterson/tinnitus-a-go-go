@@ -13,7 +13,7 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 | Shows list | Past / Upcoming, ticket rows by month, named by the whole bill | `apps/web/src/routes/ConcertsPage.tsx`, `cms/app/routes/concerts/read.ts` | stable |
 | Readable links | `/shows/<artist>-<date>`; old ids redirect | `concerts/read.ts` | stable |
 | Show page | Banner, flyer, lineup with roles, attendance, map, share, media, setlists | `routes/ConcertDetailPage.tsx`, `routes/concert/` | stable |
-| Add show | Past / Future toggle (Future by default), date, venue, festival, lineup, status; paste a ticket link to fill it | `routes/AddConcertModal.tsx`, `cms/app/routes/parseurl.ts` | stable |
+| Add show | Its own page at `/create`, opening the new show once added; Past / Future toggle (Future by default), date, venue, festival, lineup, status; paste a ticket link to fill it | `routes/CreatePage.tsx`, `cms/app/routes/parseurl.ts` | stable |
 | Daily follow-up | Resolve past shows still marked attending / interested | `routes/FollowUpPrompt.tsx` | stable |
 | Offline edits | Attendance edits queued on the device | `apps/web/src/lib/outbox.ts` | stable |
 
@@ -48,7 +48,7 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 |-|-|-|-|
 | Photos and videos | WebP variants (GPS stripped), H.264 with poster, HEIC | `apps/worker/src/jobs/media-processing.ts`, `routes/photos.ts` | stable |
 | Background uploads | Queue with pause, resume, retry, progress ring | `lib/uploads.ts`, `components/UploadIndicator.tsx` | stable |
-| Photo viewer | Swipe, swipe down to close | `components/PhotoCarousel.tsx` | stable |
+| Photo viewer | A carousel under the lineup on the show page, full screen when tapped; swipe, swipe down to close | `components/PhotoCarousel.tsx` | stable |
 | Tagging | Artists on photos, ticket stubs, reorder | `routes/concert/PhotoGallery` | stable |
 
 ### Setlists
@@ -56,7 +56,7 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 | Feature | What it does | Where | Status |
 |-|-|-|-|
 | Setlists | Link a setlist.fm setlist per artist per show; song cache | `routes/setlistfm.ts`, `lib/setlist-cache.ts` | stable |
-| Setlist finder | Hourly job fills in the rest within rate limits | `apps/worker/src/jobs/setlist-enrich.ts` | stable |
+| Setlist finder | Hourly job fills in the rest within rate limits; a miss is tried again after 3 days, a week and a month | `apps/worker/src/jobs/setlist-enrich.ts` | stable |
 
 ### Search and calendar
 
@@ -82,7 +82,7 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 | Import | CSV import queued in the worker | `routes/ImportsPage.tsx`, `routes/admin/imports.ts`, `jobs/csv-import.ts` | stable |
 | Export | CSV (with setlists), JSON, Markdown | `routes/export.ts` | stable |
 | Data cleanup | Duplicates with merge and undo, health checks, festival suggestions, setlist finder progress | `routes/DataCleanupPage.tsx`, `routes/admin/data.ts` | stable |
-| Artist enrichment | Last.fm bio, genre, MusicBrainz id; hourly, 50 at a time | `jobs/artist-enrich*.ts`, `lib/lastfm.ts` | stable |
+| Artist enrichment | Last.fm bio and genre, MusicBrainz id (Last.fm, then MusicBrainz's search), photo; new artists within minutes, misses again after 30 days | `jobs/artist-enrich*.ts`, `lib/lastfm.ts` | stable |
 | jimbo-ui config | `/jimbo-ui`, admin only: Looks, Colours, Type, Backdrop, Brand (logo, favicon), Style guide, About | `routes/JimboConfigPage.tsx`, `routes/theme.ts` | stable |
 | Service health | Links to the stack's services | `components/ServicesPanel.tsx` | stable |
 

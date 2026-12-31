@@ -1,6 +1,7 @@
 -- What makes the admin's forms simple while the app keeps its own tables:
 --   * your status, ticket and notes sit on the show, and follow concert_attendees;
---   * flyers and photos are Strapi media, and follow the app's object keys.
+--   * flyers and photos are Strapi media, and follow the app's object keys;
+--   * the setlist.fm setlists are written out on the show, to read only.
 -- Changes from the app or the worker are carried over here. Changes from a Strapi form are
 -- carried over by forms.js, once the whole form is saved. Safe to run again.
 -- '/tagg-media/' is replaced by the bucket's address (install.js).
@@ -211,7 +212,65 @@ end $$;
 create or replace trigger media_deleted after delete on strapi.files for each row execute function strapi.media_changed();
 create or replace trigger media_replaced after update of url on strapi.files for each row execute function strapi.media_changed();
 
+-- ── Setlists from setlist.fm, as text on the show ──
+
+create or replace function strapi.write_setlists(show integer) returns void language plpgsql as $$
+declare
+  written text;
+begin
+  -- A show on its way out takes its setlists with it.
+  if show is null or show::text = current_setting('tagg.deleting_show', true) then return; end if;
+  select string_agg(coalesce(a.name, 'Unknown artist') || coalesce(' (setlist.fm ' || s.setlistfm_id || ')', '')
+      || coalesce(E'\n' || l.lines, E'\nNo songs listed'), E'\n\n' order by ca.set_order nulls last, a.name, s.id)
+    into written
+    from strapi.setlists s
+    left join strapi.artists a on a.id = s.artist_id
+    left join strapi.concert_artists ca on ca.concert_id = s.concert_id and ca.artist_id = s.artist_id
+    left join lateral (
+      select string_agg(case when x.set_name is distinct from x.before and coalesce(x.set_name, '') <> '' then x.set_name || E'\n' else '' end
+          || x.n || '. ' || x.song_name
+          || case when x.is_cover then ' (' || coalesce(nullif(x.cover_artist, '') || ' cover', 'cover') || ')' else '' end
+          || coalesce(' [' || nullif(x.notes, '') || ']', ''), E'\n' order by x.n) as lines
+        from (select g.*, row_number() over (order by g.position, g.id) as n, lag(g.set_name) over (order by g.position, g.id) as before
+                from strapi.setlist_songs g where g.setlist_id = s.id) x
+    ) l on true
+   where s.concert_id = show;
+  update strapi.concerts set setlistfm = written where id = show and setlistfm is distinct from written;
+end $$;
+
+create or replace function strapi.setlist_to_show() returns trigger language plpgsql as $$
+begin
+  if tg_op <> 'INSERT' then perform strapi.write_setlists(old.concert_id); end if;
+  if tg_op <> 'DELETE' then perform strapi.write_setlists(new.concert_id); end if;
+  return null;
+end $$;
+create or replace trigger setlist_to_show after insert or update or delete on strapi.setlists
+  for each row execute function strapi.setlist_to_show();
+
+-- Once per statement: a setlist's songs arrive together.
+create or replace function strapi.songs_to_show() returns trigger language plpgsql as $$
+begin
+  perform strapi.write_setlists(c) from (select distinct s.concert_id c from changed g join strapi.setlists s on s.id = g.setlist_id) t;
+  return null;
+end $$;
+create or replace trigger songs_added after insert on strapi.setlist_songs
+  referencing new table as changed for each statement execute function strapi.songs_to_show();
+create or replace trigger songs_changed after update on strapi.setlist_songs
+  referencing new table as changed for each statement execute function strapi.songs_to_show();
+create or replace trigger songs_removed after delete on strapi.setlist_songs
+  referencing old table as changed for each statement execute function strapi.songs_to_show();
+
+create or replace function strapi.artist_to_setlists() returns trigger language plpgsql as $$
+begin
+  perform strapi.write_setlists(c) from (select distinct concert_id c from strapi.setlists where artist_id = new.id) t;
+  return null;
+end $$;
+create or replace trigger artist_to_setlists after update on strapi.artists
+  for each row when (new.name is distinct from old.name) execute function strapi.artist_to_setlists();
+
 -- ── What's already there ──
+
+select strapi.write_setlists(id) from strapi.concerts;
 
 update strapi.concerts c set my_status = a.status, ticket_price = a.ticket_price_paid / 100.0, ticket_currency = a.ticket_price_currency, personal_notes = a.personal_notes
   from strapi.concert_attendees a where a.concert_id = c.id and a.user_id = strapi.account_id()

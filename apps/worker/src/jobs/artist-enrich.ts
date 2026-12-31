@@ -1,13 +1,13 @@
 /**
  * Artist enrichment job.
  *
- *   Last.fm   bio, genre and MusicBrainz id
+ *   Last.fm   bio, genre and MusicBrainz id (then MusicBrainz's own search)
  *   Photo     Deezer, then Wikimedia Commons via the MusicBrainz id (Last.fm only
  *             returns placeholder images now)
  *
  * Everything found is stored: text in the artists row, the photo downloaded into
  * MinIO, so pages never load these services directly. `enriched_at` is set on
- * every run so the hourly scheduler moves on to other artists.
+ * every run so the scheduler moves on to other artists.
  */
 import type { Job } from "bullmq";
 import type { ArtistEnrichJobData, ArtistEnrichJobResult } from "@tagg/shared";
@@ -18,6 +18,7 @@ import { s3, bucket } from "../s3.js";
 import { env } from "../env.js";
 // Pure helpers shared with the API.
 import { findArtistPhoto } from "@tagg/shared/artist-photo";
+import { findMusicBrainzId } from "@tagg/shared/musicbrainz";
 import {
   cleanBio,
   getBestImageUrl,
@@ -130,11 +131,15 @@ export async function runArtistEnrich(
       updates.genre = genre;
       updated.push("genre");
     }
-    if (info.mbid && (overwrite || !artist.mbid)) {
+  }
+
+  if (overwrite || !artist.mbid) {
+    const found = info?.mbid || (artist.mbid ? null : await findMusicBrainzId(artistName));
+    if (found) {
       // mbid is unique — another artist row may already hold it (a duplicate to merge).
-      const holder = await db.query.artists.findFirst({ where: eq(schema.artists.mbid, info.mbid) });
+      const holder = await db.query.artists.findFirst({ where: eq(schema.artists.mbid, found) });
       if (!holder || holder.id === artistId) {
-        updates.mbid = info.mbid;
+        updates.mbid = found;
         updated.push("mbid");
       }
     }

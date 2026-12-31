@@ -1,9 +1,9 @@
-/** Show page: the photo and video gallery, with per-artist upload zones. */
+/** Show page: the photos and videos as a carousel over a grid of them all, with per-artist upload zones. */
 import { useState, useRef, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
 import { api, type ConcertArtist } from "@/lib/api";
-import { PhotoCarousel } from "@/components/PhotoCarousel";
+import { PhotoCarousel, PhotoSlides } from "@/components/PhotoCarousel";
 import type { CarouselItem } from "@/components/PhotoCarousel";
 import { initials } from "@/components/ui/kit";
 import { enqueueUploads, isActive, useUploads } from "@/lib/uploads";
@@ -48,7 +48,7 @@ export function PhotoGallery({
   const pendingHere = uploadJobs.filter((j) => j.concertId === concertId && isActive(j)).length;
   const uploading = pendingHere > 0;
   const [uploadError, setUploadError] = useState<string | null>(null);
-  // lightboxIndex: index into `photos` of the slide to open; null = closed
+  // lightboxIndex: index into `slides` of the one to open; null = closed
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Delete: track which photo ID is awaiting confirmation
@@ -96,6 +96,14 @@ export function PhotoGallery({
 
   // Filter out flyers — they're shown in their own section
   const photos: Photo[] = (photosQuery.data?.photos ?? []).filter((p) => p.kind !== "flyer");
+
+  const slides = photos.filter((p) => !p.processing).map((p): CarouselItem => ({
+    id: p.id,
+    src: p.urls.medium ?? p.urls.original,
+    srcLarge: p.urls.large,
+    poster: p.urls.thumb,
+    isVideo: p.kind === "video",
+  }));
 
   // In reorder mode, display photos in localOrder sequence
   const displayPhotos = reordering
@@ -436,6 +444,10 @@ export function PhotoGallery({
         <p className="text-sm text-highlight mb-3">{uploadError}</p>
       )}
 
+      {slides.length > 0 && !reordering && !tagging && (
+        <div className="mb-3"><PhotoSlides items={slides} label={`Photos from ${label}`} onOpen={setLightboxIndex} /></div>
+      )}
+
       {displayPhotos.length === 0 ? (
         <p className="text-sm text-subtle-foreground py-4 text-center border border-dashed border-border rounded-lg">
           No media yet{isFutureEvent ? " — add it after the show." : " — drop a photo or video to get started."}
@@ -452,7 +464,8 @@ export function PhotoGallery({
                   onClick={() => {
                     if (tagging) { togglePhotoForTag(p.id); return; }
                     if (reordering || confirmDeleteId === p.id) return;
-                    setLightboxIndex(photos.findIndex((ph) => ph.id === p.id));
+                    const at = slides.findIndex((s) => s.id === p.id);
+                    if (at >= 0) setLightboxIndex(at);
                   }}
                   className={clsx(
                     "w-full h-full rounded overflow-hidden bg-card border transition-colors",
@@ -615,13 +628,7 @@ export function PhotoGallery({
       {/* Photo carousel lightbox */}
       {lightboxIndex !== null && (
         <PhotoCarousel
-          items={photos.map((p): CarouselItem => ({
-            id: p.id,
-            src: p.urls.medium ?? p.urls.original,
-            srcLarge: p.urls.large,
-            poster: p.urls.thumb,
-            isVideo: p.kind === "video",
-          }))}
+          items={slides}
           initialIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)}
         />

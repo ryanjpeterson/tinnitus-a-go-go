@@ -137,6 +137,9 @@
     "personalNotes": {
       "type": "text"
     },
+    "setlistfm": {
+      "type": "text"
+    },
     "flyer": {
       "type": "media",
       "multiple": false,

@@ -8,8 +8,9 @@
  *                     when the artist name and the venue's city match and it has
  *                     songs, and store the songs (same cache the show page reads)
  *
- * Every search is recorded in setlist_lookups. A miss is retried at most
- * MAX_ATTEMPTS times, RETRY_DAYS apart — setlists are often added after a show.
+ * Every search is recorded in setlist_lookups. A miss is tried again
+ * after RETRY_DAYS (3 days, a week, then a month), MAX_ATTEMPTS in all — setlists
+ * are often added in the days after a show.
  *
  * Rate limits: the worker spaces calls 1.2 s apart (setlist.fm throttles faster bursts),
  * counts its calls per UTC day in Redis and stops at SETLIST_FINDER_DAILY_BUDGET
@@ -37,8 +38,8 @@ import { pickMatch, searchSetlists, SetlistfmRateLimit, songRows } from "@tagg/s
 // setlist.fm's free key allows ~1,440 requests a day; 30 an hour leaves room
 // for searches made from the show page.
 const BATCH_SIZE = 30;
-const MAX_ATTEMPTS = 3;
-const RETRY_DAYS = 30;
+const MAX_ATTEMPTS = 4;
+const RETRY_DAYS = [3, 7, 30] as const; // after the first, second and later misses
 const COOLDOWN_MS = 15 * 60 * 1000;
 
 let worker: Worker<SetlistEnrichJobData> | null = null;
@@ -81,7 +82,7 @@ async function scan(): Promise<SetlistEnrichJobResult> {
         where l.concert_id = c.id and l.artist_id = ca.artist_id
           and (l.attempts >= ${MAX_ATTEMPTS}
                or l.last_result = 'taken'
-               or l.last_checked_at > now() - make_interval(days => ${RETRY_DAYS}))
+               or l.last_checked_at > now() - make_interval(days => case l.attempts when 1 then ${RETRY_DAYS[0]}::int when 2 then ${RETRY_DAYS[1]}::int else ${RETRY_DAYS[2]}::int end))
       )
     order by c.date desc, ca.set_order asc nulls last
     limit ${Math.min(BATCH_SIZE, remaining)}

@@ -92,7 +92,7 @@
         "matches": "header-title"
       },
       {
-        "name": "PhotoCarousel",
+        "name": "PhotoCarousel, PhotoSlides",
         "path": "apps/web/src/components/PhotoCarousel.tsx",
         "kind": "candidate",
         "matches": "image-viewer"
@@ -117,7 +117,7 @@
       },
       {
         "name": "ArtistInput",
-        "path": "apps/web/src/routes/AddConcertModal.tsx",
+        "path": "apps/web/src/routes/CreatePage.tsx",
         "kind": "candidate",
         "matches": "autocomplete"
       },
@@ -176,10 +176,10 @@
         "matches": "badge"
       },
       {
-        "name": "AddConcertModal",
-        "path": "apps/web/src/routes/AddConcertModal.tsx",
+        "name": "CreatePage",
+        "path": "apps/web/src/routes/CreatePage.tsx",
         "kind": "domain",
-        "matches": "sheet"
+        "matches": null
       },
       {
         "name": "AddFestivalModal",

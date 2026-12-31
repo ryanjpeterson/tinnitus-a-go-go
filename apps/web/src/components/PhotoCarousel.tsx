@@ -1,5 +1,6 @@
 /**
  * PhotoCarousel — full-screen Swiper lightbox, shared across the app.
+ * PhotoSlides — the same photos as a carousel in the page; tapping one opens it full screen.
  *
  * Usage:
  *   <PhotoCarousel items={[...]} initialIndex={2} onClose={() => setOpen(false)} />
@@ -194,5 +195,45 @@ export function PhotoCarousel({ items, initialIndex = 0, onClose }: PhotoCarouse
       </div>
     </div>,
     document.body
+  );
+}
+
+/** Swipe, drag, the arrows or ← → (while it's on screen) to move; `onOpen` gets the slide tapped. */
+export function PhotoSlides({ items, label, onOpen }: { items: CarouselItem[]; label: string; onOpen: (index: number) => void }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  return (
+    <div role="region" aria-roledescription="carousel" aria-label={label} data-no-swipe className="relative overflow-hidden rounded-xl border border-border bg-muted">
+      <Swiper
+        modules={[Navigation, Keyboard]}
+        navigation
+        keyboard={{ enabled: true, onlyInViewport: true }}
+        slidesPerView={1}
+        spaceBetween={8}
+        onSlideChange={(s) => setActiveIndex(s.activeIndex)}
+        className="h-72 sm:h-[min(60vh,30rem)]"
+        style={{ "--swiper-navigation-color": "var(--foreground)", "--swiper-navigation-size": "24px" } as React.CSSProperties}
+      >
+        {items.map((item, i) => {
+          const picture = item.isVideo ? item.poster : item.src;
+          return (
+            <SwiperSlide key={item.id}>
+              <button type="button" onClick={() => onOpen(i)} className="flex h-full w-full items-center justify-center"
+                aria-label={`Open ${item.isVideo ? "video" : "photo"} ${i + 1} of ${items.length}`}>
+                {/* Only the slides around this one load, so a big gallery doesn't fetch everything */}
+                {picture && Math.abs(i - activeIndex) <= 2 && <img src={picture} alt="" draggable={false} className="h-full w-full object-contain" />}
+                {item.isVideo && (
+                  <span className="absolute flex h-14 w-14 items-center justify-center rounded-full bg-card text-xl text-foreground" aria-hidden="true">▶</span>
+                )}
+              </button>
+            </SwiperSlide>
+          );
+        })}
+      </Swiper>
+      {items.length > 1 && (
+        <span className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-foreground">
+          {activeIndex + 1} / {items.length}
+        </span>
+      )}
+    </div>
   );
 }

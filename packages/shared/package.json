@@ -13,7 +13,8 @@
     "./names": "./src/lib/names.ts",
     "./setlistfm-core": "./src/lib/setlistfm-core.ts",
     "./artist-photo": "./src/lib/artist-photo.ts",
-    "./lastfm-core": "./src/lib/lastfm-core.ts"
+    "./lastfm-core": "./src/lib/lastfm-core.ts",
+    "./musicbrainz": "./src/lib/musicbrainz.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

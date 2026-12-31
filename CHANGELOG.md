@@ -28,6 +28,7 @@ Versioning: CalVer (`YYYY.MM.PATCH`). Dates are local to the maintainer.
 ### Changed
 
 - **Strapi is the whole backend.** It now serves the app's API at `/api` too, and the separate Fastify server and its container (port 3000) are gone. Every address and answer the app uses is the same. The code moved from `apps/api` to `cms/app`; what it shared with the worker is in `packages/shared`. Deploys need `--remove-orphans` once, to drop the old container.
+- **Strapi's Shows list opens with the latest dates first, 50 per page.** It was A to Z by slug, ten per page, so a show added in the app could land on the last page. Settings changed in the admin are kept.
 - **Redis caches pages** — lists, details, stats and search come from Redis until something changes, then are read afresh. An edit in the app, in `/admin`, by the worker or in SQL clears them straight away. Before, Redis only held the job queues.
 - **One login, Strapi's.** The app's login and setup pages, change-password card and `pnpm set-password` are gone. **Admin** in the top bar opens Strapi; signing in there signs you in to the app, and logging out there signs you out of both. Signed out, the app is read-only, as before. A fresh install's account is made from the first Strapi admin.
 

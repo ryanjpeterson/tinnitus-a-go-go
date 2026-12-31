@@ -1,4 +1,4 @@
-/** Show page: editor for the shared show fields (date, venue, type, festival, notes, url). */
+/** Show page: editor for the shared show fields (date, venue, type, festival). */
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { clsx } from "clsx";
@@ -8,23 +8,19 @@ import { fmtDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Concert metadata editor (shared fields: date, venue, type, series, notes, url)
+// Concert metadata editor (shared fields: date, venue, type, series)
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface MetaForm {
   date: string;
-  dateIsApproximate: boolean;
   type: "concert" | "festival_day";
   venueName: string;
   venueCity: string;
   venueRegion: string;
   eventSeriesName: string;
   eventSeriesYear: string;
-  eventNotes: string;
-  sourceUrl: string;
 }
 
 export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
@@ -36,15 +32,12 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
   const enterEdit = () => {
     setForm({
       date: concert.date,
-      dateIsApproximate: concert.dateIsApproximate,
       type: concert.type,
       venueName: concert.venue?.name ?? "",
       venueCity: concert.venue?.city ?? "",
       venueRegion: concert.venue?.region ?? "",
       eventSeriesName: concert.eventSeries?.name ?? "",
       eventSeriesYear: concert.type === "festival_day" ? (concert.eventSeries?.year?.toString() ?? "") : "",
-      eventNotes: concert.eventNotes ?? "",
-      sourceUrl: concert.sourceUrl ?? "",
     });
     setSaveError(null);
     setEditing(true);
@@ -52,15 +45,12 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
 
   const [form, setForm] = useState<MetaForm>({
     date: concert.date,
-    dateIsApproximate: concert.dateIsApproximate,
     type: concert.type,
     venueName: concert.venue?.name ?? "",
     venueCity: concert.venue?.city ?? "",
     venueRegion: concert.venue?.region ?? "",
     eventSeriesName: concert.eventSeries?.name ?? "",
     eventSeriesYear: concert.type === "festival_day" ? (concert.eventSeries?.year?.toString() ?? "") : "",
-    eventNotes: concert.eventNotes ?? "",
-    sourceUrl: concert.sourceUrl ?? "",
   });
 
   const setField = <K extends keyof MetaForm>(k: K, v: MetaForm[K]) =>
@@ -78,7 +68,6 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
     try {
       const body: Parameters<typeof api.patchConcert>[1] = {
         date: form.date,
-        dateIsApproximate: form.dateIsApproximate,
         type: form.type,
         venueName: form.venueName.trim(),
         venueCity: form.venueCity.trim() || null,
@@ -88,8 +77,6 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
         eventSeriesYear: (form.type === "festival_day" && form.eventSeriesYear)
           ? parseInt(form.eventSeriesYear, 10)
           : null,
-        eventNotes: form.eventNotes.trim() || null,
-        sourceUrl: form.sourceUrl.trim() || null,
       };
       await api.patchConcert(concert.id, body);
       await qc.invalidateQueries({ queryKey: ["concerts", concert.id] });
@@ -140,9 +127,6 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
             <dt className="text-xs text-subtle-foreground w-16 shrink-0">Date</dt>
             <dd className="text-foreground">
               {fmtDate(concert.date)}
-              {concert.dateIsApproximate && (
-                <span className="ml-2 text-sm text-subtle-foreground">(approx.)</span>
-              )}
             </dd>
           </div>
           <div className="flex items-baseline gap-2">
@@ -173,51 +157,18 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
               </dd>
             </div>
           )}
-          {concert.eventNotes && (
-            <div className="flex items-baseline gap-2">
-              <dt className="text-xs text-subtle-foreground w-16 shrink-0">Notes</dt>
-              <dd className="text-foreground italic text-sm">{concert.eventNotes}</dd>
-            </div>
-          )}
-          {concert.sourceUrl && (
-            <div className="flex items-baseline gap-2">
-              <dt className="text-xs text-subtle-foreground w-16 shrink-0">Source</dt>
-              <dd>
-                <a
-                  href={concert.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="truncate block max-w-xs link-action"
-                >
-                  {concert.sourceUrl} ↗
-                </a>
-              </dd>
-            </div>
-          )}
         </dl>
       ) : (
         /* ── Edit mode ── */
         <div className="space-y-3">
-          {/* Date + approximate */}
-          <div className="flex gap-3 items-end">
-            <div className="flex-1">
-              <Label className="mb-1">Date</Label>
-              <Input
-                type="date"
-                value={form.date}
-                onChange={(e) => setField("date", e.target.value)}
-                className="w-full"
-              />
-            </div>
-            <label className="flex items-center gap-2 mb-1.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.dateIsApproximate}
-                onChange={(e) => setField("dateIsApproximate", e.target.checked)}
-                className="accent-primary"
-              />
-              <span className="text-sm text-muted-foreground">Approximate</span>
-            </label>
+          <div>
+            <Label className="mb-1">Date</Label>
+            <Input
+              type="date"
+              value={form.date}
+              onChange={(e) => setField("date", e.target.value)}
+              className="w-full"
+            />
           </div>
 
           {/* Type */}
@@ -294,30 +245,6 @@ export function ConcertMetaEditor({ concert }: { concert: ConcertDetail }) {
               />
             </div>
           )}
-
-          {/* Event notes */}
-          <div>
-            <Label className="mb-1">Event notes (shared)</Label>
-            <Textarea
-              rows={2}
-              value={form.eventNotes}
-              onChange={(e) => setField("eventNotes", e.target.value)}
-              placeholder="Notes visible to all attendees…"
-              className="w-full resize-none"
-            />
-          </div>
-
-          {/* Source URL */}
-          <div>
-            <Label className="mb-1">Source URL</Label>
-            <Input
-              type="url"
-              value={form.sourceUrl}
-              onChange={(e) => setField("sourceUrl", e.target.value)}
-              placeholder="https://…"
-              className="w-full"
-            />
-          </div>
         </div>
       )}
     </div>

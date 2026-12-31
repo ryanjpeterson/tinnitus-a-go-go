@@ -64,6 +64,22 @@
       "allowedTypes": [
         "images"
       ]
+    },
+    "place": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::city.city",
+      "inversedBy": "venues",
+      "useJoinTable": false
+    },
+    "address": {
+      "type": "string"
+    },
+    "history": {
+      "type": "text"
+    },
+    "formerNames": {
+      "type": "text"
     }
   }
 }

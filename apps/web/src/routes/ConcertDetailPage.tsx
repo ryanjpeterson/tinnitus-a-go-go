@@ -134,11 +134,6 @@ export function ConcertDetailPage() {
                 <Button variant="secondary">{isFestivalDay ? "Festival lineup" : "Tour page"}</Button>
               </Link>
             )}
-            {concert.sourceUrl && (
-              <a href={concert.sourceUrl} target="_blank" rel="noopener noreferrer">
-                <Button variant="ghost">Event page ↗</Button>
-              </a>
-            )}
             {isAdmin && <FlyerControls key={concert.id} concert={concert} />}
             {isAdmin && (isFestivalDay
               ? <Button variant="ghost" onClick={() => void leaveFestival(concert.eventSeries!, concert.id)}>Remove from festival</Button>
@@ -162,7 +157,6 @@ export function ConcertDetailPage() {
       >
         <p className="font-semibold text-foreground">
           <time dateTime={concert.date}>{fmtDate(concert.date)}</time>
-          {concert.dateIsApproximate && <span className="ml-2 text-sm font-normal text-subtle-foreground">(approximate)</span>}
         </p>
         {concert.venue && (
           <p>

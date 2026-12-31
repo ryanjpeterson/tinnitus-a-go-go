@@ -322,7 +322,7 @@ export const api = {
   getVenue: (slug: string) => request<VenueDetailResponse>(`/venues/${slug}`),
   patchVenue: (
     slug: string,
-    body: { name?: string; city?: string | null; region?: string | null; country?: string | null; lat?: number | null; lng?: number | null; capacity?: number | null },
+    body: { name?: string; city?: string | null; region?: string | null; country?: string | null; lat?: number | null; lng?: number | null; capacity?: number | null; address?: string | null; history?: string | null },
   ) => request<{ ok: true; slug: string }>(`/venues/${slug}`, { method: "PATCH", body: JSON.stringify(body) }),
   addVenueAlias: (
     slug: string,
@@ -867,6 +867,8 @@ export interface VenueDetailResponse {
     lat: number | null;
     lng: number | null;
     capacity: number | null;
+    address: string | null;
+    history: string | null;
     imageUrl: string | null;
     aliases: VenueAlias[];
   };
@@ -1218,7 +1220,7 @@ export interface DeepStatsResponse {
 
 export interface SearchIndex {
   artists: { name: string; slug: string; imageUrl: string | null; shows: number }[];
-  venues: { name: string; slug: string; city: string | null; shows: number }[];
+  venues: { name: string; slug: string; city: string | null; shows: number; /** Its other names, former ones included. */ aka?: string }[];
   festivals: { name: string; slug: string; year: number | null; startDate: string | null; flyerUrl: string | null }[];
   shows: {
     slug: string; date: string; festival: string | null; venue: string | null; city: string | null; lineup: string | null;

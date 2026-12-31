@@ -9,6 +9,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "../../db/client.js";
 import { upsert } from "@tagg/shared/db/upsert";
+import { findOrAddVenue } from "@tagg/shared/db/venue";
 import { requireAdmin } from "../../auth/middleware.js";
 import { billingRoles } from "../../lib/lineup.js";
 import { slugify } from "@tagg/shared";
@@ -63,16 +64,7 @@ export function concertWriteRoutes(app: Routes): void {
     if ("error" in billing) return send(ctx, 422, { error: billing.error });
 
     // Upsert venue
-    const venueSlug = slugify(`${body.venueName} ${body.venueCity ?? ""}`);
-    const [venue] = await upsert(db, schema.venues, {
-        name: body.venueName,
-        slug: venueSlug,
-        city: body.venueCity ?? null,
-        region: body.venueRegion ?? null,
-      }, {
-        target: schema.venues.slug,
-        set: { name: body.venueName, city: body.venueCity ?? null, region: body.venueRegion ?? null },
-      });
+    const venue = await findOrAddVenue(db, { name: body.venueName, city: body.venueCity, region: body.venueRegion });
 
     // Upsert event series (if festival)
     let seriesId: string | null = null;
@@ -103,7 +95,7 @@ export function concertWriteRoutes(app: Routes): void {
       .values({
         date: body.date,
         dateIsApproximate: body.dateIsApproximate,
-        venueId: venue?.id ?? null,
+        venueId: venue.id,
         eventSeriesId: seriesId,
         eventNotes: body.eventNotes ?? null,
         sourceUrl: body.sourceUrl ?? null,
@@ -260,17 +252,8 @@ export function concertWriteRoutes(app: Routes): void {
         if (!body.venueName.trim()) {
           concertUpdates.venueId = null;
         } else {
-          const venueSlug = slugify(`${body.venueName} ${body.venueCity ?? ""}`);
-          const [venue] = await upsert(db, schema.venues, {
-              name: body.venueName,
-              slug: venueSlug,
-              city: body.venueCity ?? null,
-              region: body.venueRegion ?? null,
-            }, {
-              target: schema.venues.slug,
-              set: { name: body.venueName, city: body.venueCity ?? null, region: body.venueRegion ?? null },
-            });
-          if (venue) concertUpdates.venueId = venue.id;
+          const venue = await findOrAddVenue(db, { name: body.venueName, city: body.venueCity, region: body.venueRegion });
+          concertUpdates.venueId = venue.id;
         }
       }
 

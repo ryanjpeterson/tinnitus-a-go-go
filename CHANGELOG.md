@@ -9,6 +9,9 @@ Versioning: CalVer (`YYYY.MM.PATCH`). Dates are local to the maintainer.
 
 ### Added
 
+- **City and Region lists in Strapi.** A venue picks its city, which brings the province or state and country. They're filled in from the venues you have, and follow the app both ways.
+- **Venue address and history**, on the venue's page and in Strapi, where its other names show too. `npm run fill-venues` fills in looked-up addresses, map locations, capacities, histories and former names, and merges venues that were renamed.
+- **Former venue names work everywhere.** Search finds a venue by any name it has had, and a show added or imported under an old name goes to today's venue instead of making a new one.
 - **Photos as a carousel on the show page** — under the lineup, over the grid of them all; swipe or use the arrows, tap for full screen. Photos added in Strapi show whatever the show's status.
 - **Setlists on Strapi's show form** — what setlist.fm has for the show, as a read-only field that follows the app.
 - **MusicBrainz ids found by name** when Last.fm has none, if only one artist fits.
@@ -30,6 +33,7 @@ Versioning: CalVer (`YYYY.MM.PATCH`). Dates are local to the maintainer.
 
 ### Changed
 
+- **Shows no longer have "Date is approximate", "About the show" or a link**, in the app or in Strapi. What was stored stays in the database. Festivals keep their notes and link.
 - New artists get their details and photo within minutes rather than the hour, and a setlist not found the day after a show is looked for again after 3 days, a week and a month.
 - **Add show is its own page, `/create`** — it was a popup. The **+** button, **N**, search and the Shows page all open it, and adding a show goes straight to the new show; Back from there skips the finished form.
 - **Add shows, artists, flyers and photos from either side.** Strapi's sidebar went from 20 types to five: Show, Artist, Venue, Festival, Photo. A show is one form there: pick or create artists, set your status, upload the flyer and any number of photos. Pictures added in the app show in Strapi, and the other way round. Nothing was moved or deleted; the other tables are only hidden.

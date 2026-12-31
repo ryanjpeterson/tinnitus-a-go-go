@@ -24,6 +24,9 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: process.e
 async function prepare(ctx, data, sql) {
   // Written by the database from the setlists (forms.sql), never by a form.
   if (ctx.uid === "api::show.show") delete data.setlistfm;
+  // Likewise from the aliases, and the label from the name (places.sql).
+  if (ctx.uid === "api::venue.venue") delete data.formerNames;
+  if (["api::city.city", "api::region.region"].includes(ctx.uid)) delete data.label;
   if (ctx.action === "clone") {
     // The picture belongs to the original: a copy starts without one.
     if (ctx.uid === "api::photo.photo") fail("Upload the picture again to add another photo.");
@@ -31,6 +34,7 @@ async function prepare(ctx, data, sql) {
     if (ctx.uid === "api::show.show") Object.assign(data, { gallery: null, flyerKey: null, flyerHash: null, setlistfm: null });
     if (ctx.uid === "api::festival.festival") Object.assign(data, { flyerKey: null, flyerHash: null });
     if (["api::artist.artist", "api::venue.venue"].includes(ctx.uid)) data.imageKey = null;
+    if (ctx.uid === "api::venue.venue") data.formerNames = null;
   }
   if (ctx.uid === "api::show.show" && !data.myStatus && (ctx.action === "create" || data.myStatus === null)) {
     let date = data.date;

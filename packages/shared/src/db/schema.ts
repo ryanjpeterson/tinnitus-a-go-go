@@ -172,6 +172,8 @@ export const venues = pgTable(
     capacity: integer("capacity"),
     imageKey: text("image_key"), // MinIO object key for venue cover photo
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    address: text("address"),
+    history: text("history"),
   },
   (t) => ({
     nameCityIdx: index("venues_name_city_idx").on(t.name, t.city),

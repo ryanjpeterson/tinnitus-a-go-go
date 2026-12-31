@@ -187,7 +187,7 @@ export function Spotlight({ open, onClose, query, onQueryChange, onAddShow }: {
         if (!f || !usesOnly(f, ["city"]) || (!q.text.trim() && !f.city)) return [];
         const idx = await index();
         const venues = idx.venues.filter((v) => !f.city || norm(v.city ?? "").includes(f.city));
-        return rank(venues, (v) => [v.name, v.city].filter(Boolean).join(" "), wordsOf(q.text)).slice(0, 30).map((v) => ({
+        return rank(venues, (v) => [v.name, v.city, v.aka].filter(Boolean).join(" "), wordsOf(q.text)).slice(0, 30).map((v) => ({
           id: v.slug, title: v.name, subtitle: v.city ?? undefined, meta: String(v.shows), image: null, data: v,
         }));
       },

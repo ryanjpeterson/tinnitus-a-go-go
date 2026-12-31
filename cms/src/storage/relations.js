@@ -48,6 +48,9 @@ function readable(err) {
   if (err.constraint === "concert_artists_one_headliner_uq") {
     return "A lineup can have only one headliner. Use co-headliners for equal billing.";
   }
+  if (err.constraint === "tagg_place_in_use") return err.detail;
+  if (err.constraint === "cities_name_uq") return "That city is already in the list.";
+  if (err.constraint === "regions_name_uq") return "That region is already in the list.";
   if (err.code === "23505") return `That already exists (${/\((.+?)\)=/.exec(err.detail ?? "")?.[1] ?? err.constraint}).`;
   if (err.code === "23514" && /headliner/.test(err.message)) return "A lineup can't mix a headliner and co-headliners.";
   if (err.code === "23514" || err.code === "23502") return err.message;
@@ -74,9 +77,9 @@ function relationMiddleware(strapi) {
 }
 
 async function handle(strapi, ctx, next) {
-  if (ctx.action === "delete" && ctx.uid === "api::photo.photo") return remove(strapi, ctx, next);
-  if (!["create", "update", "clone"].includes(ctx.action)) return next();
+  if (!["create", "update", "clone", "delete"].includes(ctx.action)) return next();
   try {
+    if (ctx.action === "delete") return await (ctx.uid === "api::photo.photo" ? remove(strapi, ctx, next) : next());
     const saved = await save(strapi, ctx, next);
     if (["api::show.show", "api::photo.photo"].includes(ctx.uid)) await require("../../dist-app/index.cjs").processNewPhotos();
     return saved;

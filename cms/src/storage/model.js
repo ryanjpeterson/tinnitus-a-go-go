@@ -63,6 +63,7 @@ const TABLES = {
     columns: {
       id: "doc", name: "text!", slug: "text!", city: "text", region: "text", country: "text", lat: "float8", lng: "float8",
       capacity: "int4", created_at: now, image_key: "text",
+      address: "text", history: "text",
     },
     unique: { venues_slug_unique: "slug" },
   },

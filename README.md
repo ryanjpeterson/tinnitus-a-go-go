@@ -577,7 +577,7 @@ All routes require a valid session cookie (`tagg_session`) unless noted.
 | `GET`    | `/venues`                         | Paginated venue list. Query: `q`, `page`, `limit`             |
 | `GET`    | `/venues/map`                     | Every venue with coordinates, with its show count — the map's pins |
 | `GET`    | `/venues/:slug`                   | Venue detail with concert history, stats, artists seen there, and aliases. An alias slug serves the canonical venue (the page then switches to the canonical URL) |
-| `PATCH`  | `/venues/:slug`                   | Update name, city, region, country, lat, lng, capacity. Slug regenerates on name change |
+| `PATCH`  | `/venues/:slug`                   | Update name, city, region, country, lat, lng, capacity, address, history. Slug regenerates on name change |
 | `POST`   | `/venues/:slug/photo`             | Upload / replace venue cover photo                            |
 | `POST`   | `/venues/:slug/photo/url`         | Import venue cover photo from URL                             |
 | `DELETE` | `/venues/:slug/photo`             | Remove venue cover photo                                      |
@@ -729,8 +729,9 @@ Strapi keeps the answers to page reads (lists, details, stats, search) in Redis 
 | `concert_attendees` | Per-user junction: status (`interested` / `attending` / `attended` / `missed` / `cancelled`), notes, ticket price, timestamps |
 | `concert_artists` | Lineup: artist FK, role (`headliner` / `co_headliner` / `support`, default `support`), set_order, appearance_notes, stage_name (festival days). At most one headliner, never alongside co-headliners (enforced by the database). `headliner` and `co_headliner` are mutually exclusive in any one lineup |
 | `artists` | Canonical artist: name, slug, genre, bio, MusicBrainz ID, image key |
-| `venues` | Canonical venue: name, slug, city, region, country, lat/lng, capacity, image key |
-| `venue_aliases` | Historical names for a venue (Air Canada Centre → Scotiabank Arena). Linked to `canonical_venue_id`; alias slugs redirect to canonical at the API level |
+| `venues` | Canonical venue: name, slug, city, region, country, address, lat/lng, capacity, history, image key. In Strapi it also has `place_id`, its city; the database keeps the text columns the same (`cms/src/storage/places.sql`) |
+| `cities`, `regions` | Only in the `strapi` schema. A city belongs to a region (province or state). A venue saved by the app or an import finds its city, or adds it; renaming one renames it on its venues; one still in use can't be deleted |
+| `venue_aliases` | Historical names for a venue (Air Canada Centre → Scotiabank Arena). Linked to `canonical_venue_id`; alias slugs redirect to canonical at the API level, and adding or importing a show under an old name uses the current venue |
 | `event_series` | Festival: name, slug, year, `brand` (the festival across years, e.g. "Bluesfest" — filled from the name when empty), venue, dates, flyer. A container — its lineup and attendance live on its day shows (`concerts` with `type = 'festival_day'`) |
 | `photos` | Concert photos/videos: MinIO key, kind (`photo`, `ticket`, `video`, …), dimensions, set_order, content_hash, processing variants |
 | `photo_artists` | Junction: which artists appear in which photos (`photo_id`, `artist_id`) |
@@ -745,9 +746,11 @@ Strapi keeps the answers to page reads (lists, details, stats, search) in Redis 
 
 ## Adding things in Strapi
 
-Shows, artists, venues, festivals and photos can be added in the app or at `/admin`; both edit the same rows. Strapi's sidebar has just those five types. The other tables (lineups, attendance, setlists, sessions, logs…) are hidden there and work as before.
+Shows, artists, venues, festivals and photos can be added in the app or at `/admin`; both edit the same rows. Strapi's sidebar has just those five types, plus City and Region. The other tables (lineups, attendance, setlists, sessions, logs…) are hidden there and work as before.
 
 - **Show:** date, your status (blank means attended for a past date, interested for a future one), artists, venue, festival, flyer, photos and videos, ticket, notes. Pick artists by name or create one from the same list. They're in billing order: the first one headlines. Co-headliners are set in the app.
+- **Venue:** pick its city, which brings the province or state and country, or create one from the same list. Address, capacity, map location, photo and history. Other names are shown there but edited on the venue's page in the app.
+- **City and Region:** the lists venues pick from. They fill themselves in from venues.
 - **Flyer, artist and venue photo:** a picture from your device, a URL or the media library. JPEG, PNG, WebP or GIF.
 - **Photos and videos:** add as many as you like on the show. The worker makes the smaller versions, HEIC included. To say who's in one, mark it as a ticket or delete it, open it under **Photo**. A show won't save with one of its photos missing from the list, so an old browser tab can't delete anything.
 - One stored file belongs to one place; upload it again to use it twice. Deleting a file in the media library also takes it off the show.
@@ -755,6 +758,16 @@ Shows, artists, venues, festivals and photos can be added in the app or at `/adm
 How it stays in step: `cms/src/storage/forms.sql` has triggers that copy flyers, photos and status from the app's tables into Strapi's form fields, and `forms.js` carries a saved form over to the app's tables, in the same transaction. The app's keys (`flyer_key`, `photos.object_key`…) stay what the API reads. Form layouts are in `layouts.js`, applied once per `VERSION`, so changes made in the admin's own *Configure the view* stay.
 
 ---
+
+## Venue facts
+
+`cms/app/scripts/venue-facts.ts` holds looked-up addresses, map locations, capacities, histories and former names for the venues in the log. This fills them in, and merges entries that are the same place under different names (Air Canada Centre into Scotiabank Arena). Back up first.
+
+```bash
+docker compose exec cms npm run fill-venues
+```
+
+shows what it would do; add `-- --apply` to do it. It can be run again: a venue that already has a history is left alone.
 
 ## Schema changes
 
@@ -766,13 +779,13 @@ Strapi creates and alters the tables. To add a field, change these together:
 
 then `docker compose up -d --build`. On start Strapi alters its table and rebuilds the views. Content types can't be edited in `/admin` itself (it runs in production mode). Removing or renaming an attribute makes Strapi **drop the old column and its data**, so back up first.
 
-**Going back to an earlier version of the forms** (`a14018c` or older): the newer database rules have to go first, or Strapi won't start or save setlists.
+**Going back to an earlier version of the forms** (`f9bd2db` or older): the newer database rules have to go first, or Strapi won't start or save setlists.
 
 ```bash
 docker compose stop cms worker && docker compose exec -T db psql -U "$(grep ^POSTGRES_USER= .env | cut -d= -f2)" -d tagg -v ON_ERROR_STOP=1 < cms/scripts/undo-forms.sql
 ```
 
-Then check out the older version and deploy. Nothing you've added is lost, and the newer version sets the rules up again.
+Then check out the older version and deploy. Shows, artists and photos are untouched and the newer version sets the rules up again, but Strapi drops what the older version doesn't have: the City and Region lists (venues keep the text), addresses and venue histories. Back up first.
 
 ### The move into Strapi
 
@@ -1091,7 +1104,6 @@ Summarised by area — [CHANGELOG.md](./CHANGELOG.md) has the detail.
 
 ### ⏳ Open
 - **Photo captions** — a caption per photo
-- **Venue data** — fix shared / wrong coordinates (Velvet Underground / The Concert Hall; Rogers Stadium) and merge renamed venues as aliases (Air Canada Centre / Scotiabank Arena, Molson Canadian Amphitheatre / Budweiser Stage, Landsdowne Park / TD Place) — doable today from venue pages and Data cleanup
 - **Code health** — the web bundle has a chunk over 500 KB; tests cover helpers, the web ↔ API contract and read endpoints, not writes or the UI
 - **Multi-user social** — "shows we both went to", shared activity within the instance
 

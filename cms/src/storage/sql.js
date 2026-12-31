@@ -144,6 +144,8 @@ alter table ${SCHEMA}.${table} add constraint ${name} check (${c.column} ~* '^[0
   return out.join("\n");
 }
 
+const LEAVING = { concerts: "tagg.deleting_show", venues: "tagg.deleting_venue" };
+
 /** What the old foreign keys did: children go with their parent (Strapi's own keys only set null). */
 function cascadeSql() {
   const children = {};
@@ -152,7 +154,7 @@ function cascadeSql() {
   return Object.entries(children)
     .map(([parent, list]) => `create or replace function ${SCHEMA}.${parent}_cascade() returns trigger language plpgsql as $fn$
 begin
-${parent === "concerts" ? "  -- The lineup rules must not touch a show that is on its way out.\n  perform set_config('tagg.deleting_show', old.id::text, true);\n" : ""}${indent(list.map(([t, c]) => `delete from ${SCHEMA}.${t} where ${c} = old.id;`))}
+${LEAVING[parent] ? `  -- The rules must not touch a row that is on its way out.\n  perform set_config('${LEAVING[parent]}', old.id::text, true);\n` : ""}${indent(list.map(([t, c]) => `delete from ${SCHEMA}.${t} where ${c} = old.id;`))}
   return old;
 end $fn$;
 create or replace trigger ${parent}_cascade before delete on ${SCHEMA}.${parent}

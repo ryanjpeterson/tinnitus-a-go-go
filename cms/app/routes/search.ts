@@ -24,8 +24,9 @@ export async function searchRoutes(app: Routes): Promise<void> {
             select 1 from concert_attendees att where att.concert_id = ca.concert_id and att.status = 'attended'))::int as shows
         from artists a left join concert_artists ca on ca.artist_id = a.id
         group by a.id, a.name, a.slug, a.image_key order by shows desc, a.name`),
-      rows<{ name: string; slug: string; city: string | null; shows: number }>(sql`
-        select v.name, v.slug, v.city, count(c.id)::int as shows
+      rows<{ name: string; slug: string; city: string | null; shows: number; aka: string | null }>(sql`
+        select v.name, v.slug, v.city, count(c.id)::int as shows,
+          (select string_agg(distinct a.name, ' / ') from venue_aliases a where a.canonical_venue_id = v.id and lower(a.name) <> lower(v.name)) as aka
         from venues v left join concerts c on c.venue_id = v.id
         group by v.id, v.name, v.slug, v.city order by shows desc, v.name`),
       rows<{ name: string; slug: string; year: number | null; start_date: string | null; flyer_key: string | null }>(sql`
@@ -53,7 +54,7 @@ export async function searchRoutes(app: Routes): Promise<void> {
     const showIndex = new Map(shows.map((s, i) => [s.slug, i]));
     return send(ctx, 200, {
       artists: artists.map((a) => ({ name: a.name, slug: a.slug, imageUrl: a.image_key ? mediaUrl(a.image_key) : null, shows: a.shows })),
-      venues: venues.map((v) => ({ name: v.name, slug: v.slug, city: v.city, shows: v.shows })),
+      venues: venues.map((v) => ({ name: v.name, slug: v.slug, city: v.city, shows: v.shows, ...(v.aka && { aka: v.aka }) })),
       festivals: festivals.map((f) => ({ name: f.name, slug: f.slug, year: f.year, startDate: f.start_date, flyerUrl: f.flyer_key ? mediaUrl(f.flyer_key) : null })),
       shows: shows.map((s) => ({ slug: s.slug, date: s.date, festival: s.festival, venue: s.venue, city: s.city, lineup: s.lineup,
         status: s.status, flyerUrl: s.flyer_key ? mediaUrl(s.flyer_key) : null })),

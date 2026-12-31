@@ -22,6 +22,7 @@ import { slugify, type CsvImportJobData, type CsvImportJobResult } from "@tagg/s
 import { parseShowsCsv, statusForDate, type ParsedShow } from "@tagg/shared/csv";
 import { db, schema } from "../db.js";
 import { upsert } from "@tagg/shared/db/upsert";
+import { findOrAddVenue } from "@tagg/shared/db/venue";
 import { s3, bucket } from "../s3.js";
 
 const PROGRESS_INTERVAL = 25;
@@ -115,16 +116,7 @@ async function applyParsedShows(
 
   // Upsert venues
   for (const [slug, venue] of uniqueVenues) {
-    const [row] = await upsert(db, schema.venues, {
-        name: venue.name,
-        slug,
-        city: venue.city,
-        region: venue.region,
-      }, {
-        target: schema.venues.slug,
-        set: { name: venue.name, city: venue.city, region: venue.region },
-      });
-    if (!row) continue;
+    const row = await findOrAddVenue(db, venue);
     venueIdBySlug.set(slug, row.id);
     if (row.created) counts.venuesCreated++;
   }

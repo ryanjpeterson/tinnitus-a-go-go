@@ -248,7 +248,6 @@ export function ConcertsPage() {
                     to={`/shows/${c.slug || c.id}`}
                     date={c.date}
                     showYear={false}
-                    approximate={c.dateIsApproximate}
                     {...rowText(c)}
                     imageUrl={c.flyerUrl}
                     status={c.attendance?.status}

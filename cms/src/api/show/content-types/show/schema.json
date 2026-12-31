@@ -5,7 +5,7 @@
     "singularName": "show",
     "pluralName": "shows",
     "displayName": "Show",
-    "description": "One concert, or one set at a festival. Type, headliner and slug are filled in from the lineup."
+    "description": "One concert, or one set at a festival."
   },
   "options": {
     "draftAndPublish": false
@@ -91,6 +91,66 @@
       "relation": "manyToOne",
       "target": "api::account.account",
       "useJoinTable": false
+    },
+    "artists": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::artist.artist",
+      "joinTable": {
+        "name": "concert_artists",
+        "joinColumn": {
+          "name": "concert_id",
+          "referencedColumn": "id"
+        },
+        "inverseJoinColumn": {
+          "name": "artist_id",
+          "referencedColumn": "id"
+        },
+        "pivotColumns": [
+          "concert_id",
+          "artist_id"
+        ],
+        "orderColumnName": "set_order",
+        "orderBy": {
+          "set_order": "asc"
+        }
+      }
+    },
+    "myStatus": {
+      "type": "enumeration",
+      "enum": [
+        "interested",
+        "attending",
+        "attended",
+        "missed",
+        "cancelled"
+      ]
+    },
+    "ticketPrice": {
+      "type": "decimal",
+      "min": 0
+    },
+    "ticketCurrency": {
+      "type": "string",
+      "maxLength": 3
+    },
+    "personalNotes": {
+      "type": "text"
+    },
+    "flyer": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "gallery": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "videos"
+      ]
     }
   }
 }

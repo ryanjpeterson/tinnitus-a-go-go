@@ -15,11 +15,13 @@ const { Client } = require("pg");
 const { SCHEMA, LEGACY, TABLES } = require("./model");
 const { tables, viewsSql, constraintsSql, dropViewsSql } = require("./sql");
 
-const rulesSql = () => fs.readFileSync(path.join(__dirname, "rules.sql"), "utf8");
+const read = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
+const rulesSql = () => read("rules.sql");
+const formsSql = () => read("forms.sql").replaceAll("/tagg-media/", `/${process.env.MINIO_BUCKET || "tagg-media"}/`);
 
 /** Changes whenever a content type or this folder does. */
 function fingerprint() {
-  const hash = createHash("sha256").update(viewsSql()).update(constraintsSql()).update(rulesSql());
+  const hash = createHash("sha256").update(viewsSql()).update(constraintsSql()).update(rulesSql()).update(formsSql());
   const api = path.join(__dirname, "..", "api");
   for (const name of fs.readdirSync(api).sort()) {
     hash.update(fs.readFileSync(path.join(api, name, "content-types", name, "schema.json")));
@@ -113,6 +115,7 @@ async function install(log = console.log) {
     await client.query(`update ${SCHEMA}.concert_artists set label = null; update ${SCHEMA}.concert_attendees set label = null;
       update ${SCHEMA}.photos set label = null; update ${SCHEMA}.photo_artists set label = null;
       update ${SCHEMA}.setlists set label = null; update ${SCHEMA}.setlist_lookups set label = null;`);
+    await client.query(formsSql());
     await client.query(`create table if not exists ${SCHEMA}.tagg_storage (id boolean primary key default true check (id), fingerprint text not null, installed_at timestamptz not null default now())`);
     await client.query(`insert into ${SCHEMA}.tagg_storage (fingerprint) values ($1) on conflict (id) do update set fingerprint = excluded.fingerprint, installed_at = now()`, [want]);
     await client.query("commit");

@@ -55,6 +55,13 @@
     },
     "flyerHash": {
       "type": "string"
+    },
+    "flyer": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
     }
   }
 }

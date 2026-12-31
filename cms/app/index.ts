@@ -4,11 +4,13 @@
  */
 import { rm } from "node:fs/promises";
 import { attachAccount } from "./auth/middleware.js";
-import { client } from "./db/client.js";
+import { and, isNull, like } from "drizzle-orm";
+import { client, db, schema } from "./db/client.js";
 import { HttpError, log, mostSpecificFirst, Routes, send, type Ctx, type Middleware } from "./http.js";
 import { cached, clearCache, closeCache, watchForChanges } from "./lib/cache.js";
 import { env } from "./lib/env.js";
 import { limited, rateLimiter } from "./lib/rate-limit.js";
+import { mediaProcessQueue } from "./lib/queues.js";
 import { redis } from "./lib/redis.js";
 import { startStorageOrphanSweep } from "./lib/storage-orphans.js";
 import { adminDataRoutes } from "./routes/admin/data.js";
@@ -56,6 +58,17 @@ export async function register(strapi: Strapi): Promise<void> {
       ],
     },
   })));
+}
+
+/** Photos added in Strapi go through the worker like the app's own. */
+export async function processNewPhotos(): Promise<void> {
+  try {
+    const waiting = await db.select({ id: schema.photos.id }).from(schema.photos)
+      .where(and(isNull(schema.photos.variants), like(schema.photos.objectKey, "strapi/%")));
+    for (const { id } of waiting) await mediaProcessQueue.add("process", { photoId: id }, { deduplication: { id } });
+  } catch (err) {
+    log.warn({ err }, "couldn't queue new photos; they stay unprocessed until the next save");
+  }
 }
 
 let stopSweep = () => {};

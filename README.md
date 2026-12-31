@@ -375,13 +375,14 @@ curl -H "Cookie: tagg_session=<value>" http://localhost:4444/api/auth/me
 │   │   │   └── env, queues, redis, s3 (+ mediaUrl, the public URL of a stored file)
 │   │   └── scripts/              import-csv (direct to DB), cache-setlists (backfill),
 │   │                             requeue-stuck-photos, seed-dev (+ seed/: the concerts, the posters)
-│   ├── src/api/                  one content type per table
+│   ├── src/api/                  one content type per table; five show in the admin, the rest are hidden
 │   ├── src/storage/              model.js (table map), sql.js (views the app reads and writes), rules.sql
-│   │                             (show rules), install.js (the one-time move, view updates), relations.js
+│   │                             (show rules), install.js (the one-time move, view updates), relations.js,
+│   │                             forms.js + forms.sql (artists, flyers, photos, status on the forms), layouts.js
 │   ├── src/middlewares/          app-session.js: signing in to Strapi signs in to the app; app-api.js: runs app/
 │   ├── config/plugins.js         uploads go to MinIO, under strapi/ in the app's bucket
 │   ├── drizzle/                  SQL migrations from before Strapi (history — see Schema changes)
-│   └── scripts/undo-move.sql     puts the original tables back
+│   └── scripts/                  undo-move.sql (puts the original tables back), undo-forms.sql
 ├── packages/shared/              shared by cms, web and worker: Zod schemas and types (attendance
 │                                 statuses, roles), CSV parsing, slugify, queue names; for cms and worker,
 │                                 the tables (db/schema.ts, db/upsert.ts), setlist.fm, Last.fm and artist photos
@@ -742,6 +743,19 @@ Strapi keeps the answers to page reads (lists, details, stats, search) in Redis 
 
 ---
 
+## Adding things in Strapi
+
+Shows, artists, venues, festivals and photos can be added in the app or at `/admin`; both edit the same rows. Strapi's sidebar has just those five types. The other tables (lineups, attendance, setlists, sessions, logs…) are hidden there and work as before.
+
+- **Show:** date, your status (blank means attended for a past date, interested for a future one), artists, venue, festival, flyer, photos and videos, ticket, notes. Pick artists by name or create one from the same list. They're in billing order: the first one headlines. Co-headliners are set in the app.
+- **Flyer, artist and venue photo:** a picture from your device, a URL or the media library. JPEG, PNG, WebP or GIF.
+- **Photos and videos:** add as many as you like on the show. The worker makes the smaller versions, HEIC included. To say who's in one, mark it as a ticket or delete it, open it under **Photo**. A show won't save with one of its photos missing from the list, so an old browser tab can't delete anything.
+- One stored file belongs to one place; upload it again to use it twice. Deleting a file in the media library also takes it off the show.
+
+How it stays in step: `cms/src/storage/forms.sql` has triggers that copy flyers, photos and status from the app's tables into Strapi's form fields, and `forms.js` carries a saved form over to the app's tables, in the same transaction. The app's keys (`flyer_key`, `photos.object_key`…) stay what the API reads. Form layouts are in `layouts.js`, applied once per `VERSION`, so changes made in the admin's own *Configure the view* stay.
+
+---
+
 ## Schema changes
 
 Strapi creates and alters the tables. To add a field, change these together:
@@ -751,6 +765,14 @@ Strapi creates and alters the tables. To add a field, change these together:
 3. `packages/shared/src/db/schema.ts`: the same column for Drizzle
 
 then `docker compose up -d --build`. On start Strapi alters its table and rebuilds the views. Content types can't be edited in `/admin` itself (it runs in production mode). Removing or renaming an attribute makes Strapi **drop the old column and its data**, so back up first.
+
+**Going back to a version from before the simpler forms** (`707cf49` or older): its database rules have to go first, or Strapi won't start.
+
+```bash
+docker compose stop cms worker && docker compose exec -T db psql -U "$(grep ^POSTGRES_USER= .env | cut -d= -f2)" -d tagg -v ON_ERROR_STOP=1 < cms/scripts/undo-forms.sql
+```
+
+Then check out the older version and deploy. Nothing you've added is lost, and the newer version sets the rules up again.
 
 ### The move into Strapi
 

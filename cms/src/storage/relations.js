@@ -6,10 +6,12 @@
  * takes relations out of what Strapi saves and applies them itself:
  *
  *   - the side with the key (a lineup entry's artist) is resolved to the row's id;
- *   - the list side (a show's lineup) only changes the entries added or taken off.
+ *   - the list side (a show's lineup) only changes the entries added or taken off;
+ *   - a show's or photo's artists, read through the same link tables, are saved by forms.js.
  */
 const { errors } = require("@strapi/utils");
 const { TABLES } = require("./model");
+const forms = require("./forms");
 
 const isOurs = (uid) => uid.startsWith("api::");
 const list = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
@@ -72,21 +74,41 @@ function relationMiddleware(strapi) {
 }
 
 async function handle(strapi, ctx, next) {
+  if (ctx.action === "delete" && ctx.uid === "api::photo.photo") return remove(strapi, ctx, next);
   if (!["create", "update", "clone"].includes(ctx.action)) return next();
   try {
-    return await save(strapi, ctx, next);
+    const saved = await save(strapi, ctx, next);
+    if (["api::show.show", "api::photo.photo"].includes(ctx.uid)) await require("../../dist-app/index.cjs").processNewPhotos();
+    return saved;
   } catch (err) {
     const message = readable(err);
     throw message ? new errors.ValidationError(message) : err;
   }
 }
 
+/** Queries in the current transaction. */
+const within = (strapi, trx) => async (text, values) => (await strapi.db.connection.raw(text, values).transacting(trx)).rows;
+
+function remove(strapi, ctx, next) {
+  return strapi.db.transaction(async ({ trx }) => {
+    const sql = within(strapi, trx);
+    const files = await forms.photoFiles(sql, ctx.params.documentId);
+    const result = await next();
+    await forms.discard(sql, files);
+    return result;
+  });
+}
+
 function save(strapi, ctx, next) {
   const { attributes } = strapi.contentType(ctx.uid);
 
   return strapi.db.transaction(async ({ trx }) => {
+    const sql = within(strapi, trx);
     const data = { ...ctx.params.data };
+    await forms.prepare(ctx, data, sql);
+    const given = { ...data };
     const lists = [];
+    let artists = null;
     for (const [name, attr] of Object.entries(attributes)) {
       if (attr.type !== "relation" || !isOurs(attr.target)) continue;
       const given = data[name];
@@ -99,6 +121,10 @@ function save(strapi, ctx, next) {
         else if (change && (change.set || change.disconnect.length > 0)) data[name] = null;
         const missing = data[name] === null || (data[name] === undefined && ctx.action === "create");
         if (attr.required && missing) throw new errors.ValidationError(`${label(strapi, attr.target)} is missing (${name}).`);
+      } else if (attr.joinTable) {
+        artists = { target: attr.target, change };
+        // Strapi would copy a duplicated show's artists itself, without their billing.
+        if (ctx.action === "clone") data[name] = null;
       } else if (change) {
         lists.push({ name, attr, change });
       }
@@ -127,6 +153,11 @@ function save(strapi, ctx, next) {
       }
       for (const id of add) await children.update({ where: { id }, data: { [key]: parentId } });
     }
+    if (artists && ctx.action === "clone") await forms.copyArtists(ctx.params.documentId, parentId, sql);
+    if (artists?.change) {
+      await forms.saveArtists(ctx.uid, parentId, artists.change, (ref) => rowId(strapi, artists.target, ref), sql);
+    }
+    await forms.carryOver(ctx, parentId, given, sql);
     // Rules checked at commit, checked now so a refusal can be explained.
     await strapi.db.connection.raw("set constraints all immediate").transacting(trx);
     return result;

@@ -17,7 +17,7 @@ Strapi is the backend: it owns the tables, in Postgres schema `strapi`, and serv
 1. Upload: web queue → Strapi stores the original in MinIO → job → worker makes WebP / H.264 variants, strips GPS → rows updated.
 2. Add show: optional ticket link parsed safely → lineup rules checked by the database → follow-up prompt after the date.
 3. Enrichment: hourly jobs fetch artist data (50 at a time) and setlists within rate limits.
-4. Edit in `/admin`: Strapi writes its table → rules run → the cache clears → the app sees it on its next read.
+4. Edit in `/admin`: Strapi writes its table → `forms.js` carries artists, pictures and status over to the app's tables → rules run → the cache clears → the app sees it on its next read. App and worker changes go the other way through triggers (`forms.sql`).
 5. Read: `/api` route → Redis, or the database and then Redis. Triggers on the tables announce every change (`tagg_changed`) and Strapi raises the cache's version, which clears it all.
 6. Notifications: worker tick → due reminders and recap → ntfy and email → `notifications_sent`.
 

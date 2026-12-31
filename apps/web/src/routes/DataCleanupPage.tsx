@@ -1,5 +1,5 @@
 /**
- * Admin data cleanup — /admin/data
+ * Admin data cleanup — /account/data
  *
  *   Duplicates  suggested duplicate venues/artists; pick the one to keep, preview, merge
  *   Festivals   standalone shows that look like part of a festival; add or group them

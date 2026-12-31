@@ -1,0 +1,46 @@
+{
+  "kind": "collectionType",
+  "collectionName": "setlist_songs",
+  "info": {
+    "singularName": "setlist-song",
+    "pluralName": "setlist-songs",
+    "displayName": "Setlist song",
+    "description": "A song in a setlist."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "songName": {
+      "type": "text",
+      "required": true
+    },
+    "setlist": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::setlist.setlist",
+      "inversedBy": "songs",
+      "useJoinTable": false,
+      "required": true
+    },
+    "position": {
+      "type": "integer",
+      "required": true
+    },
+    "setName": {
+      "type": "text"
+    },
+    "isCover": {
+      "type": "boolean",
+      "default": false,
+      "required": true
+    },
+    "coverArtist": {
+      "type": "text"
+    },
+    "notes": {
+      "type": "text"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "collectionType",
+  "collectionName": "setlist_lookups",
+  "info": {
+    "singularName": "setlist-lookup",
+    "pluralName": "setlist-lookups",
+    "displayName": "System: setlist lookup",
+    "description": "Searches the setlist finder has made."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "label": {
+      "type": "string"
+    },
+    "concert": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::show.show",
+      "useJoinTable": false,
+      "required": true
+    },
+    "artist": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::artist.artist",
+      "useJoinTable": false,
+      "required": true
+    },
+    "attempts": {
+      "type": "integer",
+      "required": true,
+      "default": 0
+    },
+    "lastResult": {
+      "type": "string"
+    },
+    "lastCheckedAt": {
+      "type": "datetime"
+    }
+  }
+}

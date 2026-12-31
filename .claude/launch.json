@@ -25,7 +25,7 @@
         "--strictPort"
       ],
       "env": {
-        "VITE_API_URL": "http://localhost:3000"
+        "VITE_CMS_URL": "http://localhost:4444"
       },
       "port": 4446
     },

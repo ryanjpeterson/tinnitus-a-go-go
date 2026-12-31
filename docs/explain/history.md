@@ -15,6 +15,7 @@
 - **2026-10-23:** jimbo.ui split out of this app.
 - **2026-12-10:** jimbo.ui 0.14.4 → 0.18.3: React 19 and shadcn/ui primitives, flat surfaces, a hero on every page.
 - **2026-12-10:** jimbo.ui 0.19.0: every look's page is a neutral with a faint accent tint.
+- **2026-12-30:** the database moved into Strapi, served at `/admin`, whose login replaced the app's own; Strapi then took over the API from Fastify, with pages cached in Redis.
 - **2026-11-03, v2026.11.0:** first tagged release.
 - **2026-11-04, 1043208:** iOS app.
 

@@ -19,8 +19,8 @@ async function request<T>(
   const { rawBody, ...rest } = init;
   // For multipart uploads we let the browser set Content-Type with the boundary.
   // For DELETE/GET (no body), omit Content-Type entirely — sending
-  // Content-Type: application/json with an empty body triggers Fastify's JSON
-  // parser to return 400.
+  // Content-Type: application/json with an empty body makes the
+  // server's JSON parser return 400.
   const hasBody = rest.body != null;
   const headers: Record<string, string> = rawBody
     ? { ...(rest.headers as Record<string, string> | undefined) }
@@ -62,14 +62,6 @@ async function request<T>(
 }
 
 export const api = {
-  setupStatus: () => request<{ needed: boolean }>("/auth/setup"),
-  setup: (body: { username: string; email: string; password: string; displayName?: string }) =>
-    request<{ user: UserPublic }>("/auth/setup", { method: "POST", body: JSON.stringify(body) }),
-  login: (body: { identifier: string; password: string }) =>
-    request<{ user: UserPublic }>("/auth/login", { method: "POST", body: JSON.stringify(body) }),
-  logout: () => request<{ ok: true }>("/auth/logout", { method: "POST" }),
-  changePassword: (body: { currentPassword: string; newPassword: string }) =>
-    request<{ ok: true }>("/auth/password", { method: "PATCH", body: JSON.stringify(body) }),
   me: () => request<{ user: UserPublic }>("/auth/me"),
   health: () => request<{ ok: boolean }>("/health"),
 

@@ -23,7 +23,7 @@ function routeRegex(route: string): RegExp {
   return new RegExp(`^${body}$`);
 }
 
-const apiRoutes = walk("apps/api/src/routes").flatMap((f) =>
+const apiRoutes = walk("cms/app/routes").flatMap((f) =>
   [...read(f).matchAll(/app\.(?:get|post|put|patch|delete)\(\s*(["`])([^"`]+)\1/g)].map((m) => m[2]!.replace(/\$\{\w+\}/g, ":param")),
 );
 

@@ -16,14 +16,14 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "../db.js";
 import { s3, bucket } from "../s3.js";
 import { env } from "../env.js";
-// Pure helpers shared with the API (same relative-import arrangement as the schema).
-import { findArtistPhoto } from "../../../api/src/lib/artist-photo.js";
+// Pure helpers shared with the API.
+import { findArtistPhoto } from "@tagg/shared/artist-photo";
 import {
   cleanBio,
   getBestImageUrl,
   getGenreFromTags,
   type LastfmArtistInfo,
-} from "../../../api/src/lib/lastfm-core.js";
+} from "@tagg/shared/lastfm-core";
 
 const LASTFM_API_BASE = "https://ws.audioscrobbler.com/2.0/";
 

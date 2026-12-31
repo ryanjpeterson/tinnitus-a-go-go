@@ -10,7 +10,7 @@ tinnitus a-go-go is a personal concert log: every show attended, coming up or mi
 | For | Just me (self): one account, the admin; tailnet only |
 | Status | Active: CalVer 2026.11.0 on 2026-11-03, more Unreleased since (last change 2026-11-05) |
 | Runs at | http://macmini:4444 (web), plus an iOS Capacitor shell |
-| Built with | TypeScript: Fastify 5 API, BullMQ worker, React 18 + Vite 5 + Tailwind 4 on jimbo-ui 0.14.4; Postgres 16, Redis 7, MinIO |
+| Built with | TypeScript: Strapi 5 backend, BullMQ worker, React 19 + Vite 5 + Tailwind 4 on jimbo-ui 0.19.0; Postgres 16, Redis 7, MinIO |
 | Leans on | setlist.fm, Last.fm, Deezer / Wikidata, Google Maps, ntfy, Gmail, Tailscale |
 | Started | 2026-05-27 |
 | Docs checked | 2026-11-08 at 306913e |

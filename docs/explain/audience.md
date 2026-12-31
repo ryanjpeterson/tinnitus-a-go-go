@@ -12,7 +12,7 @@ Self: Ryan, as the one account and admin. Others see it only through share image
 
 ## Access and accounts
 
-`http://macmini:4444` on the tailnet. One account with a password (12+ characters, checked against haveibeenpwned), cookie sessions; no email reset (`pnpm set-password` on the server). Admin-only: imports, data cleanup, notifications, jimbo-ui config. The calendar feed is a private token link.
+`http://macmini:4444` on the tailnet. One account, signed in through Strapi at `/admin`, cookie sessions; no email reset (a Strapi command on the server). Signed out, the app is read-only. Admin-only: imports, data cleanup, notifications, jimbo-ui config. The calendar feed is a private token link.
 
 ## What that means for decisions
 

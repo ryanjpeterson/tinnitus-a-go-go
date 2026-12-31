@@ -1,0 +1,30 @@
+{
+  "kind": "collectionType",
+  "collectionName": "notifications_sent",
+  "info": {
+    "singularName": "notification-sent",
+    "pluralName": "notifications-sent",
+    "displayName": "System: notification sent",
+    "description": "One row per reminder or recap, so each goes out once."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::account.account",
+      "useJoinTable": false,
+      "required": true
+    },
+    "sentAt": {
+      "type": "datetime"
+    }
+  }
+}

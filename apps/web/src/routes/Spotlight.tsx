@@ -239,8 +239,8 @@ export function Spotlight({ open, onClose, query, onQueryChange, onAddShow }: {
       ? [
           ...(onAddShow ? [{ id: "add", group: "Actions", label: "Add a show", hint: "N", keywords: ["new", "concert"], run: onAddShow }] : []),
           { id: "notifications", group: "Actions", label: "Notifications", keywords: ["reminders", "email", "ntfy"], run: go("/notifications") },
-          { id: "imports", group: "Actions", label: "Imports", keywords: ["upload", "csv"], run: go("/admin/imports") },
-          { id: "data", group: "Actions", label: "Data cleanup", keywords: ["duplicates", "merge"], run: go("/admin/data") },
+          { id: "imports", group: "Actions", label: "Imports", keywords: ["upload", "csv"], run: go("/account/imports") },
+          { id: "data", group: "Actions", label: "Data cleanup", keywords: ["duplicates", "merge"], run: go("/account/data") },
           { id: "jimbo", group: "Actions", label: "jimbo-ui config", keywords: ["theme", "look", "colours", "brand"], run: go("/jimbo-ui") },
           { id: "account", group: "Actions", label: "Account", run: go("/account") },
         ]

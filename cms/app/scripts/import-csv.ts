@@ -1,0 +1,257 @@
+/**
+ * Direct-to-DB CSV import — bypasses MinIO and BullMQ.
+ * Useful for the initial data load.
+ *
+ * Usage:
+ *   docker compose cp shows.csv cms:/tmp/shows.csv
+ *   docker compose exec cms npm run import-csv -- --username <user> --file /tmp/shows.csv
+ *
+ * The script is idempotent: re-running against the same CSV will create no duplicate
+ * concerts, artists, or venues (same upsert logic the worker uses).
+ */
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { and, eq } from "drizzle-orm";
+import { parseShowsCsv, statusForDate } from "@tagg/shared/csv";
+import { slugify } from "@tagg/shared";
+import { db, schema } from "../db/client.js";
+import { upsert } from "@tagg/shared/db/upsert";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CLI arg parsing (no external dep needed for this simple interface)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function parseArgs(argv: string[]): { username: string; file: string } {
+  const args = argv.slice(2);
+  let username: string | undefined;
+  let file: string | undefined;
+
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--username" && args[i + 1]) {
+      username = args[++i];
+    } else if (args[i] === "--file" && args[i + 1]) {
+      file = args[++i];
+    }
+  }
+
+  if (!username) {
+    console.error("Error: --username <username> is required.");
+    console.error("  npm run import-csv -- --username yourname --file shows.csv");
+    process.exit(1);
+  }
+
+  if (!file) {
+    console.error("Error: --file <path to the CSV> is required.");
+    process.exit(1);
+  }
+
+  return { username, file: resolve(file) };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Upsert helpers (mirrors worker/src/jobs/csv-import.ts logic, using api db)
+// ─────────────────────────────────────────────────────────────────────────────
+
+type ParsedShow = Awaited<ReturnType<typeof parseShowsCsv>>["shows"][number];
+
+async function applyShows(
+  shows: ParsedShow[],
+  userId: string,
+): Promise<{
+  showsCreated: number;
+  showsExisting: number;
+  artistsCreated: number;
+  venuesCreated: number;
+  seriesCreated: number;
+  attendeesCreated: number;
+}> {
+  const counts = {
+    showsCreated: 0,
+    showsExisting: 0,
+    artistsCreated: 0,
+    venuesCreated: 0,
+    seriesCreated: 0,
+    attendeesCreated: 0,
+  };
+
+  const venueIdBySlug = new Map<string, string>();
+  const artistIdBySlug = new Map<string, string>();
+  const seriesIdBySlug = new Map<string, string>();
+
+  // Collect unique entities
+  const uniqueVenues = new Map<string, ParsedShow["venue"]>();
+  const uniqueArtists = new Map<string, string>(); // slug → name
+  const uniqueSeries = new Map<string, NonNullable<ParsedShow["eventSeries"]>>();
+
+  for (const show of shows) {
+    const vSlug = slugify(`${show.venue.name} ${show.venue.city ?? ""}`);
+    uniqueVenues.set(vSlug, show.venue);
+    for (const a of show.artists) {
+      uniqueArtists.set(slugify(a.name), a.name);
+    }
+    if (show.eventSeries) {
+      uniqueSeries.set(slugify(show.eventSeries.name), show.eventSeries);
+    }
+  }
+
+  // Upsert venues
+  for (const [slug, venue] of uniqueVenues) {
+    const [row] = await upsert(db, schema.venues, { name: venue.name, slug, city: venue.city, region: venue.region }, {
+        target: schema.venues.slug,
+        set: { name: venue.name, city: venue.city, region: venue.region },
+      });
+    if (!row) continue;
+    venueIdBySlug.set(slug, row.id);
+    if (row.created) counts.venuesCreated++;
+  }
+
+  // Upsert artists
+  for (const [slug, name] of uniqueArtists) {
+    const [row] = await upsert(db, schema.artists, { name, slug }, { target: schema.artists.slug, set: { name } });
+    if (!row) continue;
+    artistIdBySlug.set(slug, row.id);
+    if (row.created) counts.artistsCreated++;
+  }
+
+  // Upsert event series
+  for (const [slug, series] of uniqueSeries) {
+    const [row] = await upsert(db, schema.eventSeries, { name: series.name, slug, year: series.year }, {
+        target: schema.eventSeries.slug,
+        set: { name: series.name, year: series.year },
+      });
+    if (!row) continue;
+    seriesIdBySlug.set(slug, row.id);
+    if (row.created) counts.seriesCreated++;
+  }
+
+  // Concerts + junction tables
+  for (let i = 0; i < shows.length; i++) {
+    const show = shows[i];
+    if (!show) continue;
+
+    if ((i + 1) % 25 === 0 || i === shows.length - 1) {
+      process.stdout.write(`\r  Processing show ${i + 1}/${shows.length}…`);
+    }
+
+    const venueId = venueIdBySlug.get(slugify(`${show.venue.name} ${show.venue.city ?? ""}`));
+    const seriesId = show.eventSeries
+      ? (seriesIdBySlug.get(slugify(show.eventSeries.name)) ?? null)
+      : null;
+
+    // Find or create concert on (date, venueId)
+    const existing = venueId
+      ? await db.query.concerts.findFirst({
+          where: and(
+            eq(schema.concerts.date, show.date),
+            eq(schema.concerts.venueId, venueId),
+          ),
+        })
+      : null;
+
+    let concertId: string;
+    if (existing) {
+      concertId = existing.id;
+      counts.showsExisting++;
+    } else {
+      const [created] = await db
+        .insert(schema.concerts)
+        .values({
+          date: show.date,
+          venueId: venueId ?? null,
+          eventSeriesId: seriesId,
+          createdByUserId: userId,
+        })
+        .returning({ id: schema.concerts.id });
+      if (!created) continue;
+      concertId = created.id;
+      counts.showsCreated++;
+    }
+
+    // concert_artists — role: headliner for last artist in concerts, support for the rest
+    for (let j = 0; j < show.artists.length; j++) {
+      const a = show.artists[j];
+      if (!a) continue;
+      const artistId = artistIdBySlug.get(slugify(a.name));
+      if (!artistId) continue;
+      // A show that already existed keeps its billing (one headliner per lineup).
+      const isLast = j === show.artists.length - 1;
+      const role = isLast && !existing ? "headliner" : "support";
+
+      await upsert(db, schema.concertArtists, {
+          concertId,
+          artistId,
+          role,
+          setOrder: j,
+          appearanceNotes: a.appearanceNotes,
+        }, {
+          target: [schema.concertArtists.concertId, schema.concertArtists.artistId],
+        });
+    }
+
+    // concert_attendees
+    const status = statusForDate(show.date);
+    const [att] = await upsert(db, schema.concertAttendees, {
+        userId,
+        concertId,
+        status,
+        attendedConfirmedAt: status === "attended" ? new Date() : null,
+      }, {
+        target: [schema.concertAttendees.userId, schema.concertAttendees.concertId],
+      });
+    if (att) counts.attendeesCreated++;
+  }
+
+  process.stdout.write("\n");
+  return counts;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function main(): Promise<void> {
+  const { username, file } = parseArgs(process.argv);
+
+  console.log(`\ntinnitus a-go-go — CSV importer`);
+  console.log(`  User    : ${username}`);
+  console.log(`  File    : ${file}\n`);
+
+  // Look up user
+  const user = await db.query.users.findFirst({
+    where: eq(schema.users.username, username),
+  });
+  if (!user) {
+    console.error(`Error: no user with username "${username}" found in the database.`);
+    console.error("  Open the app and create the account on its setup page first.");
+    process.exit(1);
+  }
+
+  // Read + parse CSV
+  const text = readFileSync(file, "utf8");
+  const { shows, totalRows, warnings } = parseShowsCsv(text);
+
+  console.log(`  CSV rows: ${totalRows}  →  grouped into ${shows.length} shows`);
+  if (warnings.length > 0) {
+    console.log(`  Warnings: ${warnings.length}`);
+    warnings.slice(0, 5).forEach((w) => console.log(`    row ${w.row}: ${w.message}`));
+    if (warnings.length > 5) console.log(`    … and ${warnings.length - 5} more`);
+  }
+  console.log();
+
+  const counts = await applyShows(shows, user.id);
+
+  console.log(`\n✔ Import complete`);
+  console.log(`  Shows    : ${counts.showsCreated} created, ${counts.showsExisting} already existed`);
+  console.log(`  Venues   : ${counts.venuesCreated} created`);
+  console.log(`  Artists  : ${counts.artistsCreated} created`);
+  console.log(`  Series   : ${counts.seriesCreated} created`);
+  console.log(`  Attendees: ${counts.attendeesCreated} added for @${username}\n`);
+
+  process.exit(0);
+}
+
+main().catch((err) => {
+  console.error("\nFatal error:", err);
+  process.exit(1);
+});

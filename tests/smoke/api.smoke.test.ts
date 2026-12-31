@@ -18,7 +18,7 @@ import path from "node:path";
 import postgres from "postgres";
 
 const DB_URL = process.env.SMOKE_DATABASE_URL;
-const BASE = process.env.SMOKE_API_URL ?? "http://localhost:3000";
+const BASE = process.env.SMOKE_API_URL ?? "http://localhost:4444/api";
 const SNAP_DIR = process.env.SMOKE_SNAPSHOT_DIR;
 const COOKIE = process.env.SMOKE_COOKIE_NAME ?? "tagg_session";
 

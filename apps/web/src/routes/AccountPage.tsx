@@ -1,5 +1,5 @@
 /**
- * Account settings — password change, calendar, admin tools (with links to Notifications and jimbo-ui config), and sign out.
+ * Account — profile, calendar and admin tools (with links to Notifications, jimbo-ui config and Strapi, where signing in and out happens).
  */
 
 import { useEffect, useState } from "react";
@@ -10,41 +10,9 @@ import { ServicesPanel } from "@/components/ServicesPanel";
 import { LinkCard, PageHeader } from "@/components/ui/kit";
 import { JimboConfigLink } from "./JimboConfigPage";
 import { NotificationsLink } from "./NotificationsPage";
-import { Input } from "@/components/ui/input";
 
 export function AccountPage() {
-  const { user, signOut } = useAuth();
-
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
-
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSuccess(false);
-
-    if (newPassword !== confirmPassword) {
-      setError("New passwords do not match.");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      await api.changePassword({ currentPassword, newPassword });
-      setSuccess(true);
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to change password.");
-    } finally {
-      setSaving(false);
-    }
-  };
+  const { user } = useAuth();
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -69,65 +37,13 @@ export function AccountPage() {
         )}
       </div>
 
-      {/* Change password */}
-      <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
-        <h2 className="h-section mb-4">Change password</h2>
-        <form onSubmit={(e) => void handleChangePassword(e)} className="space-y-3">
-          <div>
-            <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">Current password</label>
-            <Input
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              className="w-full"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">New password</label>
-            <Input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-              autoComplete="new-password"
-              className="w-full"
-            />
-            <p className="text-sm text-subtle-foreground mt-1">Minimum 12 characters</p>
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-semibold text-muted-foreground">Confirm new password</label>
-            <Input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              autoComplete="new-password"
-              className="w-full"
-            />
-          </div>
-
-          {error && <p className="text-sm text-highlight">{error}</p>}
-          {success && <p className="text-sm text-primary">Password updated.</p>}
-
-          <Button
-            type="submit"
-            disabled={saving}
-            className="w-full sm:w-auto"
-          >
-            {saving ? "Saving…" : "Update password"}
-          </Button>
-        </form>
-      </div>
-
       {user?.isAdmin && (
         <>
           <div className="space-y-3">
             <h2 className="h-section px-0.5">Admin</h2>
             <div className="grid gap-3 sm:grid-cols-2">
-              <LinkCard to="/admin/imports" eyebrow="Data" title="Import & export" sub="CSV import · CSV, JSON or Markdown export" />
-              <LinkCard to="/admin/data" eyebrow="Data" title="Data cleanup" sub="Merge duplicates, fix gaps" />
+              <LinkCard to="/account/imports" eyebrow="Data" title="Import & export" sub="CSV import · CSV, JSON or Markdown export" />
+              <LinkCard to="/account/data" eyebrow="Data" title="Data cleanup" sub="Merge duplicates, fix gaps" />
               <NotificationsLink />
               <JimboConfigLink canConfigure={user.isAdmin} />
             </div>
@@ -138,13 +54,7 @@ export function AccountPage() {
 
       <CalendarCard />
 
-      {/* Sign out — the only sign-out control on mobile, where the header has no room for one */}
-      <div className="space-y-3">
-        <Button variant="secondary" onClick={() => void signOut()} className="h-12 w-full rounded-control text-15 text-highlight">
-          Sign out
-        </Button>
-        <p className="text-center text-sm text-subtle-foreground">tinnitus a-go-go · v{__APP_VERSION__}</p>
-      </div>
+      <p className="text-center text-sm text-subtle-foreground">Sign out from Admin (Strapi) · tinnitus a-go-go · v{__APP_VERSION__}</p>
     </div>
   );
 }

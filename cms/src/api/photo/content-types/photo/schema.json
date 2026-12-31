@@ -1,0 +1,76 @@
+{
+  "kind": "collectionType",
+  "collectionName": "photos",
+  "info": {
+    "singularName": "photo",
+    "pluralName": "photos",
+    "displayName": "Photo",
+    "description": "Details of a photo, video, ticket or flyer. The file itself is in MinIO."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "label": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "enumeration",
+      "enum": [
+        "flyer",
+        "ticket",
+        "photo",
+        "poster",
+        "video"
+      ],
+      "default": "photo",
+      "required": true
+    },
+    "concert": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::show.show",
+      "inversedBy": "photos",
+      "useJoinTable": false,
+      "required": true
+    },
+    "uploadedByUser": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::account.account",
+      "useJoinTable": false
+    },
+    "objectKey": {
+      "type": "text",
+      "required": true
+    },
+    "width": {
+      "type": "integer"
+    },
+    "height": {
+      "type": "integer"
+    },
+    "durationSec": {
+      "type": "integer"
+    },
+    "takenAt": {
+      "type": "datetime"
+    },
+    "variants": {
+      "type": "json"
+    },
+    "setOrder": {
+      "type": "integer"
+    },
+    "contentHash": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::photo-tag.photo-tag",
+      "mappedBy": "photo"
+    }
+  }
+}

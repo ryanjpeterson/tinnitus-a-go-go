@@ -1,0 +1,96 @@
+{
+  "kind": "collectionType",
+  "collectionName": "concerts",
+  "info": {
+    "singularName": "show",
+    "pluralName": "shows",
+    "displayName": "Show",
+    "description": "One concert, or one set at a festival. Type, headliner and slug are filled in from the lineup."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "string"
+    },
+    "date": {
+      "type": "date",
+      "required": true
+    },
+    "headlinerHint": {
+      "type": "string"
+    },
+    "venue": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::venue.venue",
+      "inversedBy": "shows",
+      "useJoinTable": false
+    },
+    "eventSeries": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::festival.festival",
+      "inversedBy": "shows",
+      "useJoinTable": false
+    },
+    "type": {
+      "type": "enumeration",
+      "enum": [
+        "concert",
+        "festival_day"
+      ],
+      "default": "concert",
+      "required": true
+    },
+    "dateIsApproximate": {
+      "type": "boolean",
+      "default": false,
+      "required": true
+    },
+    "lineup": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::lineup-entry.lineup-entry",
+      "mappedBy": "concert"
+    },
+    "attendance": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::attendance.attendance",
+      "mappedBy": "concert"
+    },
+    "setlists": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::setlist.setlist",
+      "mappedBy": "concert"
+    },
+    "photos": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::photo.photo",
+      "mappedBy": "concert"
+    },
+    "eventNotes": {
+      "type": "text"
+    },
+    "sourceUrl": {
+      "type": "text"
+    },
+    "flyerKey": {
+      "type": "text"
+    },
+    "flyerHash": {
+      "type": "string"
+    },
+    "createdByUser": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::account.account",
+      "useJoinTable": false
+    }
+  }
+}

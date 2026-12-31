@@ -2,7 +2,7 @@
 
 ## Summary
 
-A concert log with festivals, media, setlists, stats, search and admin tools, plus notifications and an iOS shell. 36 features in 9 areas.
+A concert log with festivals, media, setlists, stats, search and admin tools, plus notifications and an iOS shell. 37 features in 9 areas.
 
 ## Features
 
@@ -10,10 +10,10 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 
 | Feature | What it does | Where | Status |
 |-|-|-|-|
-| Shows list | Past / Upcoming, ticket rows by month, named by the whole bill | `apps/web/src/routes/ConcertsPage.tsx`, `apps/api/src/routes/concerts/read.ts` | stable |
+| Shows list | Past / Upcoming, ticket rows by month, named by the whole bill | `apps/web/src/routes/ConcertsPage.tsx`, `cms/app/routes/concerts/read.ts` | stable |
 | Readable links | `/shows/<artist>-<date>`; old ids redirect | `concerts/read.ts` | stable |
 | Show page | Banner, flyer, lineup with roles, attendance, map, share, media, setlists | `routes/ConcertDetailPage.tsx`, `routes/concert/` | stable |
-| Add show | Past / Future toggle (Future by default), date, venue, festival, lineup, status; paste a ticket link to fill it | `routes/AddConcertModal.tsx`, `apps/api/src/routes/parseurl.ts` | stable |
+| Add show | Past / Future toggle (Future by default), date, venue, festival, lineup, status; paste a ticket link to fill it | `routes/AddConcertModal.tsx`, `cms/app/routes/parseurl.ts` | stable |
 | Daily follow-up | Resolve past shows still marked attending / interested | `routes/FollowUpPrompt.tsx` | stable |
 | Offline edits | Attendance edits queued on the device | `apps/web/src/lib/outbox.ts` | stable |
 
@@ -21,7 +21,7 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 
 | Feature | What it does | Where | Status |
 |-|-|-|-|
-| Festivals | Containers of day shows, day numbers, days attended, brands across years | `routes/FestivalsPage.tsx`, `FestivalDetailPage.tsx`, `apps/api/src/routes/festivals.ts` | stable |
+| Festivals | Containers of day shows, day numbers, days attended, brands across years | `routes/FestivalsPage.tsx`, `FestivalDetailPage.tsx`, `cms/app/routes/festivals.ts` | stable |
 | Grouping | Select shows → add to festival; suggestions in Data cleanup | `components/FestivalPicker.tsx`, `lib/festival-suggestions.ts` | stable |
 
 ### Artists and venues
@@ -77,8 +77,8 @@ A concert log with festivals, media, setlists, stats, search and admin tools, pl
 
 | Feature | What it does | Where | Status |
 |-|-|-|-|
-| First-run setup | `/setup` creates the one account | `routes/SetupPage`, `routes/auth.ts` | new |
-| Sign in and password | Login, change password, `set-password` script | `routes/LoginPage`, `apps/api/src/scripts/` | stable |
+| Sign in | Strapi's login is the app's; no login page here | `cms/src/middlewares/app-session.js`, `cms/app/auth/` | new |
+| Strapi | Browse and edit every table at `/admin`; same rows and rules as the app | `cms/` | new |
 | Import | CSV import queued in the worker | `routes/ImportsPage.tsx`, `routes/admin/imports.ts`, `jobs/csv-import.ts` | stable |
 | Export | CSV (with setlists), JSON, Markdown | `routes/export.ts` | stable |
 | Data cleanup | Duplicates with merge and undo, health checks, festival suggestions, setlist finder progress | `routes/DataCleanupPage.tsx`, `routes/admin/data.ts` | stable |

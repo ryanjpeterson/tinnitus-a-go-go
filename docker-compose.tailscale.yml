@@ -22,19 +22,9 @@
 name: tinnitus-a-go-go
 
 services:
-  api:
-    environment:
-      CORS_ORIGINS: ${CORS_ORIGINS}
-      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
-      APP_URL: ${APP_URL}
-    # Bind API on all interfaces so Docker can forward from Tailscale IP
-    ports:
-      - "0.0.0.0:3000:3000"
-
   web:
     environment:
       # The Vite dev server is already bound to 0.0.0.0 in vite.config.ts
-      VITE_API_URL: http://api:3000
       VITE_GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
     ports:
       - "0.0.0.0:4444:4444"

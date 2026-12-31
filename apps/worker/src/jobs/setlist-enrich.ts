@@ -28,10 +28,11 @@ import {
   type SetlistEnrichJobResult,
 } from "@tagg/shared";
 import { db, schema } from "../db.js";
+import { upsert } from "@tagg/shared/db/upsert";
 import { redis } from "../redis.js";
 import { env } from "../env.js";
-// Pure helpers shared with the API (same relative-import arrangement as the schema).
-import { pickMatch, searchSetlists, SetlistfmRateLimit, songRows } from "../../../api/src/lib/setlistfm-core.js";
+// Pure helpers shared with the API.
+import { pickMatch, searchSetlists, SetlistfmRateLimit, songRows } from "@tagg/shared/setlistfm-core";
 
 // setlist.fm's free key allows ~1,440 requests a day; 30 an hour leaves room
 // for searches made from the show page.
@@ -98,9 +99,7 @@ async function scan(): Promise<SetlistEnrichJobResult> {
 }
 
 async function record(concertId: string, artistId: string, result: "linked" | "no_match" | "taken"): Promise<void> {
-  await db.insert(schema.setlistLookups)
-    .values({ concertId, artistId, attempts: 1, lastResult: result, lastCheckedAt: new Date() })
-    .onConflictDoUpdate({
+  await upsert(db, schema.setlistLookups, { concertId, artistId, attempts: 1, lastResult: result, lastCheckedAt: new Date() }, {
       target: [schema.setlistLookups.concertId, schema.setlistLookups.artistId],
       set: { attempts: sql`${schema.setlistLookups.attempts} + 1`, lastResult: result, lastCheckedAt: new Date() },
     });

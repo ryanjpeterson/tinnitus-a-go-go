@@ -1,0 +1,11 @@
+*
+!cms
+!packages/shared
+**/node_modules
+cms/build
+cms/dist*
+cms/.cache
+cms/.tmp
+cms/.strapi
+**/.env
+cms/public/uploads/*

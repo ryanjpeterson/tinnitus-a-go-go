@@ -33,10 +33,9 @@ export default defineConfig({
       ".self.ryanjpeterson.dev", // HTTPS through Caddy on the mini
     ],
     proxy: {
-      "/api": {
-        target: process.env.VITE_API_URL ?? "http://api:3000",
-        changeOrigin: true,
-        rewrite: (p) => p.replace(/^\/api/, ""),
+      // Strapi serves the app's API (/api), its own admin (/admin) and the paths the admin's pages call.
+      "^/(api|admin|content-manager|content-type-builder|content-releases|review-workflows|upload|uploads|i18n|email)(/|\\?|$)": {
+        target: process.env.VITE_CMS_URL ?? "http://cms:1337",
       },
       // Proxy MinIO media through the app server so all assets come from the
       // same origin. This means MINIO_PUBLIC_URL = the app base URL and media

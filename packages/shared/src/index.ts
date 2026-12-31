@@ -9,27 +9,6 @@ export * from "./queues.js";
 
 // Shared Zod schemas between API and web. Keeps validation rules in lockstep.
 
-export const setupSchema = z.object({
-  username: z
-    .string()
-    .min(3, "At least 3 characters.")
-    .max(32, "At most 32 characters.")
-    .regex(/^[a-zA-Z0-9_-]+$/, "Letters, numbers, underscore, and hyphen only."),
-  email: z.string().email("Enter a valid email.").max(254),
-  password: z
-    .string()
-    .min(12, "At least 12 characters.")
-    .max(256, "At most 256 characters."),
-  displayName: z.string().max(64).optional(),
-});
-export type SetupInput = z.infer<typeof setupSchema>;
-
-export const loginSchema = z.object({
-  identifier: z.string().min(1, "Enter your username or email.").max(254),
-  password: z.string().min(1, "Enter your password.").max(256),
-});
-export type LoginInput = z.infer<typeof loginSchema>;
-
 export const userPublicSchema = z.object({
   id: z.string().uuid(),
   username: z.string(),
